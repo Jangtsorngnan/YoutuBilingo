@@ -1,0 +1,125 @@
+{
+  "manifest_version": 3,
+  "name": "YoutuBilingo · 双语字幕",
+  "version": "0.11.7",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  "description": "在线视频与本地视频字幕、翻译、编辑和导出",
+  "minimum_chrome_version": "116",
+  "externally_connectable": {
+    "ids": [
+      "*"
+    ]
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "unlimitedStorage",
+    "clipboardRead",
+    "clipboardWrite",
+    "debugger"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://youtube.com/*",
+    "https://m.youtube.com/*",
+    "https://www.bilibili.com/*",
+    "https://bilibili.com/*",
+    "https://api.bilibili.com/*",
+    "https://stream.kick.com/*",
+    "https://kick.com/*", "https://www.kick.com/*",
+    "https://api.deepseek.com/*",
+    "https://chat.deepseek.com/*",
+    "https://chat.qwen.ai/*",
+    "https://gemini.google.com/*",
+    "https://translate.google.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    },
+    "default_title": "YoutuBilingo · 双语字幕",
+    "default_popup": "launcher.html"
+  },
+  "options_page": "options.html",
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "sidepanel.html",
+        "sidepanel.css",
+        "sidepanel.js",
+        "learning-mode.js",
+        "overlay-renderer.js",
+        "shared/*.js"
+      ],
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://youtube.com/*",
+        "https://m.youtube.com/*",
+        "https://www.bilibili.com/*",
+        "https://bilibili.com/*", "https://kick.com/*", "https://www.kick.com/*"
+      ]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://kick.com/*", "https://www.kick.com/*"],
+      "js": ["learning-mode.js","overlay-renderer.js","kick-content.js","kick-panel.js","bilibili-content.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://youtube.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "panel-layout.js",
+        "learning-mode.js",
+        "overlay-renderer.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.bilibili.com/*",
+        "https://bilibili.com/*"
+      ],
+      "js": [
+        "panel-layout.js",
+        "learning-mode.js",
+        "overlay-renderer.js",
+        "bilibili-content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
+
+
+
+
+
+
+
+
+

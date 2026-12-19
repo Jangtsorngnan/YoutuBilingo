@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>阅读 · Word Hint</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <header class="toolbar">
+    <button id="toggle-toc" aria-expanded="false" aria-controls="sidebar">目录</button>
+    <strong id="book-title">Word Hint 阅读</strong>
+    <label class="import">导入 EPUB<input id="import" type="file" accept=".epub,application/epub+zip" hidden></label>
+    <button id="smaller" aria-label="缩小字号">A−</button><button id="larger" aria-label="放大字号">A＋</button>
+    <button id="theme">深色</button><a href="vocabulary.html" target="_blank">生词本</a>
+  </header>
+  <aside id="sidebar" hidden><nav id="toc" aria-label="书籍目录"></nav></aside>
+  <main>
+    <p id="status" role="status">导入一本 EPUB 开始阅读。书籍保存在本机；单按 Alt 查词，双按 Alt 翻译，长按 Ctrl 朗读。</p>
+    <article id="chapter" aria-label="正文"></article>
+    <footer id="navigation" hidden><button id="previous">上一章</button><span id="progress"></span><button id="next">下一章</button></footer>
+  </main>
+  <script type="module" src="reader.js"></script>
+  <script src="content.js"></script>
+</body>
+</html>

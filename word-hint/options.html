@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>划词提示 · 设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <span class="eyebrow">划词提示 · Word Hint</span>
+      <h1>设置</h1>
+      <p>设置查询服务、触发方式和显示。</p>
+    </header>
+    <div class="row wrap actions">
+      <button id="save" class="primary" type="button">保存设置</button>
+      <a href="vocabulary.html" target="_blank" rel="noopener">打开生词本</a>
+      <span id="status" role="status"></span>
+    </div>
+
+    <nav class="settings-tabs" aria-label="设置分类"><button type="button" data-page="services" aria-selected="true">服务</button><button type="button" data-page="lookup" aria-selected="false">触发与显示</button><button type="button" data-page="prompts" aria-selected="false">提示词</button></nav>
+    <div id="page-services">
+    <section class="card"><h2>查询方式</h2>
+      <label><input type="checkbox" id="dictionary-mode"> 纯单词模式 · 柯林斯优先（有道）</label>
+      <label>AI 渠道<select id="provider-mode">
+        <option value="own">Hint API</option>
+        <option value="deepseek">DeepSeek 网页</option>
+        <option value="qwen">千问网页</option>
+      </select></label><p id="provider-note" class="hint"></p>
+    </section>
+    <section class="card" id="own-api-card">
+      <h2>API 服务</h2>
+      <div class="row wrap"><label>当前配置<select id="own-profile"></select></label><label>添加服务<select id="api-preset"><option value="">选择服务…</option></select></label><button id="delete-profile" class="text" type="button">删除配置</button></div>
+      <label>配置名称<input id="profile-name" type="text" maxlength="60"></label>
+      <p id="api-service-note" class="hint"></p>
+      <div class="grid">
+        <label>API 地址<input id="api-base-url" type="url" placeholder="https://api.deepseek.com" spellcheck="false"></label>
+        <label>模型名称<input id="model" type="text" placeholder="deepseek-flash" spellcheck="false"></label>
+      </div>
+      <label for="api-key">API 密钥（无密钥服务可留空）</label><div class="key-field"><input id="api-key" type="password" placeholder="输入你自己的 API 密钥" autocomplete="off" spellcheck="false"><button id="toggle-api-key" class="secondary" type="button" aria-controls="api-key" aria-pressed="false">显示</button></div>
+      <label>思考强度<select id="thinking-mode"></select></label><p id="thinking-note" class="hint"></p>
+      <details><summary>自定义请求参数（高级）</summary>
+        <label>JSON 参数<textarea id="api-extra-body" rows="3" spellcheck="false" placeholder='例如：{"thinking_budget": 1024}'></textarea></label>
+        <p class="hint">按服务商文档填写 JSON 对象；同名参数会覆盖上面的选项。</p>
+      </details>
+      <label>请求超时（秒）<input id="api-timeout" type="number" min="30" max="900" step="30" value="300"></label>
+      <p class="hint">支持 OpenAI 兼容的 /chat/completions 接口（DeepSeek、OpenAI、千问、硅基流动、本地 Ollama 等）。密钥只保存在本机浏览器。</p>
+      <div class="row wrap">
+        <button id="test-api" class="secondary" type="button">测试连接</button>
+      </div>
+    </section>
+
+    <details class="card">
+      <summary>字幕插件配对</summary>
+      <label>字幕插件 ID<input id="main-extension-id" type="text" spellcheck="false"></label>
+      <button id="copy-hint-id" class="secondary" type="button">复制 Hint ID</button>
+    </details>
+
+    <details class="card"><summary>导入／导出 API 配置</summary>
+      <div class="row between">
+        <span class="row wrap"><button id="exchange-export-no-key" class="text" type="button">导出（不含密钥）</button><button id="exchange-export-with-key" class="text" type="button">导出（包含密钥）</button></span>
+      </div>
+      <p class="hint">可以选择是否导出密钥。</p>
+      <textarea id="exchange-json" rows="7" spellcheck="false" placeholder="在此粘贴要导入的配置 JSON"></textarea>
+      <div class="row wrap"><button id="exchange-import" class="secondary" type="button">导入并预览</button><button id="exchange-apply" class="primary" type="button">应用导入到表单</button></div>
+      <p id="exchange-preview" class="hint"></p>
+    </details>
+    </div>
+    <div id="page-lookup" hidden>
+
+    <div class="trigger-grid">
+      <section class="card trigger-card">
+        <h2>翻译触发</h2>
+        <label><input id="translate-hotkey-enabled" type="checkbox"> 按键触发</label>
+        <div class="shortcut-row"><button id="translate-hotkey" type="button" class="secondary" title="点击修改按键" aria-label="设置翻译按键"></button><select id="translate-hotkey-taps" aria-label="翻译按键次数"><option value="1">单按</option><option value="2">双按</option></select></div>
+        <label><input id="translate-selection-button" type="checkbox"> 划词后显示翻译按钮</label>
+        <label><input id="translate-auto-select" type="checkbox"> 选后自动翻译（超过 4 个词）</label>
+      </section>
+      <section class="card trigger-card">
+        <h2>查词触发</h2>
+        <label><input id="lookup-hotkey-enabled" type="checkbox"> 按键触发</label>
+        <div class="shortcut-row"><button id="lookup-hotkey" type="button" class="secondary" title="点击修改按键" aria-label="设置查词按键"></button><select id="lookup-hotkey-taps" aria-label="查词按键次数"><option value="1">单按</option><option value="2">双按</option></select></div>
+        <label><input id="lookup-selection-button" type="checkbox"> 划词后显示查词按钮</label>
+        <label><input id="lookup-double-click" type="checkbox"> 双击单词查词</label>
+        <label><input id="lookup-auto-select" type="checkbox"> 选后自动查词（1–4 个词）</label>
+        <label><input id="translate-long-selection" type="checkbox"> 查词时选区超过 4 个词则翻译</label>
+      </section>
+    </div>
+    <section class="card">
+      <h2>朗读触发</h2>
+      <label><input id="ctrl-hold-to-speak" type="checkbox"> 双击 Ctrl朗读</label>
+    </section>
+
+    <section class="card">
+      <h2>朗读声音</h2>
+      <p class="hint">所选声音无法播放时，自动尝试同语言的本地声音。</p>
+      <label>默认语速（倍）<input id="speech-rate" type="number" min="0.1" max="10" step="any" inputmode="decimal" value="1"></label>
+      <p class="hint">1 为原速，1.2 为稍快。试听使用当前数值；保存后用于所有语言的朗读。</p>
+      <div class="grid">
+        <div><label>英语<select id="speech-voice-en"><option value="">自动选择</option></select></label><button data-preview-voice="en" class="secondary" type="button">试听</button></div>
+        <div><label>日语<select id="speech-voice-ja"><option value="">自动选择</option></select></label><button data-preview-voice="ja" class="secondary" type="button">试听</button></div>
+        <div><label>韩语<select id="speech-voice-ko"><option value="">自动选择</option></select></label><button data-preview-voice="ko" class="secondary" type="button">试听</button></div>
+        <div><label>中文<select id="speech-voice-zh"><option value="">自动选择</option></select></label><button data-preview-voice="zh" class="secondary" type="button">试听</button></div>
+      </div>
+      <label>原有声音（对应语言未指定时使用）<select id="speech-voice"><option value="">浏览器自动选择</option></select></label>
+      <button data-preview-voice="" class="secondary" type="button">试听原有声音</button>
+      <p class="hint">按识别出的语言选择声音；原有声音只在语言匹配时使用。列表来自 Chrome，可选 Google 或系统提供的声音。</p>
+    </section>
+
+    <section class="card">
+      <h2>上下文截取</h2>
+      <label><input id="include-before-after" type="checkbox"> 把上一句 / 下一句也发给 AI（{before} / {after}）</label>
+      <div class="grid">
+        <label>完整句最大长度（字符）<input id="max-sentence-chars" type="number" min="20" max="4000" step="10"></label>
+        <label>上下文最大长度（字符）<input id="max-context-chars" type="number" min="0" max="2000" step="10"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>悬浮窗</h2>
+      <div class="grid">
+        <label>主题<select id="window-theme"><option value="dark">深色</option><option value="light">浅色</option></select></label>
+        <label>结果缓存条数<input id="cache-max" type="number" min="0" max="5000" step="10"></label>
+      </div>
+      <label><input id="remember-position" type="checkbox"> 记住窗口位置</label>
+      <label><input id="start-pinned" type="checkbox"> 首次打开默认钉住（固定位置、置顶、不自动消失）</label>
+    </section>
+
+    </div>
+    <div id="page-prompts" hidden>
+    <section class="card">
+      <div class="row between"><h2>查词 Prompt</h2><button id="reset-prompt" class="text" type="button" hidden>恢复默认</button></div>
+      <details><summary>可用变量</summary><p class="hint">可用变量：<code>{word}</code>（本次查词或翻译的内容，别名 <code>{selection}</code>）、<code>{sentence}</code>（所在原句，别名 <code>{section}</code>）、<code>{before}</code>（上一句）、<code>{after}</code>（下一句）、<code>{context}</code>（下方背景/术语）、<code>{include_context}</code>（按设置自动拼好的前后文区块）、<code>{lookup_language}</code>（自动识别的查词语言）、<code>{translation_language}</code>（本次翻译目标语言）、<code>{translation_format}</code>（多语言输出格式）、<code>{source_language}</code>（原文语言）、<code>{target_language}</code>（按查词或翻译使用对应目标语言）。没有写选词或原句变量时会自动附上。</p></details>
+      <label>单词<textarea id="prompt-template" rows="9" spellcheck="false"></textarea></label>
+      <label>翻译成<input id="translation-language" type="text" placeholder="简体中文"></label>
+      <label>原文与目标语言相同时，翻译成<input id="same-language-targets" type="text" placeholder="英语、日语"></label>
+      <p class="hint">多个语言用顿号分隔；默认译成英语和日语，分行显示 EN、JP。</p>
+      <label>翻译 Prompt<textarea id="translation-prompt-template" rows="6" spellcheck="false"></textarea></label>
+      <label>背景 / 术语（可选，会注入 {context}）<textarea id="context" rows="2" placeholder="例如：这是计算机视觉论文，保留专业术语。"></textarea></label>
+      <p class="hint">查词目标语言：根据选词和原句自动识别，用 {lookup_language} 引用。</p>
+    </section>
+
+    </div>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

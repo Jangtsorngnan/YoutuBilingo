@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>生词本 · Word Hint</title>
+  <link rel="stylesheet" href="vocabulary.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div><span class="eyebrow">划词提示 · Word Hint</span><h1>生词本</h1>
+        <p>查词成功后自动保存选中的词、原句和解释；重复查询会更新次数与最近时间。</p></div>
+      <a class="settings-link" href="options.html">设置</a>
+    </header>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="搜索单词或原句" aria-label="搜索生词">
+      <button id="export" type="button">导出 JSON</button>
+      <button id="clear" class="danger" type="button">清空</button>
+    </div>
+    <div class="summary"><span id="count">加载中…</span><span id="status" role="status"></span></div>
+    <div id="list" class="list"></div>
+    <button id="more" class="more" type="button" hidden>显示更多</button>
+  </main>
+  <script type="module" src="vocabulary.js"></script>
+</body>
+</html>

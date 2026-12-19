@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YoutuBilingo · 双语字幕</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="panel-heading">
+      <span id="site-mark" class="brand-mark" role="img" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 18" aria-hidden="true"><rect width="24" height="18" rx="5" fill="currentColor"></rect><path d="M10 5l7 4-7 4z" fill="white"></path></svg></span>
+      <span class="video-title"><span class="caption-title-prefix">字幕：</span><span id="video-title">正在读取视频…</span></span>
+    </div>
+    <div class="row small-gap topbar-actions"><button id="open-player" class="text-button" title="将当前字幕带到本地播放与编辑工作台">本地工作台</button><button id="open-header-options" class="text-button" title="打开翻译设置与历史记录">设置</button><button id="refresh-button" class="secondary-button refresh-button" title="重新读取 YouTube 自带字幕及自动生成字幕">刷新字幕</button></div>
+  </header>
+
+  <nav class="tabs" aria-label="功能">
+    <button class="tab active" data-tab="captions">字幕</button>
+    <button class="tab" data-tab="translate">处理</button>
+    <button class="tab" data-tab="export">导出</button>
+    <button class="tab" data-tab="style">样式</button>
+  </nav>
+
+  <main>
+    <section id="tab-captions" class="tab-content active">
+      <div class="section-card compact">
+        <label id="track-label" for="track-select">字幕来源</label>
+        <select id="track-select"></select>
+        <div id="kick-replay" hidden>
+          <div class="row small-gap">
+            <select id="kick-language" aria-label="Kick 回放字幕语言"></select>
+            <button id="kick-read" class="secondary-button" title="读取回放中已发布的字幕，按语义断句，保留原有版本">读取回放并断句</button>
+          </div>
+          <span id="kick-progress" class="muted small" role="status"></span>
+        </div>
+        <div class="row between small-gap">
+          <span id="track-hint" class="muted small">正在检查字幕…</span>
+          <button id="open-import" class="text-button">导入 / 粘贴</button>
+        </div>
+        <details id="track-details" class="track-details" hidden=""><summary>来源详情</summary><p id="track-detail" class="muted small"></p><button id="segmentation-diagnostic" class="text-button" title="导出本视频原始字幕、切分布局和修复字段，供检查；不含密钥">导出断句诊断</button></details>
+        <details id="saved-subtitles" class="manual-details" hidden=""><summary>字幕版本</summary><select id="subtitle-version" aria-label="已保存字幕版本"></select><div class="row wrap small-gap"><button id="subtitle-translations-delete" class="text-button" title="仅删除译文；保留原文、修复、切分、备注和术语">仅删除译文</button><button id="subtitle-notes-delete" class="text-button" title="仅删除备注；保留译文、原文、修复、切分和术语">仅删除备注</button><button id="subtitle-version-delete" class="text-button" title="删除此字幕版本及对应译文、备注；之后可重新读取">删除此版</button></div><span class="muted small">已保存版本直接复用；“删除此版”会连同原文和处理结果一起删除。</span></details>
+      </div>
+      <div class="section-card compact">
+        <div class="segmented" role="group" aria-label="显示语言">
+          <button data-view="original">原文</button>
+          <button data-view="bilingual" class="selected">双语</button>
+          <button data-view="translation">译文</button>
+
+        </div>
+        <div id="learning-control" class="learning-control">
+          <div class="row wrap small-gap"><label class="check-label"><input id="ktv-enabled" type="checkbox"> KTV 高亮</label><label id="learning-toggle" class="check-label"><input id="learning-enabled" type="checkbox"> 学习模式</label></div>
+          <details id="learning-options" class="manual-details"><summary>学习设置</summary>
+            <label>译文显示方式<select id="learning-variant"><option value="preview">先显示，再隐藏（默认）</option><option value="delayed">延后显示</option></select></label>
+            <button id="open-reading-style" class="text-button">调节阅读停留</button>
+            <div id="learning-delayed-fields" hidden="">
+              <label>倒数第几个词显示（1＝最后一词）<input id="learning-reveal-from-end" type="number" min="1" max="20" step="1"></label>
+            </div>
+          </details>
+        </div>
+        <details id="caption-settings" class="manual-details"><summary>字幕设置</summary>
+        <label for="caption-list-size">字幕正文字号 <output id="caption-list-size-value"></output></label>
+        <input id="caption-list-size" type="range" min="11" max="30">
+        <div class="row between toggle-row">
+          <label><input id="auto-scroll" type="checkbox" checked=""> 自动跟随播放</label>
+          <label class="overlay-toggle"><input id="overlay-enabled" type="checkbox" checked=""> 视频悬浮字幕</label>
+        </div>
+        <div class="row between toggle-row">
+          <label title="按字幕中的标点和时间停顿优化断句"><input id="english-segmentation" type="checkbox"> 字幕断句优化</label>
+
+
+          <span class="muted small">关闭后查看原始切片</span>
+        </div>
+        <div class="row sync-row" aria-label="当前视频的字幕时间同步">
+          <span>字幕同步</span>
+          <button id="sync-earlier" class="text-button" title="字幕提前 0.2 秒">提前 0.2 秒</button>
+          <span id="sync-value" class="muted small">原始时间</span>
+          <button id="sync-later" class="text-button" title="字幕延后 0.2 秒">延后 0.2 秒</button>
+          <button id="sync-reset" class="text-button" title="恢复当前视频原始时间">重置</button>
+        </div>
+        <label class="cleanup-option"><input id="clear-speaker-markers" type="checkbox" checked=""> 清除 &gt;&gt; 换人标记</label>
+        <label class="cleanup-option"><input id="hide-bracket-notes" type="checkbox"> 去除 [Music]、[掌声] 等注释（显示、导出和翻译均去除）</label>
+        <label class="cleanup-option"><input id="mask-censored" type="checkbox"> 将 [ __ ]、[bleep] 等消音标记替换成 ***</label>
+        <label class="cleanup-option"><input id="clear-translation-periods" type="checkbox"> 清除译文句号／分号（替换为空格）</label>
+        <div id="auto-skip-row"><label class="cleanup-option"><input id="auto-skip-ads" type="checkbox" checked=""> 自动跳过 YouTube 广告</label><div class="row between small-gap"><span id="ad-skip-status" class="muted small">广告状态：尚未检查</span><button id="ad-skip-diagnostics" class="text-button">复制诊断</button></div></div>
+        <div id="caption-preference-row" class="row between small-gap"><span id="caption-preference-label" class="muted small">字幕语言偏好：尚未选择</span><button id="caption-preference-reset" class="text-button">清除记忆</button></div>
+        <p class="muted small">清理应用于显示、复制和下载；关闭即可恢复，不改变原始编号和时间轴。</p>
+        </details>
+      </div>
+      <div class="search-row">
+        <input id="search-input" type="search" placeholder="搜索原文或译文" aria-label="搜索字幕">
+        <button id="clear-search" class="icon-button" title="清除搜索" aria-label="清除搜索">×</button>
+        <div class="caption-font-tools" role="group" aria-label="字幕正文字号">
+          <button id="list-font-smaller" class="text-button" title="减小字幕正文字号" aria-label="减小字幕正文字号">A−</button>
+          <output id="list-font-current">15px</output>
+          <button id="list-font-larger" class="text-button" title="增大字幕正文字号" aria-label="增大字幕正文字号">A+</button>
+        </div>
+      </div>
+      <div class="row between list-toolbar">
+        <span id="list-count" class="muted small">0 条字幕</span>
+        <div class="row small-gap">
+          <button id="add-caption" class="text-button" title="在当前播放时间添加一条字幕">添加字幕</button>
+          <button id="copy-selection" class="text-button" disabled="" title="按“复制”页的选择结果设置复制">复制选择结果</button>
+          <button id="layout-toggle" class="text-button">全文视图</button>
+          <button id="select-visible" class="text-button">全选结果</button>
+          <button id="clear-selection" class="text-button">清除选择</button>
+        </div>
+      </div>
+      <div id="caption-list" class="caption-list" role="list"></div>
+    </section>
+
+    <section id="tab-translate" class="tab-content">
+      <div class="section-card compact translation-project">
+        <strong>当前译文</strong>
+        <div class="project-meta"><span id="translate-target" class="muted small"></span><span id="save-status" class="small" role="status">自动保存</span></div>
+        <div class="project-stats" aria-label="当前版本统计"><span id="project-translated"></span><span id="project-pending"></span><span id="project-native"></span><span id="project-modified"></span><span id="project-notes"></span><span id="project-corrections"></span></div>
+        <p id="import-status" class="muted small" hidden="" role="status"></p>
+        <div class="row wrap small-gap"><button id="backup-project" class="text-button">备份当前工程</button><button id="retry-save" class="text-button" hidden="">重试保存</button></div>
+        <details class="manual-details"><summary>视频背景与翻译环境</summary><p id="video-context-info" class="muted small"></p><a id="video-context-link" target="_blank" rel="noreferrer" hidden="">打开原视频</a><label for="video-context-background">本视频背景／术语</label><textarea id="video-context-background" rows="3" placeholder="例如：哲学讲座，ideological critique 译为意识形态批判"></textarea><button id="video-context-save" class="text-button">保存背景</button><details><summary>最近提交的环境</summary><p id="last-invocation-summary" class="muted small"></p><pre id="last-invocation-context" class="api-live-text"></pre></details></details>
+      </div>
+      <div id="processing-area"><div class="section-card processing-controls"><label for="translation-method">翻译方式</label><select id="translation-method"><option value="web">网页 AI 自动</option><option value="api">API 自动</option><option value="manual">手动复制／导入</option><option value="google">谷歌翻译</option></select><div data-translation-card="api"><div class="row small-gap"><select id="api-profile-select" aria-label="选择 API 翻译配置"></select><button id="open-options" class="secondary-button">设置</button></div><p id="api-settings-summary" class="muted small"></p></div><div class="section-card translation-card" data-translation-card="manual">
+        
+        <details class="manual-details" id="deepseek-details" open=""><summary>网页服务</summary><div class="row small-gap"><select id="web-chat-provider" aria-label="网页翻译服务"><option value="deepseek">DeepSeek</option><option value="qwen">千问</option><option value="gemini">Gemini</option><option value="chatgpt">ChatGPT</option></select></div><div class="row small-gap"><select id="deepseek-mode" aria-label="聊天方式"><option value="reuse">继续上次聊天</option><option value="new">新建聊天（仅下一次）</option></select><button id="deepseek-open" class="text-button">打开聊天／登录</button></div><button id="deepseek-read" class="text-button">检查回复</button>
+        <div id="chatgpt-controls" hidden>
+          <p class="muted small">提交后在 ChatGPT 点「复制」，回这里导入回复。全自动处理可选「API 自动」。</p>
+          <details class="manual-details"><summary>自定义消息</summary>
+            <textarea id="chatgpt-text" rows="4" aria-label="自定义消息" placeholder="单独发送这段文字，不附加字幕"></textarea>
+            <button id="chatgpt-send-text" class="secondary-button">发送消息</button>
+          </details>
+        </div></details>
+
+      </div><div class="row wrap small-gap"><div class="batch-size-control" id="public-batch-size-control"><span class="batch-size-label">公共 · 每批</span><select class="batch-size-select" aria-label="公共每批条数" title="双击自定义条数"><option value="80">80</option><option value="100">100</option><option value="120">120</option><option value="150">150</option><option class="batch-size-current" hidden=""></option><option value="custom">自定义…</option></select><input class="batch-size-input" type="number" min="1" step="1" aria-label="公共自定义每批条数" hidden=""><span class="muted small">条</span></div><div class="batch-size-control" id="api-batch-size-control" hidden=""><span class="batch-size-label"></span><select class="batch-size-select" aria-label="当前 API 每批条数" title="双击自定义条数"><option value="80">80</option><option value="100">100</option><option value="120">120</option><option value="150">150</option><option class="batch-size-current" hidden=""></option><option value="custom">自定义…</option></select><input class="batch-size-input" type="number" min="1" step="1" aria-label="当前 API 自定义每批条数" hidden=""><span class="muted small">条</span></div></div><div class="processing-batches"><label id="prepare-batch-field">批次 <select id="prepare-batch"><option value="">全部待处理批次</option></select></label><div id="direct-batch-field"><label for="manual-batch-select">当前批次</label><select id="manual-batch-select" aria-label="当前批次" disabled=""></select><span id="batch-selected-count" class="muted small"></span></div></div><p id="prepare-counts" class="muted small"></p><details id="batch-scope-details" class="manual-details"><summary>选择多个批次</summary><div class="row wrap small-gap batch-scope-actions"><button id="batch-select-all" class="text-button">全选</button><button id="batch-select-pending" class="text-button">只选待译</button><button id="batch-select-none" class="text-button">清空</button></div><div id="batch-checkboxes" class="batch-checkboxes" role="group" aria-label="共用批次选择"></div></details><div class="row wrap small-gap"><button id="prepare-send" class="secondary-button">提交本批</button><button id="prepare-auto" class="primary-button">自动连续提交</button><button id="prepare-stop" class="text-button">停止</button><button id="translate-pause" class="secondary-button" disabled="">暂停</button><label class="check-label"><input id="processing-segmentation" type="checkbox">独立切分</label><label class="check-label"><input id="process-word-fix" type="checkbox">附带修错</label><span id="word-fix-unavailable" class="muted small" hidden>谷歌翻译不支持修错</span><label><input id="process-notes" type="checkbox" checked="">附带备注</label></div><p id="prepare-status" class="muted small" role="status"></p><p id="translate-error" class="error small" hidden=""></p><progress id="translate-progress" max="100" value="0" hidden="" aria-label="API 翻译进度"></progress><details id="manual-tools" class="manual-details"><summary>手动复制／导入</summary><div id="manual-actions" class="workflow-actions" hidden=""><button id="manual-copy" class="secondary-button" disabled="">复制处理 Prompt</button><button id="manual-paste" class="secondary-button" disabled="">导入处理回复</button></div></details></div><div class="section-card compact batch-scope-card">
+        <details id="prepare-details" class="manual-details cutting-panel"><summary>切分设置 <span id="prepare-summary" class="muted small"></span></summary>
+          
+          <div class="row wrap small-gap"><label>过长标准 <input id="prepare-target" type="number" min="1" step="1" aria-label="过长标准词数"> 词</label><label id="prepare-budget-field">每批词数 <input id="prepare-budget" type="number" min="1" step="1" value="800"></label></div>
+          <div class="row wrap small-gap"><label class="check-label"><input id="prepare-local" type="checkbox">本地规则</label><span class="muted small">标点优先</span><label class="check-label"><input id="prepare-pause" type="checkbox" checked="">时间停顿</label><label class="check-label"><input id="prepare-grammar" type="checkbox" checked="">语法</label></div>
+          
+          
+          <details class="manual-details"><summary>切分格式与重试</summary><div class="row wrap small-gap"><button id="prepare-retry" class="text-button">重试问题批次</button></div><p id="prepare-format" class="muted small">{"cut":[[1,8],[9,16]]}，数字表示起止词号。</p></details>
+          <div id="prepare-failures" class="small error" hidden=""></div>
+          <details id="prepare-comparison" class="manual-details"><summary>长段与前后对照</summary><p class="muted small">点击时间回看长段与切点变化。</p><div id="prepare-comparison-list" class="cut-comparison-list"></div></details>
+        <button id="prepare-local-apply" class="text-button">应用本地切分</button><button id="prepare-open" class="text-button">打开切分聊天</button></details>
+        <details class="manual-details"><summary>术语参考与备注</summary>
+        <div class="note-reference-box"><div class="row between small-gap"><label id="note-reference-label" for="note-references">翻译参考</label><button id="note-reference-copy" class="text-button">复制参考</button></div><textarea id="note-references" rows="3" placeholder="原文术语 =&gt; 译法"></textarea><details id="shared-terms-picker" class="manual-details"><summary>从公共术语库选取</summary><div id="shared-terms-list" class="shared-terms-list"></div><button id="shared-terms-use" class="text-button">加入本工程</button></details></div>
+        </details>
+      </div><div class="section-card compact batch-scope-card">
+        
+        
+        
+        
+        
+        
+
+        <p id="manual-status" class="muted small" hidden="" role="status"></p>
+        <details class="manual-details workflow-extras"><summary>润色与独立备注</summary><div class="row wrap small-gap"><label><input id="polish-original" type="checkbox" checked="">附带原文</label><button id="polish-copy" class="secondary-button">复制润色 Prompt</button><button id="note-copy" class="text-button">仅生成备注</button></div><p id="polish-status" class="muted small" hidden=""></p><p id="note-status" class="muted small" hidden=""></p><details id="polish-comparison-details" class="manual-details"><summary>修改前后对照</summary><div id="polish-comparison" class="polish-comparison"></div></details></details>
+        <details id="manual-details" class="manual-details"><summary>Prompt／导入回复</summary><details class="manual-prompt-details"><summary>查看 Prompt</summary><textarea id="manual-prompt" rows="5" readonly=""></textarea></details><label for="manual-response">AI 回复</label><textarea id="manual-response" rows="6" placeholder="粘贴 AI 回复"></textarea><button id="manual-apply" class="text-button" disabled="">导入回复</button></details>
+      </div><div id="translate-sections">
+      <div class="section-card translation-card" id="api-details">
+        
+        
+        
+        
+        <details class="manual-details"><summary>补缺与重新翻译</summary><div class="row wrap small-gap secondary-actions"><button id="translate-retry" class="text-button" disabled="">重试失败条目</button><button id="translate-retranslate" class="text-button">重新翻译所选批次</button></div></details>
+        <p id="api-batch-summary" class="muted small" hidden=""></p>
+        <details id="api-live-details" class="api-live-details"><summary>回复与批次记录</summary><div class="row between small api-live-heading"><span id="api-live-current">尚未开始</span><span id="api-live-elapsed"></span></div><div class="api-live-label">思考内容</div><pre id="api-live-reasoning" class="api-live-text muted">模型未提供思考内容</pre><div class="api-live-label">返回内容</div><pre id="api-live-output" class="api-live-text">等待开始…</pre><div class="api-live-label">批次记录</div><div id="api-run-history" class="api-run-history muted small">尚无记录</div></details>
+        <details class="manual-details"><summary>接口信息</summary><p id="provider-summary" class="muted small">读取设置中…</p></details>
+      </div>
+      
+      <div class="section-card translation-card" data-translation-card="google"><div class="translation-card-heading"><h2>谷歌翻译</h2><span class="muted small">25 条／批</span></div></div>
+      </div></div>
+      
+    </section>
+
+    <section id="tab-style" class="tab-content">
+      <div class="section-card">
+        <div class="row between"><h2>画面字幕</h2><button id="reset-style" class="text-button">恢复默认</button></div>
+        <div id="preview-frame"><div id="preview-stage"><div id="style-preview" class="style-preview"><span id="preview-original">what happens when real bodies can be replaced by holograms</span><span id="preview-translation">当真实的身体可以被全息影像取代时，会发生什么</span></div></div></div>
+        <div id="preview-scale" class="hint"></div>
+        <label for="overlay-order">双语上下顺序</label>
+        <select id="overlay-order"><option value="original-first">原文在上</option><option value="translation-first">译文在上</option></select>
+        <label class="check-label"><input id="background-enabled" type="checkbox"> 显示字幕背景</label>
+        <details class="manual-details"><summary>排版与位置</summary>
+        <label class="check-label"><input id="original-comma-breaks" type="checkbox"> 原文优先在逗号处换行（长句）</label>
+        <label for="overlay-line-gap">双语间距 <output id="overlay-line-gap-value"></output></label>
+        <input id="overlay-line-gap" type="range" min="0" max="24" step="1">
+        <label for="overlay-position">垂直位置（0% 底部，100% 顶部） <output id="overlay-position-value"></output></label>
+        <input id="overlay-position" type="range" min="0" max="100">
+        <label for="overlay-width">字幕区域宽度 <output id="overlay-width-value"></output></label>
+        <input id="overlay-width" type="range" min="40" max="100">
+        <label for="overlay-horizontal-scale">字幕横向比例 <output id="overlay-horizontal-scale-value"></output></label>
+        <input id="overlay-horizontal-scale" type="range" min="50" max="100" step="1">
+        </details>
+        <details class="manual-details"><summary>文字</summary><label for="overlay-font-family">原文字体</label><select id="overlay-font-family"><option value="Arial">Arial</option><option value="Microsoft YaHei">微软雅黑</option><option value="SimHei">黑体</option><option value="SimSun">宋体</option><option value="KaiTi">楷体</option><option value="FangSong">仿宋</option><option value="Times New Roman">Times New Roman</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option></select><label for="overlay-translation-font">译文字体</label><select id="overlay-translation-font"><option value="Arial">Arial</option><option value="Microsoft YaHei">微软雅黑</option><option value="SimHei">黑体</option><option value="SimSun">宋体</option><option value="KaiTi">楷体</option><option value="FangSong">仿宋</option><option value="Times New Roman">Times New Roman</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option></select>
+        <label class="check-label"><input id="scale-with-player" type="checkbox"> 随视频画面缩放（以 720 高为基准）</label>
+        <label for="original-size">原文字号 <output id="original-size-value"></output></label>
+        <input id="original-size" type="range" min="12" max="48">
+        <label for="translation-size">译文字号 <output id="translation-size-value"></output></label>
+        <input id="translation-size" type="range" min="12" max="48">
+        <div class="color-grid">
+          <label>原文颜色<input id="original-color" type="color"></label>
+          <label>译文颜色<input id="translation-color" type="color"></label>
+        </div>
+        <label class="check-label"><input id="text-outline" type="checkbox"> 字幕勾边</label><label class="check-label"><input id="text-shadow" type="checkbox"> 字体阴影</label>
+        <label for="overlay-font-weight">字幕字重</label>
+        <select id="overlay-font-weight"><option value="400">正常</option><option value="500">中等</option><option value="600">半粗</option><option value="700">粗</option><option value="800">特粗</option></select>
+        </details>
+        <details class="manual-details"><summary>背景</summary>
+        <div class="color-grid"><label>字幕与备注背景色<input id="background-color" type="color"></label></div>
+        <label for="background-opacity">字幕背景不透明度 <output id="background-opacity-value"></output></label>
+        <input id="background-opacity" type="range" min="0" max="100">
+        <label for="background-padding-x">背景左右留白 <output id="background-padding-x-value"></output></label>
+        <input id="background-padding-x" type="range" min="0" max="60" step="1">
+        <label for="background-padding-y">背景上下留白 <output id="background-padding-y-value"></output></label>
+        <input id="background-padding-y" type="range" min="0" max="30" step="1">
+        </details>
+        <details id="reading-settings" class="manual-details"><summary>阅读停留（学习／备注）</summary>
+          <div class="reading-speed-row"><label for="reading-unit">计时单位<select id="reading-unit"><option value="10">每 10 字</option><option value="1">每 1 字</option></select></label><label for="reading-seconds">停留秒数<input id="reading-seconds" type="number" min="0.1" max="20" step="0.1"></label></div>
+          <label for="reading-letters-per-han">1 汉字约等于几个外文字母<input id="reading-letters-per-han" type="number" min="1" max="10" step="0.5"></label>
+          <p id="reading-formula" class="muted small reading-formula"></p><p id="reading-limits" class="muted small"></p>
+        </details>
+        <details class="manual-details"><summary>备注样式</summary>
+          <label class="check-label"><input id="note-enabled" type="checkbox">显示备注</label>
+          <label for="note-duration-mode">停留方式</label><select id="note-duration-mode"><option value="auto">按文字长度</option><option value="fixed">固定时长</option></select>
+          <label for="note-seconds"><span id="note-seconds-label">最短停留</span> <output id="note-seconds-value"></output></label><input id="note-seconds" type="range" min="1" max="15" step="0.5">
+          <label for="note-position">位置</label><select id="note-position"><option value="top-left">左上角</option><option value="top-right">右上角</option><option value="bottom-left">左下角</option><option value="bottom-right">右下角</option></select>
+          <label for="note-size">字号 <output id="note-size-value"></output></label><input id="note-size" type="range" min="12" max="30">
+          <label for="note-width">最大宽度 <output id="note-width-value"></output></label><input id="note-width" type="range" min="20" max="90">
+          <label for="note-opacity">背景不透明度 <output id="note-opacity-value"></output></label><input id="note-opacity" type="range" min="0" max="100">
+        </details>
+        <details class="manual-details"><summary>逐词高亮样式</summary>
+          <div class="color-grid">
+            <label>未读颜色<input id="ktv-inactive-color" type="color"></label>
+            <label>已读颜色<input id="ktv-active-color" type="color"></label>
+          </div>
+          <div class="ktv-style-preview"><span id="ktv-preview-active">已读</span><span id="ktv-preview-inactive">　待读</span></div>
+
+        </details>
+      </div>
+      <div class="section-card">
+        <details class="manual-details"><summary>字幕列表与面板</summary>
+          <label for="panel-font-size">按钮与设置字号 <output id="panel-font-size-value"></output></label>
+          <input id="panel-font-size" type="range" min="10" max="16">
+          <label for="list-size">字幕列表字号 <output id="list-size-value"></output></label>
+          <input id="list-size" type="range" min="11" max="30">
+          <label for="list-weight">字重</label>
+          <select id="list-weight"><option value="300">细</option><option value="400">正常</option><option value="500">中等</option><option value="600">半粗</option><option value="700">粗</option><option value="800">特粗</option></select>
+          <label for="list-line-height">行距 <output id="list-line-height-value"></output></label>
+          <input id="list-line-height" type="range" min="1.1" max="2.2" step="0.1">
+        </details>
+        <details class="manual-details"><summary>复制其他场景的设置</summary>
+          <div class="memory-tools"><p id="memory-scope-label">当前场景独立记忆</p><div class="row small-gap memory-copy-row"><label for="memory-copy-site">复制来源</label><select id="memory-copy-site" aria-label="复制设置来源"><option value="">选择来源…</option><option value="youtube">YouTube</option><option value="kick">Kick</option><option value="bilibili">B 站</option><option value="local">本地</option></select><button id="memory-copy" class="text-button" disabled="">复制到当前</button></div></div>
+        </details>
+      </div>
+    </section>
+
+    <section id="tab-export" class="tab-content">
+      <div class="section-card compact"><h2>复制选择结果</h2><div class="row wrap small-gap"><label class="check-label"><input id="selection-copy-original" type="checkbox" checked="">原文</label><label class="check-label"><input id="selection-copy-translation" type="checkbox" checked="">译文</label><label class="check-label"><input id="selection-copy-time" type="checkbox">时间</label><label class="check-label"><input id="selection-copy-notes" type="checkbox">备注</label></div><p class="muted small">用于字幕列表的“复制选择结果”，按字幕顺序复制纯文字。</p></div>
+      <div class="section-card">
+        <h2>复制与导出</h2>
+        <p class="muted">选中了字幕时只处理选中条目；否则处理全部字幕。</p>
+        <label for="export-language">内容</label>
+        <select id="export-language"><option value="original" selected="">原文</option><option value="translation">译文</option><option value="bilingual">原文 + 译文</option></select>
+        <label for="export-format">格式</label>
+        <select id="export-format"><option value="plain">纯文字 TXT</option><option value="srt">带时间轴 SRT</option><option value="ass">ASS（当前预览样式）</option><option value="vtt">WebVTT</option><option value="json3">JSON3（JSON）</option><option value="html">学习播放器 HTML（含 KTV／学习样式）</option></select>
+        <p class="muted small">压制建议选 ASS，并开启「随视频画面缩放」。ASS 保留字体、双语排版、KTV 和学习时机（1×）。压制设备需有相同字体。HTML 包含双语字幕与当前样式，打开后选择本地视频。VTT / JSON3 导出当前切分的字幕。原文有可靠词时间时会保留；译文与双语使用当前片段时间。</p>
+        <label class="check-label"><input id="export-include-notes" type="checkbox" checked="">包含备注</label>
+        <label id="include-time-row" class="check-label"><input id="export-include-time" type="checkbox"> 纯文字包含时间标记</label>
+        <div class="row small-gap">
+          <button id="copy-button" class="primary-button">复制</button>
+          <button id="download-button" class="secondary-button">下载文件</button>
+        </div>
+        <p id="export-warning" class="muted small" role="status"></p>
+        <label for="export-preview">预览</label>
+        <textarea id="export-preview" rows="9" readonly=""></textarea>
+      </div>
+      <div class="section-card subtle">
+        <h2>添加字幕</h2>
+        <p class="muted">可导入 SRT、VTT、JSON3；普通文字可用于翻译和复制。</p>
+        <button id="open-import-export" class="secondary-button">导入或粘贴</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden=""></div>
+
+  <dialog id="import-dialog">
+    <form method="dialog" class="dialog-content">
+      <div class="row between"><h2>导入或粘贴字幕</h2><button class="icon-button" value="cancel" aria-label="关闭">×</button></div>
+      <label for="import-mode">作为</label>
+      <select id="import-mode"><option value="source">新的原文字幕</option><option value="translation">译文／备注</option></select>
+      <label for="import-file">选择 SRT / VTT / JSON3 文件</label>
+      <input id="import-file" type="file" accept=".srt,.vtt,.json,.json3,text/plain,application/json">
+      <label for="import-text">或粘贴内容</label>
+      <textarea id="import-text" rows="10" placeholder="粘贴 SRT、VTT 或每行一条的纯文字"></textarea>
+      <p id="import-hint" class="muted small">普通文字没有时间轴，作为原文导入后不能在视频画面上同步。</p>
+      <div class="row end small-gap"><button value="cancel" class="secondary-button">取消</button><button id="import-apply" type="button" class="primary-button">应用</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="cue-edit-dialog">
+    <form method="dialog" class="dialog-content">
+      <div class="row between"><h2 id="cue-editor-title">编辑字幕</h2><button class="icon-button" value="cancel" aria-label="关闭">×</button></div>
+      <div class="cue-edit-times">
+        <label>开始（分:秒）<input id="cue-edit-start" type="text" placeholder="20:10.15" spellcheck="false"></label>
+        <label>结束（分:秒）<input id="cue-edit-end" type="text" placeholder="20:13.5" spellcheck="false"></label>
+      </div>
+      <label for="cue-edit-original">原文</label>
+      <textarea id="cue-edit-original" rows="3"></textarea>
+      <label for="cue-edit-translation">译文</label>
+      <textarea id="cue-edit-translation" rows="3"></textarea>
+      <label for="cue-edit-note">备注（清空后保存可删除）</label><textarea id="cue-edit-note" rows="2" placeholder="[原文表达｜对应译文] 简短说明"></textarea>
+      <p class="muted small">原文、译文、备注可单独填写。文字保存到当前版本；时间不含整体偏移。</p>
+      <p id="cue-edit-error" class="cue-edit-error" role="alert"></p>
+      <div class="row between small-gap">
+        <button id="cue-edit-restore" type="button" class="text-button">还原原文与时间</button>
+        <div class="row small-gap"><button value="cancel" class="secondary-button">取消</button><button id="cue-edit-save" type="button" class="primary-button">保存</button></div>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="learning-mode.js"></script>
+  <script src="overlay-renderer.js"></script>
+  <script type="module" src="sidepanel.js"></script>
+  <script src="word-hint-client.js"></script>
+
+
+</body></html>

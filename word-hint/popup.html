@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>划词提示</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; width: 280px; background: #0f141b; color: #d7dce5; font: 13px/1.6 system-ui, sans-serif; }
+    .wrap { padding: 14px 16px; }
+    h1 { margin: 0 0 4px; font-size: 15px; }
+    .sub { color: #8a93a3; font-size: 12px; margin-bottom: 12px; }
+    .row { display: flex; flex-direction: column; gap: 8px; }
+    button { padding: 8px 12px; border-radius: 8px; border: 1px solid #2b3445; background: #1e2634; color: #d7dce5; cursor: pointer; font: inherit; text-align: left; }
+    button:hover { background: #27313f; }
+    button.primary { background: #2f5fbf; border-color: #2f5fbf; color: #fff; text-align: center; }
+    .hint { color: #6f7a8c; font-size: 11.5px; margin-top: 10px; }
+    kbd { background: #1e2634; border: 1px solid #2b3445; border-radius: 4px; padding: 0 5px; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>划词提示 · Word Hint</h1>
+    <p class="sub">指向或划词，带上原句，通过 API 或网页 AI 简洁解释。</p>
+    <div class="row">
+      <button id="open-reader" type="button">EPUB 阅读</button>
+      <button id="open-vocabulary" type="button">📖 生词本</button>
+      <button class="primary" id="open-options" type="button">⚙ 打开设置（API / Prompt / 触发）</button>
+    </div>
+    <p class="hint">默认单按 <kbd>Alt</kbd> 查词，双按 <kbd>Alt</kbd> 翻译；触发方式可在设置中修改。</p>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

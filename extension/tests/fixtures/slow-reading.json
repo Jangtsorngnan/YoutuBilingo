@@ -1,0 +1,5876 @@
+{
+  "events": [
+    {
+      "tStartMs": 2200,
+      "dDurationMs": 6510,
+      "segs": [
+        {
+          "utf8": "we live in a world of speed saturated with information"
+        }
+      ]
+    },
+    {
+      "tStartMs": 8720,
+      "dDurationMs": 3750,
+      "segs": [
+        {
+          "utf8": "where",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " everyone",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " is",
+          "tOffsetMs": 799
+        },
+        {
+          "utf8": " trying",
+          "tOffsetMs": 879
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 1120
+        },
+        {
+          "utf8": " absorb",
+          "tOffsetMs": 1200
+        },
+        {
+          "utf8": " as",
+          "tOffsetMs": 1680
+        },
+        {
+          "utf8": " much",
+          "tOffsetMs": 1839
+        },
+        {
+          "utf8": " information",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " as",
+          "tOffsetMs": 2720
+        },
+        {
+          "utf8": " possible",
+          "tOffsetMs": 2879
+        }
+      ]
+    },
+    {
+      "tStartMs": 12480,
+      "dDurationMs": 5430,
+      "segs": [
+        {
+          "utf8": "as",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " fast",
+          "tOffsetMs": 239
+        },
+        {
+          "utf8": " as",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " possible",
+          "tOffsetMs": 800
+        },
+        {
+          "utf8": " but",
+          "tOffsetMs": 2239
+        },
+        {
+          "utf8": " how",
+          "tOffsetMs": 2480
+        },
+        {
+          "utf8": " does",
+          "tOffsetMs": 2640
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 2800
+        },
+        {
+          "utf8": " impact",
+          "tOffsetMs": 3119
+        },
+        {
+          "utf8": " our",
+          "tOffsetMs": 3440
+        },
+        {
+          "utf8": " brains",
+          "tOffsetMs": 3680
+        },
+        {
+          "utf8": " our",
+          "tOffsetMs": 4480
+        },
+        {
+          "utf8": " culture",
+          "tOffsetMs": 4719
+        }
+      ]
+    },
+    {
+      "tStartMs": 17920,
+      "dDurationMs": 7509,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 160
+        },
+        {
+          "utf8": " architecture",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " supports",
+          "tOffsetMs": 1119
+        },
+        {
+          "utf8": " learning",
+          "tOffsetMs": 1680
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 5680
+        },
+        {
+          "utf8": " explore",
+          "tOffsetMs": 5840
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 6320
+        },
+        {
+          "utf8": " phenomenon",
+          "tOffsetMs": 6480
+        },
+        {
+          "utf8": " during",
+          "tOffsetMs": 7279
+        }
+      ]
+    },
+    {
+      "tStartMs": 25439,
+      "dDurationMs": 5351,
+      "segs": [
+        {
+          "utf8": "my architectural thesis which i'm trying to turn into a video series"
+        }
+      ]
+    },
+    {
+      "tStartMs": 30800,
+      "dDurationMs": 2950,
+      "segs": [
+        {
+          "utf8": "if",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 160
+        },
+        {
+          "utf8": " want",
+          "tOffsetMs": 319
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 559
+        },
+        {
+          "utf8": " whole",
+          "tOffsetMs": 719
+        },
+        {
+          "utf8": " picture",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 1599
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 1759
+        },
+        {
+          "utf8": " project",
+          "tOffsetMs": 1919
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 2800
+        }
+      ]
+    },
+    {
+      "tStartMs": 33760,
+      "dDurationMs": 8390,
+      "segs": [
+        {
+          "utf8": "can find the playlist right here with this explosion of information"
+        }
+      ]
+    },
+    {
+      "tStartMs": 42160,
+      "dDurationMs": 3350,
+      "segs": [
+        {
+          "utf8": "we're",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " adapting",
+          "tOffsetMs": 399
+        },
+        {
+          "utf8": " our",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 1200
+        },
+        {
+          "utf8": " habits",
+          "tOffsetMs": 1600
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 2079
+        },
+        {
+          "utf8": " consume",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " as",
+          "tOffsetMs": 2800
+        },
+        {
+          "utf8": " much",
+          "tOffsetMs": 3040
+        }
+      ]
+    },
+    {
+      "tStartMs": 45520,
+      "dDurationMs": 4390,
+      "segs": [
+        {
+          "utf8": "as",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " possible",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 1199
+        },
+        {
+          "utf8": " as",
+          "tOffsetMs": 1359
+        },
+        {
+          "utf8": " little",
+          "tOffsetMs": 1680
+        },
+        {
+          "utf8": " time",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " as",
+          "tOffsetMs": 2400
+        },
+        {
+          "utf8": " possible",
+          "tOffsetMs": 2640
+        },
+        {
+          "utf8": " as",
+          "tOffsetMs": 3359
+        },
+        {
+          "utf8": " an",
+          "tOffsetMs": 3519
+        },
+        {
+          "utf8": " architect",
+          "tOffsetMs": 3680
+        }
+      ]
+    },
+    {
+      "tStartMs": 49920,
+      "dDurationMs": 2469,
+      "segs": [
+        {
+          "utf8": "i",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " have",
+          "tOffsetMs": 159
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " say",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 799
+        },
+        {
+          "utf8": " speed",
+          "tOffsetMs": 959
+        },
+        {
+          "utf8": " read",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " lot",
+          "tOffsetMs": 2000
+        }
+      ]
+    },
+    {
+      "tStartMs": 52399,
+      "dDurationMs": 2391,
+      "segs": [
+        {
+          "utf8": "but when it comes to books, that's had a big"
+        }
+      ]
+    },
+    {
+      "tStartMs": 54800,
+      "dDurationMs": 4389,
+      "segs": [
+        {
+          "utf8": "impact",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " on",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " my",
+          "tOffsetMs": 399
+        },
+        {
+          "utf8": " life",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " my",
+          "tOffsetMs": 1200
+        },
+        {
+          "utf8": " preference",
+          "tOffsetMs": 1520
+        },
+        {
+          "utf8": " has",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " always",
+          "tOffsetMs": 2399
+        },
+        {
+          "utf8": " been",
+          "tOffsetMs": 2720
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 3040
+        },
+        {
+          "utf8": " read",
+          "tOffsetMs": 3279
+        },
+        {
+          "utf8": " slowly",
+          "tOffsetMs": 3680
+        }
+      ]
+    },
+    {
+      "tStartMs": 59199,
+      "dDurationMs": 4551,
+      "segs": [
+        {
+          "utf8": "but",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " as",
+          "tOffsetMs": 321
+        },
+        {
+          "utf8": " my",
+          "tOffsetMs": 561
+        },
+        {
+          "utf8": " life",
+          "tOffsetMs": 721
+        },
+        {
+          "utf8": " gets",
+          "tOffsetMs": 961
+        },
+        {
+          "utf8": " busier",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 2401
+        },
+        {
+          "utf8": " really",
+          "tOffsetMs": 2880
+        },
+        {
+          "utf8": " started",
+          "tOffsetMs": 3200
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 3520
+        },
+        {
+          "utf8": " wonder",
+          "tOffsetMs": 3601
+        }
+      ]
+    },
+    {
+      "tStartMs": 63760,
+      "dDurationMs": 4389,
+      "segs": [
+        {
+          "utf8": "is",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 799
+        },
+        {
+          "utf8": " waste",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 1200
+        },
+        {
+          "utf8": " time",
+          "tOffsetMs": 1359
+        },
+        {
+          "utf8": " am",
+          "tOffsetMs": 2560
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 2719
+        },
+        {
+          "utf8": " really",
+          "tOffsetMs": 2800
+        },
+        {
+          "utf8": " using",
+          "tOffsetMs": 3200
+        },
+        {
+          "utf8": " my",
+          "tOffsetMs": 3520
+        },
+        {
+          "utf8": " time",
+          "tOffsetMs": 3760
+        }
+      ]
+    },
+    {
+      "tStartMs": 68159,
+      "dDurationMs": 5831,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " energy",
+          "tOffsetMs": 241
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 721
+        },
+        {
+          "utf8": " its",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " full",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " maximum",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " capacity",
+          "tOffsetMs": 2640
+        },
+        {
+          "utf8": " one",
+          "tOffsetMs": 5121
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 5280
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 5441
+        },
+        {
+          "utf8": " key",
+          "tOffsetMs": 5521
+        }
+      ]
+    },
+    {
+      "tStartMs": 74000,
+      "dDurationMs": 3030,
+      "segs": [
+        {
+          "utf8": "things",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " i've",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " learned",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " about",
+          "tOffsetMs": 799
+        },
+        {
+          "utf8": " speed",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " is",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " look",
+          "tOffsetMs": 2080
+        },
+        {
+          "utf8": " at",
+          "tOffsetMs": 2240
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " first",
+          "tOffsetMs": 2560
+        }
+      ]
+    },
+    {
+      "tStartMs": 77040,
+      "dDurationMs": 1590,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " last",
+          "tOffsetMs": 160
+        },
+        {
+          "utf8": " word",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 800
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " sentence",
+          "tOffsetMs": 960
+        }
+      ]
+    },
+    {
+      "tStartMs": 78640,
+      "dDurationMs": 2630,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " once",
+          "tOffsetMs": 80
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " do",
+          "tOffsetMs": 479
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " an",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " entire",
+          "tOffsetMs": 1200
+        },
+        {
+          "utf8": " paragraph",
+          "tOffsetMs": 1760
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 2479
+        }
+      ]
+    },
+    {
+      "tStartMs": 81280,
+      "dDurationMs": 2310,
+      "segs": [
+        {
+          "utf8": "can get a gist of what the paragraph is saying"
+        }
+      ]
+    },
+    {
+      "tStartMs": 83600,
+      "dDurationMs": 2869,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " if",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " practice",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 1120
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " long",
+          "tOffsetMs": 1519
+        },
+        {
+          "utf8": " enough",
+          "tOffsetMs": 1839
+        },
+        {
+          "utf8": " you're",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " going",
+          "tOffsetMs": 2559
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 2640
+        },
+        {
+          "utf8": " be",
+          "tOffsetMs": 2720
+        }
+      ]
+    },
+    {
+      "tStartMs": 86479,
+      "dDurationMs": 3351,
+      "segs": [
+        {
+          "utf8": "able",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 161
+        },
+        {
+          "utf8": " do",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 481
+        },
+        {
+          "utf8": " naturally",
+          "tOffsetMs": 881
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 1601
+        },
+        {
+          "utf8": " typically",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " read",
+          "tOffsetMs": 2561
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 2801
+        },
+        {
+          "utf8": " about",
+          "tOffsetMs": 2960
+        }
+      ]
+    },
+    {
+      "tStartMs": 89840,
+      "dDurationMs": 2870,
+      "segs": [
+        {
+          "utf8": "half",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " an",
+          "tOffsetMs": 239
+        },
+        {
+          "utf8": " hour",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " before",
+          "tOffsetMs": 1120
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 1520
+        },
+        {
+          "utf8": " go",
+          "tOffsetMs": 1599
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 1760
+        },
+        {
+          "utf8": " bed",
+          "tOffsetMs": 1840
+        }
+      ]
+    },
+    {
+      "tStartMs": 92720,
+      "dDurationMs": 2069,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " so",
+          "tOffsetMs": 160
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " wanted",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 1200
+        },
+        {
+          "utf8": " see",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " what",
+          "tOffsetMs": 1439
+        },
+        {
+          "utf8": " would",
+          "tOffsetMs": 1600
+        },
+        {
+          "utf8": " happen",
+          "tOffsetMs": 1759
+        }
+      ]
+    },
+    {
+      "tStartMs": 94799,
+      "dDurationMs": 3511,
+      "segs": [
+        {
+          "utf8": "if",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 161
+        },
+        {
+          "utf8": " tried",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " speed",
+          "tOffsetMs": 721
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 1041
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 1601
+        },
+        {
+          "utf8": " 30",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " days",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 2801
+        },
+        {
+          "utf8": " first",
+          "tOffsetMs": 3041
+        }
+      ]
+    },
+    {
+      "tStartMs": 98320,
+      "dDurationMs": 4069,
+      "segs": [
+        {
+          "utf8": "record",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " silent",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " or",
+          "tOffsetMs": 1680
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " as",
+          "tOffsetMs": 3040
+        },
+        {
+          "utf8": " we",
+          "tOffsetMs": 3280
+        },
+        {
+          "utf8": " know",
+          "tOffsetMs": 3439
+        },
+        {
+          "utf8": " it",
+          "tOffsetMs": 3680
+        }
+      ]
+    },
+    {
+      "tStartMs": 102399,
+      "dDurationMs": 5350,
+      "segs": [
+        {
+          "utf8": "appears",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 481
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 641
+        },
+        {
+          "utf8": " 5th",
+          "tOffsetMs": 881
+        },
+        {
+          "utf8": " century",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " document",
+          "tOffsetMs": 1841
+        },
+        {
+          "utf8": " augustine's",
+          "tOffsetMs": 2881
+        },
+        {
+          "utf8": " confessions",
+          "tOffsetMs": 3680
+        },
+        {
+          "utf8": " st",
+          "tOffsetMs": 4481
+        },
+        {
+          "utf8": " augustine",
+          "tOffsetMs": 4720
+        }
+      ]
+    },
+    {
+      "tStartMs": 107759,
+      "dDurationMs": 5350,
+      "segs": [
+        {
+          "utf8": "is",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " incredibly",
+          "tOffsetMs": 161
+        },
+        {
+          "utf8": " impressed",
+          "tOffsetMs": 881
+        },
+        {
+          "utf8": " at",
+          "tOffsetMs": 1521
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 1601
+        },
+        {
+          "utf8": " mysterious",
+          "tOffsetMs": 1761
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 2561
+        },
+        {
+          "utf8": " habits",
+          "tOffsetMs": 2881
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 3201
+        },
+        {
+          "utf8": " ambrose",
+          "tOffsetMs": 3441
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 4161
+        },
+        {
+          "utf8": " bishop",
+          "tOffsetMs": 4320
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 4640
+        },
+        {
+          "utf8": " milan",
+          "tOffsetMs": 4801
+        }
+      ]
+    },
+    {
+      "tStartMs": 113119,
+      "dDurationMs": 3350,
+      "segs": [
+        {
+          "utf8": "he",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " says",
+          "tOffsetMs": 241
+        },
+        {
+          "utf8": " his",
+          "tOffsetMs": 721
+        },
+        {
+          "utf8": " eyes",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " traveled",
+          "tOffsetMs": 1441
+        },
+        {
+          "utf8": " across",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 2401
+        },
+        {
+          "utf8": " pages",
+          "tOffsetMs": 2561
+        }
+      ]
+    },
+    {
+      "tStartMs": 116479,
+      "dDurationMs": 3111,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " his",
+          "tOffsetMs": 161
+        },
+        {
+          "utf8": " heart",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " searched",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " out",
+          "tOffsetMs": 1121
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " meaning",
+          "tOffsetMs": 1361
+        },
+        {
+          "utf8": " but",
+          "tOffsetMs": 2081
+        },
+        {
+          "utf8": " his",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " voice",
+          "tOffsetMs": 2561
+        }
+      ]
+    },
+    {
+      "tStartMs": 119600,
+      "dDurationMs": 11190,
+      "segs": [
+        {
+          "utf8": "and tongue stayed still this is because the practice of silent"
+        }
+      ]
+    },
+    {
+      "tStartMs": 130800,
+      "dDurationMs": 3750,
+      "segs": [
+        {
+          "utf8": "reading was a totally foreign concept in the Dark Ages"
+        }
+      ]
+    },
+    {
+      "tStartMs": 134560,
+      "dDurationMs": 3510,
+      "segs": [
+        {
+          "utf8": "according",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " paul",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " sanger",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " texts",
+          "tOffsetMs": 1759
+        },
+        {
+          "utf8": " were",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " read",
+          "tOffsetMs": 2480
+        },
+        {
+          "utf8": " aloud",
+          "tOffsetMs": 2800
+        }
+      ]
+    },
+    {
+      "tStartMs": 138080,
+      "dDurationMs": 3910,
+      "segs": [
+        {
+          "utf8": "because",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " they",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " were",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " written",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " scriptura",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " continua",
+          "tOffsetMs": 2080
+        },
+        {
+          "utf8": " which",
+          "tOffsetMs": 2879
+        },
+        {
+          "utf8": " made",
+          "tOffsetMs": 3120
+        },
+        {
+          "utf8": " it",
+          "tOffsetMs": 3360
+        },
+        {
+          "utf8": " almost",
+          "tOffsetMs": 3440
+        }
+      ]
+    },
+    {
+      "tStartMs": 142000,
+      "dDurationMs": 14790,
+      "segs": [
+        {
+          "utf8": "impossible for people to read without sounding of the syllables"
+        }
+      ]
+    },
+    {
+      "tStartMs": 156800,
+      "dDurationMs": 3910,
+      "segs": [
+        {
+          "utf8": "so",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " why",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " did",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " bishop",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " ambrose",
+          "tOffsetMs": 1519
+        },
+        {
+          "utf8": " spend",
+          "tOffsetMs": 2159
+        },
+        {
+          "utf8": " so",
+          "tOffsetMs": 2560
+        },
+        {
+          "utf8": " much",
+          "tOffsetMs": 2799
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 3040
+        },
+        {
+          "utf8": " his",
+          "tOffsetMs": 3200
+        },
+        {
+          "utf8": " time",
+          "tOffsetMs": 3439
+        }
+      ]
+    },
+    {
+      "tStartMs": 160720,
+      "dDurationMs": 2710,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " his",
+          "tOffsetMs": 159
+        },
+        {
+          "utf8": " energy",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " practicing",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " silent",
+          "tOffsetMs": 1680
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 2159
+        }
+      ]
+    },
+    {
+      "tStartMs": 163440,
+      "dDurationMs": 2869,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " how",
+          "tOffsetMs": 159
+        },
+        {
+          "utf8": " did",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " it",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " become",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 879
+        },
+        {
+          "utf8": " normal",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " way",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 1519
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 1680
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 2240
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " 12th",
+          "tOffsetMs": 2480
+        }
+      ]
+    },
+    {
+      "tStartMs": 166319,
+      "dDurationMs": 7111,
+      "segs": [
+        {
+          "utf8": "century, something crazy happened: they invented punctuation. Before silent reading, reading"
+        }
+      ]
+    },
+    {
+      "tStartMs": 173440,
+      "dDurationMs": 5350,
+      "segs": [
+        {
+          "utf8": "was",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " communal",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " activity",
+          "tOffsetMs": 1200
+        },
+        {
+          "utf8": " meaning",
+          "tOffsetMs": 2079
+        },
+        {
+          "utf8": " sharing",
+          "tOffsetMs": 2799
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 3120
+        },
+        {
+          "utf8": " commonly",
+          "tOffsetMs": 3360
+        },
+        {
+          "utf8": " accepted",
+          "tOffsetMs": 4079
+        },
+        {
+          "utf8": " idea",
+          "tOffsetMs": 4719
+        }
+      ]
+    },
+    {
+      "tStartMs": 178800,
+      "dDurationMs": 5190,
+      "segs": [
+        {
+          "utf8": "was",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " more",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " important",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " than",
+          "tOffsetMs": 1200
+        },
+        {
+          "utf8": " having",
+          "tOffsetMs": 1359
+        },
+        {
+          "utf8": " individual",
+          "tOffsetMs": 1760
+        },
+        {
+          "utf8": " thoughts",
+          "tOffsetMs": 2400
+        },
+        {
+          "utf8": " but",
+          "tOffsetMs": 2799
+        },
+        {
+          "utf8": " with",
+          "tOffsetMs": 2960
+        },
+        {
+          "utf8": " changes",
+          "tOffsetMs": 3200
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 3600
+        },
+        {
+          "utf8": " punctuation",
+          "tOffsetMs": 3760
+        },
+        {
+          "utf8": " more",
+          "tOffsetMs": 4880
+        }
+      ]
+    },
+    {
+      "tStartMs": 184000,
+      "dDurationMs": 4710,
+      "segs": [
+        {
+          "utf8": "and more people started reading silently in private. People started reading for pleasure"
+        }
+      ]
+    },
+    {
+      "tStartMs": 188720,
+      "dDurationMs": 5830,
+      "segs": [
+        {
+          "utf8": "or",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 239
+        },
+        {
+          "utf8": " feed",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " their",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " personal",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " curiosities",
+          "tOffsetMs": 1599
+        },
+        {
+          "utf8": " which",
+          "tOffsetMs": 3120
+        },
+        {
+          "utf8": " led",
+          "tOffsetMs": 3439
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 3760
+        },
+        {
+          "utf8": " cultural",
+          "tOffsetMs": 4320
+        },
+        {
+          "utf8": " changes",
+          "tOffsetMs": 4960
+        }
+      ]
+    },
+    {
+      "tStartMs": 194560,
+      "dDurationMs": 3669,
+      "segs": [
+        {
+          "utf8": "all",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " over",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 399
+        },
+        {
+          "utf8": " world",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 1120
+        },
+        {
+          "utf8": " ambrose",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " silently",
+          "tOffsetMs": 2560
+        },
+        {
+          "utf8": " meant",
+          "tOffsetMs": 3200
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 3440
+        },
+        {
+          "utf8": " it",
+          "tOffsetMs": 3599
+        }
+      ]
+    },
+    {
+      "tStartMs": 198239,
+      "dDurationMs": 7111,
+      "segs": [
+        {
+          "utf8": "was",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 241
+        },
+        {
+          "utf8": " solitary",
+          "tOffsetMs": 481
+        },
+        {
+          "utf8": " act",
+          "tOffsetMs": 1201
+        },
+        {
+          "utf8": " he",
+          "tOffsetMs": 1521
+        },
+        {
+          "utf8": " could",
+          "tOffsetMs": 1681
+        },
+        {
+          "utf8": " create",
+          "tOffsetMs": 1920
+        },
+        {
+          "utf8": " an",
+          "tOffsetMs": 2321
+        },
+        {
+          "utf8": " unregulated",
+          "tOffsetMs": 2920
+        },
+        {
+          "utf8": " undistracted",
+          "tOffsetMs": 4241
+        },
+        {
+          "utf8": " relationship",
+          "tOffsetMs": 5280
+        },
+        {
+          "utf8": " between",
+          "tOffsetMs": 6000
+        },
+        {
+          "utf8": " himself",
+          "tOffsetMs": 6401
+        }
+      ]
+    },
+    {
+      "tStartMs": 205360,
+      "dDurationMs": 6710,
+      "segs": [
+        {
+          "utf8": "and the words. This is Alberto Manguel, the author, talking"
+        }
+      ]
+    },
+    {
+      "tStartMs": 212080,
+      "dDurationMs": 3830,
+      "segs": [
+        {
+          "utf8": "about",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 239
+        },
+        {
+          "utf8": " first",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " time",
+          "tOffsetMs": 719
+        },
+        {
+          "utf8": " he's",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " ever",
+          "tOffsetMs": 1200
+        },
+        {
+          "utf8": " experienced",
+          "tOffsetMs": 1519
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 2079
+        },
+        {
+          "utf8": " he",
+          "tOffsetMs": 2879
+        },
+        {
+          "utf8": " says",
+          "tOffsetMs": 3040
+        },
+        {
+          "utf8": " it",
+          "tOffsetMs": 3680
+        }
+      ]
+    },
+    {
+      "tStartMs": 215920,
+      "dDurationMs": 2470,
+      "segs": [
+        {
+          "utf8": "was",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " like",
+          "tOffsetMs": 160
+        },
+        {
+          "utf8": " acquiring",
+          "tOffsetMs": 399
+        },
+        {
+          "utf8": " an",
+          "tOffsetMs": 959
+        },
+        {
+          "utf8": " entirely",
+          "tOffsetMs": 1120
+        },
+        {
+          "utf8": " new",
+          "tOffsetMs": 1679
+        },
+        {
+          "utf8": " sense",
+          "tOffsetMs": 1920
+        }
+      ]
+    },
+    {
+      "tStartMs": 218400,
+      "dDurationMs": 3990,
+      "segs": [
+        {
+          "utf8": "so",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 160
+        },
+        {
+          "utf8": " now",
+          "tOffsetMs": 399
+        },
+        {
+          "utf8": " certain",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " things",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " no",
+          "tOffsetMs": 1600
+        },
+        {
+          "utf8": " longer",
+          "tOffsetMs": 1759
+        },
+        {
+          "utf8": " consisted",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " merely",
+          "tOffsetMs": 2800
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 3280
+        },
+        {
+          "utf8": " what",
+          "tOffsetMs": 3360
+        },
+        {
+          "utf8": " my",
+          "tOffsetMs": 3520
+        },
+        {
+          "utf8": " eyes",
+          "tOffsetMs": 3759
+        }
+      ]
+    },
+    {
+      "tStartMs": 222400,
+      "dDurationMs": 3270,
+      "segs": [
+        {
+          "utf8": "could",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " see",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " my",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " ears",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " could",
+          "tOffsetMs": 1199
+        },
+        {
+          "utf8": " hear",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " my",
+          "tOffsetMs": 2080
+        },
+        {
+          "utf8": " tongue",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " could",
+          "tOffsetMs": 2559
+        },
+        {
+          "utf8": " taste",
+          "tOffsetMs": 2800
+        }
+      ]
+    },
+    {
+      "tStartMs": 225680,
+      "dDurationMs": 2790,
+      "segs": [
+        {
+          "utf8": "my",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " nose",
+          "tOffsetMs": 160
+        },
+        {
+          "utf8": " could",
+          "tOffsetMs": 479
+        },
+        {
+          "utf8": " smell",
+          "tOffsetMs": 639
+        },
+        {
+          "utf8": " my",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " fingers",
+          "tOffsetMs": 1600
+        },
+        {
+          "utf8": " could",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " feel",
+          "tOffsetMs": 2240
+        }
+      ]
+    },
+    {
+      "tStartMs": 228480,
+      "dDurationMs": 7430,
+      "segs": [
+        {
+          "utf8": "but my whole body could decipher, translate, give voice to, read. Reading"
+        }
+      ]
+    },
+    {
+      "tStartMs": 235920,
+      "dDurationMs": 3990,
+      "segs": [
+        {
+          "utf8": "is",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 80
+        },
+        {
+          "utf8": " complex",
+          "tOffsetMs": 239
+        },
+        {
+          "utf8": " activity",
+          "tOffsetMs": 800
+        },
+        {
+          "utf8": " and",
+          "tOffsetMs": 1760
+        },
+        {
+          "utf8": " our",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " understanding",
+          "tOffsetMs": 2239
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 2879
+        },
+        {
+          "utf8": " how",
+          "tOffsetMs": 3039
+        },
+        {
+          "utf8": " it",
+          "tOffsetMs": 3280
+        },
+        {
+          "utf8": " works",
+          "tOffsetMs": 3440
+        }
+      ]
+    },
+    {
+      "tStartMs": 239920,
+      "dDurationMs": 5509,
+      "segs": [
+        {
+          "utf8": "is",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " still",
+          "tOffsetMs": 239
+        },
+        {
+          "utf8": " pretty",
+          "tOffsetMs": 959
+        },
+        {
+          "utf8": " bleak",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " however",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " most",
+          "tOffsetMs": 3200
+        },
+        {
+          "utf8": " studies",
+          "tOffsetMs": 3519
+        },
+        {
+          "utf8": " seem",
+          "tOffsetMs": 4080
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 4399
+        },
+        {
+          "utf8": " agree",
+          "tOffsetMs": 4560
+        },
+        {
+          "utf8": " on",
+          "tOffsetMs": 4959
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 5039
+        },
+        {
+          "utf8": " fact",
+          "tOffsetMs": 5200
+        }
+      ]
+    },
+    {
+      "tStartMs": 245439,
+      "dDurationMs": 4710,
+      "segs": [
+        {
+          "utf8": "that",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 241
+        },
+        {
+          "utf8": " entails",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " at",
+          "tOffsetMs": 1681
+        },
+        {
+          "utf8": " least",
+          "tOffsetMs": 1921
+        },
+        {
+          "utf8": " two",
+          "tOffsetMs": 2401
+        },
+        {
+          "utf8": " stages",
+          "tOffsetMs": 2641
+        },
+        {
+          "utf8": " seeing",
+          "tOffsetMs": 3601
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 4000
+        },
+        {
+          "utf8": " word",
+          "tOffsetMs": 4160
+        }
+      ]
+    },
+    {
+      "tStartMs": 250159,
+      "dDurationMs": 4551,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " considering",
+          "tOffsetMs": 160
+        },
+        {
+          "utf8": " it",
+          "tOffsetMs": 881
+        },
+        {
+          "utf8": " by",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " reconstructing",
+          "tOffsetMs": 2121
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 3201
+        },
+        {
+          "utf8": " code",
+          "tOffsetMs": 3440
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 3761
+        },
+        {
+          "utf8": " signs",
+          "tOffsetMs": 3921
+        }
+      ]
+    },
+    {
+      "tStartMs": 254720,
+      "dDurationMs": 3189,
+      "segs": [
+        {
+          "utf8": "through",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 719
+        },
+        {
+          "utf8": " chain",
+          "tOffsetMs": 879
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 1200
+        },
+        {
+          "utf8": " connections",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 2239
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 2400
+        },
+        {
+          "utf8": " brain",
+          "tOffsetMs": 2560
+        }
+      ]
+    },
+    {
+      "tStartMs": 257919,
+      "dDurationMs": 6311,
+      "segs": [
+        {
+          "utf8": "and then depending on who we are we decipher the text with emotion"
+        }
+      ]
+    },
+    {
+      "tStartMs": 264240,
+      "dDurationMs": 5750,
+      "segs": [
+        {
+          "utf8": "physical",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " sentience",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " intuition",
+          "tOffsetMs": 1679
+        },
+        {
+          "utf8": " knowledge",
+          "tOffsetMs": 2959
+        },
+        {
+          "utf8": " or",
+          "tOffsetMs": 3679
+        },
+        {
+          "utf8": " soul",
+          "tOffsetMs": 3920
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 4480
+        },
+        {
+          "utf8": " some",
+          "tOffsetMs": 4640
+        },
+        {
+          "utf8": " ways",
+          "tOffsetMs": 4959
+        },
+        {
+          "utf8": " it's",
+          "tOffsetMs": 5440
+        }
+      ]
+    },
+    {
+      "tStartMs": 270000,
+      "dDurationMs": 4310,
+      "segs": [
+        {
+          "utf8": "kind",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " like",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " experiencing",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " space",
+          "tOffsetMs": 1520
+        },
+        {
+          "utf8": " it's",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " not",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " just",
+          "tOffsetMs": 2560
+        },
+        {
+          "utf8": " our",
+          "tOffsetMs": 2800
+        },
+        {
+          "utf8": " visual",
+          "tOffsetMs": 3199
+        },
+        {
+          "utf8": " senses",
+          "tOffsetMs": 3680
+        }
+      ]
+    },
+    {
+      "tStartMs": 274320,
+      "dDurationMs": 20710,
+      "segs": [
+        {
+          "utf8": "but it incorporates memory and the core of our being"
+        }
+      ]
+    },
+    {
+      "tStartMs": 295040,
+      "dDurationMs": 3270,
+      "segs": [
+        {
+          "utf8": "so",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " is",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " my",
+          "tOffsetMs": 719
+        },
+        {
+          "utf8": " old",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " high",
+          "tOffsetMs": 1599
+        },
+        {
+          "utf8": " school",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 2400
+        },
+        {
+          "utf8": " have",
+          "tOffsetMs": 2560
+        },
+        {
+          "utf8": " very",
+          "tOffsetMs": 2800
+        },
+        {
+          "utf8": " fond",
+          "tOffsetMs": 3040
+        }
+      ]
+    },
+    {
+      "tStartMs": 298320,
+      "dDurationMs": 4470,
+      "segs": [
+        {
+          "utf8": "memories here this is where we used to eat lunch"
+        }
+      ]
+    },
+    {
+      "tStartMs": 302800,
+      "dDurationMs": 2630,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " wait",
+          "tOffsetMs": 399
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " our",
+          "tOffsetMs": 800
+        },
+        {
+          "utf8": " moms",
+          "tOffsetMs": 959
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " pick",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " us",
+          "tOffsetMs": 1679
+        },
+        {
+          "utf8": " up",
+          "tOffsetMs": 1839
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 2399
+        }
+      ]
+    },
+    {
+      "tStartMs": 305440,
+      "dDurationMs": 2150,
+      "segs": [
+        {
+          "utf8": "is",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " where",
+          "tOffsetMs": 80
+        },
+        {
+          "utf8": " we",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " used",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " play",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " stupid",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " games",
+          "tOffsetMs": 1440
+        }
+      ]
+    },
+    {
+      "tStartMs": 307600,
+      "dDurationMs": 4470,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 319
+        },
+        {
+          "utf8": " sun's",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " not",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " out",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " today",
+          "tOffsetMs": 1200
+        },
+        {
+          "utf8": " but",
+          "tOffsetMs": 1520
+        },
+        {
+          "utf8": " if",
+          "tOffsetMs": 2640
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 2800
+        },
+        {
+          "utf8": " sit",
+          "tOffsetMs": 2960
+        },
+        {
+          "utf8": " here",
+          "tOffsetMs": 3200
+        },
+        {
+          "utf8": " at",
+          "tOffsetMs": 3439
+        },
+        {
+          "utf8": " noon",
+          "tOffsetMs": 3680
+        }
+      ]
+    },
+    {
+      "tStartMs": 312080,
+      "dDurationMs": 3829,
+      "segs": [
+        {
+          "utf8": "when",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " it's",
+          "tOffsetMs": 160
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " sunny",
+          "tOffsetMs": 399
+        },
+        {
+          "utf8": " day",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 1600
+        },
+        {
+          "utf8": " can",
+          "tOffsetMs": 1760
+        },
+        {
+          "utf8": " get",
+          "tOffsetMs": 1839
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " sun",
+          "tOffsetMs": 2240
+        },
+        {
+          "utf8": " on",
+          "tOffsetMs": 2720
+        },
+        {
+          "utf8": " your",
+          "tOffsetMs": 2880
+        },
+        {
+          "utf8": " body",
+          "tOffsetMs": 3119
+        }
+      ]
+    },
+    {
+      "tStartMs": 315919,
+      "dDurationMs": 2791,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 161
+        },
+        {
+          "utf8": " shade",
+          "tOffsetMs": 321
+        },
+        {
+          "utf8": " will",
+          "tOffsetMs": 641
+        },
+        {
+          "utf8": " be",
+          "tOffsetMs": 801
+        },
+        {
+          "utf8": " perfectly",
+          "tOffsetMs": 1041
+        },
+        {
+          "utf8": " on",
+          "tOffsetMs": 2081
+        },
+        {
+          "utf8": " your",
+          "tOffsetMs": 2241
+        },
+        {
+          "utf8": " face",
+          "tOffsetMs": 2401
+        }
+      ]
+    },
+    {
+      "tStartMs": 318720,
+      "dDurationMs": 6150,
+      "segs": [
+        {
+          "utf8": "if",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 160
+        },
+        {
+          "utf8": " ever",
+          "tOffsetMs": 479
+        },
+        {
+          "utf8": " went",
+          "tOffsetMs": 1199
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 1520
+        },
+        {
+          "utf8": " another",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " place",
+          "tOffsetMs": 2240
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 3280
+        },
+        {
+          "utf8": " had",
+          "tOffsetMs": 3520
+        },
+        {
+          "utf8": " concrete",
+          "tOffsetMs": 4560
+        },
+        {
+          "utf8": " steps",
+          "tOffsetMs": 5039
+        },
+        {
+          "utf8": " like",
+          "tOffsetMs": 5520
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 5680
+        }
+      ]
+    },
+    {
+      "tStartMs": 324880,
+      "dDurationMs": 3350,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 159
+        },
+        {
+          "utf8": " little",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " overhang",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " just",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " like",
+          "tOffsetMs": 1599
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 1840
+        }
+      ]
+    },
+    {
+      "tStartMs": 328240,
+      "dDurationMs": 4550,
+      "segs": [
+        {
+          "utf8": "and the sun's on my body just in this right way"
+        }
+      ]
+    },
+    {
+      "tStartMs": 332800,
+      "dDurationMs": 4710,
+      "segs": [
+        {
+          "utf8": "then I would have all of these memories of me sitting here eating lunch"
+        }
+      ]
+    },
+    {
+      "tStartMs": 337520,
+      "dDurationMs": 2870,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " hanging",
+          "tOffsetMs": 80
+        },
+        {
+          "utf8": " with",
+          "tOffsetMs": 399
+        },
+        {
+          "utf8": " my",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " friends",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " it",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " wouldn't",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " just",
+          "tOffsetMs": 1679
+        },
+        {
+          "utf8": " be",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " simple",
+          "tOffsetMs": 2480
+        }
+      ]
+    },
+    {
+      "tStartMs": 340400,
+      "dDurationMs": 13509,
+      "segs": [
+        {
+          "utf8": "concrete stuff anymore these personal experiences are a part of you"
+        }
+      ]
+    },
+    {
+      "tStartMs": 353919,
+      "dDurationMs": 5591,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " anywhere",
+          "tOffsetMs": 481
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 1041
+        },
+        {
+          "utf8": " go",
+          "tOffsetMs": 1201
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " experience",
+          "tOffsetMs": 2081
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 2961
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 3120
+        },
+        {
+          "utf8": " place",
+          "tOffsetMs": 3361
+        },
+        {
+          "utf8": " is",
+          "tOffsetMs": 4081
+        },
+        {
+          "utf8": " unique",
+          "tOffsetMs": 4321
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 4720
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 4961
+        }
+      ]
+    },
+    {
+      "tStartMs": 359520,
+      "dDurationMs": 3350,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 399
+        },
+        {
+          "utf8": " only",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " and",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " don't",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " know",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 2560
+        },
+        {
+          "utf8": " think",
+          "tOffsetMs": 2640
+        },
+        {
+          "utf8": " that's",
+          "tOffsetMs": 2880
+        }
+      ]
+    },
+    {
+      "tStartMs": 362880,
+      "dDurationMs": 3830,
+      "segs": [
+        {
+          "utf8": "just a really nice idea both reading"
+        }
+      ]
+    },
+    {
+      "tStartMs": 366720,
+      "dDurationMs": 6790,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " experiencing",
+          "tOffsetMs": 319
+        },
+        {
+          "utf8": " space",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " are",
+          "tOffsetMs": 2400
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 2720
+        },
+        {
+          "utf8": " very",
+          "tOffsetMs": 2880
+        },
+        {
+          "utf8": " complex",
+          "tOffsetMs": 3440
+        },
+        {
+          "utf8": " process",
+          "tOffsetMs": 4080
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 4720
+        },
+        {
+          "utf8": " understanding",
+          "tOffsetMs": 5120
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 5759
+        },
+        {
+          "utf8": " world",
+          "tOffsetMs": 5919
+        }
+      ]
+    },
+    {
+      "tStartMs": 373520,
+      "dDurationMs": 5669,
+      "segs": [
+        {
+          "utf8": "so",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " when",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " we",
+          "tOffsetMs": 799
+        },
+        {
+          "utf8": " experience",
+          "tOffsetMs": 959
+        },
+        {
+          "utf8": " things",
+          "tOffsetMs": 1760
+        },
+        {
+          "utf8": " slowly",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " we're",
+          "tOffsetMs": 3360
+        },
+        {
+          "utf8": " essentially",
+          "tOffsetMs": 3760
+        },
+        {
+          "utf8": " giving",
+          "tOffsetMs": 4560
+        },
+        {
+          "utf8": " our",
+          "tOffsetMs": 4880
+        },
+        {
+          "utf8": " minds",
+          "tOffsetMs": 5119
+        }
+      ]
+    },
+    {
+      "tStartMs": 379199,
+      "dDurationMs": 7351,
+      "segs": [
+        {
+          "utf8": "more",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " time",
+          "tOffsetMs": 401
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 961
+        },
+        {
+          "utf8": " create",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " these",
+          "tOffsetMs": 1761
+        },
+        {
+          "utf8": " connections",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " which",
+          "tOffsetMs": 3120
+        },
+        {
+          "utf8": " increases",
+          "tOffsetMs": 3840
+        },
+        {
+          "utf8": " pleasure",
+          "tOffsetMs": 4641
+        },
+        {
+          "utf8": " and",
+          "tOffsetMs": 5361
+        },
+        {
+          "utf8": " comprehension",
+          "tOffsetMs": 5761
+        }
+      ]
+    },
+    {
+      "tStartMs": 386560,
+      "dDurationMs": 4469,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " it",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " increases",
+          "tOffsetMs": 800
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " chances",
+          "tOffsetMs": 1680
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 2079
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " being",
+          "tOffsetMs": 2639
+        },
+        {
+          "utf8": " transformed",
+          "tOffsetMs": 3120
+        },
+        {
+          "utf8": " by",
+          "tOffsetMs": 3759
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 3919
+        },
+        {
+          "utf8": " book",
+          "tOffsetMs": 4079
+        }
+      ]
+    },
+    {
+      "tStartMs": 391039,
+      "dDurationMs": 3990,
+      "segs": [
+        {
+          "utf8": "or",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 160
+        },
+        {
+          "utf8": " experience",
+          "tOffsetMs": 401
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " is",
+          "tOffsetMs": 1761
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " core",
+          "tOffsetMs": 2321
+        },
+        {
+          "utf8": " idea",
+          "tOffsetMs": 2641
+        },
+        {
+          "utf8": " behind",
+          "tOffsetMs": 3121
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 3521
+        },
+        {
+          "utf8": " slow",
+          "tOffsetMs": 3681
+        }
+      ]
+    },
+    {
+      "tStartMs": 395039,
+      "dDurationMs": 4471,
+      "segs": [
+        {
+          "utf8": "movement",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " whether",
+          "tOffsetMs": 641
+        },
+        {
+          "utf8": " it's",
+          "tOffsetMs": 1041
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " slow",
+          "tOffsetMs": 1600
+        },
+        {
+          "utf8": " food",
+          "tOffsetMs": 2081
+        },
+        {
+          "utf8": " movement",
+          "tOffsetMs": 2481
+        },
+        {
+          "utf8": " or",
+          "tOffsetMs": 3280
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 3440
+        },
+        {
+          "utf8": " slow",
+          "tOffsetMs": 3600
+        },
+        {
+          "utf8": " looking",
+          "tOffsetMs": 4081
+        }
+      ]
+    },
+    {
+      "tStartMs": 399520,
+      "dDurationMs": 3590,
+      "segs": [
+        {
+          "utf8": "movement",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " or",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " slow",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " movement",
+          "tOffsetMs": 1679
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " know",
+          "tOffsetMs": 2480
+        },
+        {
+          "utf8": " it's",
+          "tOffsetMs": 2640
+        },
+        {
+          "utf8": " not",
+          "tOffsetMs": 2880
+        },
+        {
+          "utf8": " really",
+          "tOffsetMs": 3200
+        }
+      ]
+    },
+    {
+      "tStartMs": 403120,
+      "dDurationMs": 3590,
+      "segs": [
+        {
+          "utf8": "about",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " doing",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " things",
+          "tOffsetMs": 799
+        },
+        {
+          "utf8": " as",
+          "tOffsetMs": 1120
+        },
+        {
+          "utf8": " slowly",
+          "tOffsetMs": 1600
+        },
+        {
+          "utf8": " as",
+          "tOffsetMs": 2240
+        },
+        {
+          "utf8": " possible",
+          "tOffsetMs": 2480
+        }
+      ]
+    },
+    {
+      "tStartMs": 406720,
+      "dDurationMs": 4070,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " it's",
+          "tOffsetMs": 160
+        },
+        {
+          "utf8": " not",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " even",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " really",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " about",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " speed",
+          "tOffsetMs": 2560
+        },
+        {
+          "utf8": " it's",
+          "tOffsetMs": 3440
+        },
+        {
+          "utf8": " about",
+          "tOffsetMs": 3599
+        }
+      ]
+    },
+    {
+      "tStartMs": 410800,
+      "dDurationMs": 3109,
+      "segs": [
+        {
+          "utf8": "regaining",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 799
+        },
+        {
+          "utf8": " quality",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 1519
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 1679
+        },
+        {
+          "utf8": " experience",
+          "tOffsetMs": 1839
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 2720
+        },
+        {
+          "utf8": " we",
+          "tOffsetMs": 2880
+        }
+      ]
+    },
+    {
+      "tStartMs": 413919,
+      "dDurationMs": 5911,
+      "segs": [
+        {
+          "utf8": "lose in the process of speeding up what's a little concerning"
+        }
+      ]
+    },
+    {
+      "tStartMs": 419840,
+      "dDurationMs": 2789,
+      "segs": [
+        {
+          "utf8": "is",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 160
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 639
+        },
+        {
+          "utf8": " new",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " culture",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " speed",
+          "tOffsetMs": 2079
+        }
+      ]
+    },
+    {
+      "tStartMs": 422639,
+      "dDurationMs": 3751,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 81
+        },
+        {
+          "utf8": " new",
+          "tOffsetMs": 481
+        },
+        {
+          "utf8": " method",
+          "tOffsetMs": 881
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 1441
+        },
+        {
+          "utf8": " is",
+          "tOffsetMs": 2241
+        },
+        {
+          "utf8": " starting",
+          "tOffsetMs": 2481
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 2801
+        },
+        {
+          "utf8": " be",
+          "tOffsetMs": 3041
+        },
+        {
+          "utf8": " made",
+          "tOffsetMs": 3280
+        }
+      ]
+    },
+    {
+      "tStartMs": 426400,
+      "dDurationMs": 5909,
+      "segs": [
+        {
+          "utf8": "permanent",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " through",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " our",
+          "tOffsetMs": 1120
+        },
+        {
+          "utf8": " architecture",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " throughout",
+          "tOffsetMs": 2079
+        },
+        {
+          "utf8": " history",
+          "tOffsetMs": 2480
+        },
+        {
+          "utf8": " libraries",
+          "tOffsetMs": 3359
+        },
+        {
+          "utf8": " have",
+          "tOffsetMs": 3919
+        },
+        {
+          "utf8": " been",
+          "tOffsetMs": 4079
+        },
+        {
+          "utf8": " reactive",
+          "tOffsetMs": 4320
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 5120
+        },
+        {
+          "utf8": " new",
+          "tOffsetMs": 5680
+        }
+      ]
+    },
+    {
+      "tStartMs": 432319,
+      "dDurationMs": 4551,
+      "segs": [
+        {
+          "utf8": "reading",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " trends",
+          "tOffsetMs": 401
+        },
+        {
+          "utf8": " even",
+          "tOffsetMs": 961
+        },
+        {
+          "utf8": " today",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " lots",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 2241
+        },
+        {
+          "utf8": " existing",
+          "tOffsetMs": 2401
+        },
+        {
+          "utf8": " libraries",
+          "tOffsetMs": 2880
+        },
+        {
+          "utf8": " are",
+          "tOffsetMs": 3600
+        },
+        {
+          "utf8": " renovating",
+          "tOffsetMs": 3921
+        }
+      ]
+    },
+    {
+      "tStartMs": 436880,
+      "dDurationMs": 3830,
+      "segs": [
+        {
+          "utf8": "their",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " spaces",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 879
+        },
+        {
+          "utf8": " suit",
+          "tOffsetMs": 1120
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 1599
+        },
+        {
+          "utf8": " new",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " method",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 2400
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 2560
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 3200
+        },
+        {
+          "utf8": " library",
+          "tOffsetMs": 3360
+        }
+      ]
+    },
+    {
+      "tStartMs": 440720,
+      "dDurationMs": 1430,
+      "segs": [
+        {
+          "utf8": "project",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " i'm",
+          "tOffsetMs": 479
+        },
+        {
+          "utf8": " working",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " on",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " right",
+          "tOffsetMs": 1199
+        }
+      ]
+    },
+    {
+      "tStartMs": 442160,
+      "dDurationMs": 4230,
+      "segs": [
+        {
+          "utf8": "now",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " which",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " is",
+          "tOffsetMs": 879
+        },
+        {
+          "utf8": " actually",
+          "tOffsetMs": 1039
+        },
+        {
+          "utf8": " going",
+          "tOffsetMs": 1439
+        },
+        {
+          "utf8": " into",
+          "tOffsetMs": 1680
+        },
+        {
+          "utf8": " construction",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " next",
+          "tOffsetMs": 2560
+        },
+        {
+          "utf8": " month",
+          "tOffsetMs": 2800
+        },
+        {
+          "utf8": " is",
+          "tOffsetMs": 3439
+        },
+        {
+          "utf8": " uh",
+          "tOffsetMs": 3920
+        }
+      ]
+    },
+    {
+      "tStartMs": 446400,
+      "dDurationMs": 4870,
+      "segs": [
+        {
+          "utf8": "getting",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " rid",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " their",
+          "tOffsetMs": 639
+        },
+        {
+          "utf8": " book",
+          "tOffsetMs": 799
+        },
+        {
+          "utf8": " storage",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " spaces",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " make",
+          "tOffsetMs": 2720
+        },
+        {
+          "utf8": " room",
+          "tOffsetMs": 3040
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 3280
+        },
+        {
+          "utf8": " an",
+          "tOffsetMs": 3519
+        },
+        {
+          "utf8": " innovation",
+          "tOffsetMs": 3680
+        },
+        {
+          "utf8": " lab",
+          "tOffsetMs": 4400
+        }
+      ]
+    },
+    {
+      "tStartMs": 451280,
+      "dDurationMs": 5430,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " open",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " spaces",
+          "tOffsetMs": 1120
+        },
+        {
+          "utf8": " and",
+          "tOffsetMs": 1759
+        },
+        {
+          "utf8": " other",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " public",
+          "tOffsetMs": 2639
+        },
+        {
+          "utf8": " services",
+          "tOffsetMs": 3039
+        },
+        {
+          "utf8": " oma's",
+          "tOffsetMs": 3840
+        },
+        {
+          "utf8": " seattle",
+          "tOffsetMs": 4560
+        },
+        {
+          "utf8": " central",
+          "tOffsetMs": 5039
+        }
+      ]
+    },
+    {
+      "tStartMs": 456720,
+      "dDurationMs": 3909,
+      "segs": [
+        {
+          "utf8": "library",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " is",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " probably",
+          "tOffsetMs": 800
+        },
+        {
+          "utf8": " one",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 1599
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 1759
+        },
+        {
+          "utf8": " finest",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " examples",
+          "tOffsetMs": 2479
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 3199
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 3280
+        },
+        {
+          "utf8": " new",
+          "tOffsetMs": 3599
+        }
+      ]
+    },
+    {
+      "tStartMs": 460639,
+      "dDurationMs": 4791,
+      "segs": [
+        {
+          "utf8": "vision",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 481
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 641
+        },
+        {
+          "utf8": " contemporary",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " library",
+          "tOffsetMs": 1680
+        },
+        {
+          "utf8": " it's",
+          "tOffsetMs": 2481
+        },
+        {
+          "utf8": " designed",
+          "tOffsetMs": 2881
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 3441
+        },
+        {
+          "utf8": " be",
+          "tOffsetMs": 3601
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 3840
+        },
+        {
+          "utf8": " community",
+          "tOffsetMs": 4081
+        }
+      ]
+    },
+    {
+      "tStartMs": 465440,
+      "dDurationMs": 3270,
+      "segs": [
+        {
+          "utf8": "hub",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " with",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " different",
+          "tOffsetMs": 1039
+        },
+        {
+          "utf8": " programs",
+          "tOffsetMs": 1439
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 2240
+        },
+        {
+          "utf8": " community",
+          "tOffsetMs": 2319
+        }
+      ]
+    },
+    {
+      "tStartMs": 468720,
+      "dDurationMs": 7589,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " spaces",
+          "tOffsetMs": 319
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 800
+        },
+        {
+          "utf8": " people",
+          "tOffsetMs": 1039
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " work",
+          "tOffsetMs": 1520
+        },
+        {
+          "utf8": " on",
+          "tOffsetMs": 1759
+        },
+        {
+          "utf8": " their",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " laptops",
+          "tOffsetMs": 2080
+        },
+        {
+          "utf8": " despite",
+          "tOffsetMs": 6879
+        }
+      ]
+    },
+    {
+      "tStartMs": 476319,
+      "dDurationMs": 4550,
+      "segs": [
+        {
+          "utf8": "all",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 241
+        },
+        {
+          "utf8": " these",
+          "tOffsetMs": 401
+        },
+        {
+          "utf8": " new",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " functions",
+          "tOffsetMs": 1041
+        },
+        {
+          "utf8": " it's",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " hard",
+          "tOffsetMs": 2401
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 2720
+        },
+        {
+          "utf8": " find",
+          "tOffsetMs": 2880
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 3201
+        },
+        {
+          "utf8": " space",
+          "tOffsetMs": 3361
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 3761
+        },
+        {
+          "utf8": " complete",
+          "tOffsetMs": 3921
+        }
+      ]
+    },
+    {
+      "tStartMs": 480879,
+      "dDurationMs": 3831,
+      "segs": [
+        {
+          "utf8": "focus",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 561
+        },
+        {
+          "utf8": " these",
+          "tOffsetMs": 641
+        },
+        {
+          "utf8": " grand",
+          "tOffsetMs": 961
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " spaces",
+          "tOffsetMs": 1760
+        },
+        {
+          "utf8": " according",
+          "tOffsetMs": 2561
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 2961
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 3040
+        },
+        {
+          "utf8": " architect",
+          "tOffsetMs": 3201
+        }
+      ]
+    },
+    {
+      "tStartMs": 484720,
+      "dDurationMs": 4550,
+      "segs": [
+        {
+          "utf8": "there's",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " an",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " inner",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " layer",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 1199
+        },
+        {
+          "utf8": " perforation",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 2080
+        },
+        {
+          "utf8": " deflects",
+          "tOffsetMs": 2240
+        },
+        {
+          "utf8": " and",
+          "tOffsetMs": 2960
+        },
+        {
+          "utf8": " diffuses",
+          "tOffsetMs": 3199
+        },
+        {
+          "utf8": " sunlight",
+          "tOffsetMs": 3840
+        }
+      ]
+    },
+    {
+      "tStartMs": 489280,
+      "dDurationMs": 5110,
+      "segs": [
+        {
+          "utf8": "but",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " it",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " still",
+          "tOffsetMs": 1039
+        },
+        {
+          "utf8": " seems",
+          "tOffsetMs": 1520
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " introduce",
+          "tOffsetMs": 2080
+        },
+        {
+          "utf8": " direct",
+          "tOffsetMs": 2720
+        },
+        {
+          "utf8": " sunlight",
+          "tOffsetMs": 3120
+        },
+        {
+          "utf8": " which",
+          "tOffsetMs": 3919
+        },
+        {
+          "utf8": " creates",
+          "tOffsetMs": 4160
+        },
+        {
+          "utf8": " uneven",
+          "tOffsetMs": 4639
+        }
+      ]
+    },
+    {
+      "tStartMs": 494400,
+      "dDurationMs": 4710,
+      "segs": [
+        {
+          "utf8": "lighting",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " space",
+          "tOffsetMs": 1199
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 1760
+        },
+        {
+          "utf8": " is",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " huge",
+          "tOffsetMs": 2639
+        },
+        {
+          "utf8": " departure",
+          "tOffsetMs": 3120
+        },
+        {
+          "utf8": " from",
+          "tOffsetMs": 3840
+        },
+        {
+          "utf8": " libraries",
+          "tOffsetMs": 4079
+        }
+      ]
+    },
+    {
+      "tStartMs": 499120,
+      "dDurationMs": 2870,
+      "segs": [
+        {
+          "utf8": "during",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " time",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " when",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " was",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " more",
+          "tOffsetMs": 1919
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 2079
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 2240
+        },
+        {
+          "utf8": " private",
+          "tOffsetMs": 2400
+        }
+      ]
+    },
+    {
+      "tStartMs": 502000,
+      "dDurationMs": 5430,
+      "segs": [
+        {
+          "utf8": "activity",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 800
+        },
+        {
+          "utf8": " example",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " alvara",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " alto's",
+          "tOffsetMs": 2400
+        },
+        {
+          "utf8": " vpuri",
+          "tOffsetMs": 2960
+        },
+        {
+          "utf8": " library",
+          "tOffsetMs": 3520
+        },
+        {
+          "utf8": " which",
+          "tOffsetMs": 4160
+        },
+        {
+          "utf8": " was",
+          "tOffsetMs": 4400
+        },
+        {
+          "utf8": " actually",
+          "tOffsetMs": 4639
+        },
+        {
+          "utf8": " built",
+          "tOffsetMs": 4960
+        }
+      ]
+    },
+    {
+      "tStartMs": 507440,
+      "dDurationMs": 4230,
+      "segs": [
+        {
+          "utf8": "not",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " too",
+          "tOffsetMs": 479
+        },
+        {
+          "utf8": " long",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " ago",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 1439
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 1520
+        },
+        {
+          "utf8": " 30s",
+          "tOffsetMs": 1680
+        },
+        {
+          "utf8": " he",
+          "tOffsetMs": 2400
+        },
+        {
+          "utf8": " tried",
+          "tOffsetMs": 2879
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 3199
+        },
+        {
+          "utf8": " eliminate",
+          "tOffsetMs": 3439
+        }
+      ]
+    },
+    {
+      "tStartMs": 511680,
+      "dDurationMs": 4630,
+      "segs": [
+        {
+          "utf8": "all",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " possible",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " sources",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " distraction",
+          "tOffsetMs": 1599
+        },
+        {
+          "utf8": " creating",
+          "tOffsetMs": 2719
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 3120
+        },
+        {
+          "utf8": " space",
+          "tOffsetMs": 3279
+        },
+        {
+          "utf8": " with",
+          "tOffsetMs": 3839
+        },
+        {
+          "utf8": " and",
+          "tOffsetMs": 4400
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 4560
+        }
+      ]
+    },
+    {
+      "tStartMs": 516320,
+      "dDurationMs": 2310,
+      "segs": [
+        {
+          "utf8": "quote",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " even",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 1120
+        },
+        {
+          "utf8": " direct",
+          "tOffsetMs": 1279
+        },
+        {
+          "utf8": " light",
+          "tOffsetMs": 1760
+        }
+      ]
+    },
+    {
+      "tStartMs": 518640,
+      "dDurationMs": 5110,
+      "segs": [
+        {
+          "utf8": "so",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " distracting",
+          "tOffsetMs": 800
+        },
+        {
+          "utf8": " shadows",
+          "tOffsetMs": 1600
+        },
+        {
+          "utf8": " would",
+          "tOffsetMs": 2480
+        },
+        {
+          "utf8": " not",
+          "tOffsetMs": 2720
+        },
+        {
+          "utf8": " fall",
+          "tOffsetMs": 3040
+        },
+        {
+          "utf8": " on",
+          "tOffsetMs": 3440
+        },
+        {
+          "utf8": " one's",
+          "tOffsetMs": 3680
+        },
+        {
+          "utf8": " open",
+          "tOffsetMs": 4079
+        },
+        {
+          "utf8": " book",
+          "tOffsetMs": 4399
+        }
+      ]
+    },
+    {
+      "tStartMs": 523760,
+      "dDurationMs": 3270,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " so",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " bright",
+          "tOffsetMs": 639
+        },
+        {
+          "utf8": " light",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " would",
+          "tOffsetMs": 1519
+        },
+        {
+          "utf8": " not",
+          "tOffsetMs": 1680
+        },
+        {
+          "utf8": " reflect",
+          "tOffsetMs": 1920
+        },
+        {
+          "utf8": " from",
+          "tOffsetMs": 2560
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 2800
+        },
+        {
+          "utf8": " white",
+          "tOffsetMs": 2960
+        }
+      ]
+    },
+    {
+      "tStartMs": 527040,
+      "dDurationMs": 3670,
+      "segs": [
+        {
+          "utf8": "page",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " back",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " into",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " one's",
+          "tOffsetMs": 1200
+        },
+        {
+          "utf8": " eyes",
+          "tOffsetMs": 1520
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " think",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " seattle",
+          "tOffsetMs": 2400
+        },
+        {
+          "utf8": " public",
+          "tOffsetMs": 2880
+        },
+        {
+          "utf8": " library",
+          "tOffsetMs": 3200
+        }
+      ]
+    },
+    {
+      "tStartMs": 530720,
+      "dDurationMs": 5830,
+      "segs": [
+        {
+          "utf8": "is",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " absolutely",
+          "tOffsetMs": 239
+        },
+        {
+          "utf8": " successful",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 1920
+        },
+        {
+          "utf8": " creating",
+          "tOffsetMs": 2080
+        },
+        {
+          "utf8": " an",
+          "tOffsetMs": 2559
+        },
+        {
+          "utf8": " attractive",
+          "tOffsetMs": 2720
+        },
+        {
+          "utf8": " and",
+          "tOffsetMs": 3520
+        },
+        {
+          "utf8": " engaging",
+          "tOffsetMs": 3920
+        },
+        {
+          "utf8": " public",
+          "tOffsetMs": 4559
+        },
+        {
+          "utf8": " realm",
+          "tOffsetMs": 4960
+        }
+      ]
+    },
+    {
+      "tStartMs": 536560,
+      "dDurationMs": 5510,
+      "segs": [
+        {
+          "utf8": "but",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " it",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " makes",
+          "tOffsetMs": 800
+        },
+        {
+          "utf8": " me",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " wonder",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " does",
+          "tOffsetMs": 2399
+        },
+        {
+          "utf8": " it",
+          "tOffsetMs": 2640
+        },
+        {
+          "utf8": " provide",
+          "tOffsetMs": 2800
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 3200
+        },
+        {
+          "utf8": " kind",
+          "tOffsetMs": 3279
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 3520
+        },
+        {
+          "utf8": " space",
+          "tOffsetMs": 3680
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 4160
+        },
+        {
+          "utf8": " getting",
+          "tOffsetMs": 5120
+        }
+      ]
+    },
+    {
+      "tStartMs": 542080,
+      "dDurationMs": 3429,
+      "segs": [
+        {
+          "utf8": "lost",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 319
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " book",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " and",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " is",
+          "tOffsetMs": 1600
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " even",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 2400
+        },
+        {
+          "utf8": " relevant",
+          "tOffsetMs": 2480
+        },
+        {
+          "utf8": " idea",
+          "tOffsetMs": 3040
+        }
+      ]
+    },
+    {
+      "tStartMs": 545519,
+      "dDurationMs": 2551,
+      "segs": [
+        {
+          "utf8": "now",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " or",
+          "tOffsetMs": 401
+        },
+        {
+          "utf8": " is",
+          "tOffsetMs": 561
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 721
+        },
+        {
+          "utf8": " just",
+          "tOffsetMs": 961
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 1201
+        },
+        {
+          "utf8": " relic",
+          "tOffsetMs": 1361
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 1681
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 1760
+        },
+        {
+          "utf8": " past",
+          "tOffsetMs": 1921
+        }
+      ]
+    },
+    {
+      "tStartMs": 548080,
+      "dDurationMs": 4630,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " what",
+          "tOffsetMs": 319
+        },
+        {
+          "utf8": " do",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " these",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " reading",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " habits",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " say",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " about",
+          "tOffsetMs": 2319
+        },
+        {
+          "utf8": " our",
+          "tOffsetMs": 2640
+        },
+        {
+          "utf8": " relationship",
+          "tOffsetMs": 2800
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 3439
+        },
+        {
+          "utf8": " information",
+          "tOffsetMs": 3600
+        }
+      ]
+    },
+    {
+      "tStartMs": 552720,
+      "dDurationMs": 7270,
+      "segs": [
+        {
+          "utf8": "and to knowledge winston churchill once said we shape our buildings"
+        }
+      ]
+    },
+    {
+      "tStartMs": 560000,
+      "dDurationMs": 6310,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " afterwards",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " our",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " buildings",
+          "tOffsetMs": 1519
+        },
+        {
+          "utf8": " shape",
+          "tOffsetMs": 2240
+        },
+        {
+          "utf8": " us",
+          "tOffsetMs": 2560
+        },
+        {
+          "utf8": " architecture",
+          "tOffsetMs": 3040
+        },
+        {
+          "utf8": " is",
+          "tOffsetMs": 4000
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 4320
+        },
+        {
+          "utf8": " reflection",
+          "tOffsetMs": 4480
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 5040
+        },
+        {
+          "utf8": " our",
+          "tOffsetMs": 5200
+        },
+        {
+          "utf8": " culture",
+          "tOffsetMs": 5360
+        }
+      ]
+    },
+    {
+      "tStartMs": 566320,
+      "dDurationMs": 1990,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " it's",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " one",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 639
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " most",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " permanent",
+          "tOffsetMs": 1440
+        }
+      ]
+    },
+    {
+      "tStartMs": 568320,
+      "dDurationMs": 4230,
+      "segs": [
+        {
+          "utf8": "ways",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " solidify",
+          "tOffsetMs": 639
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 1600
+        },
+        {
+          "utf8": " changes",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " our",
+          "tOffsetMs": 2480
+        },
+        {
+          "utf8": " values",
+          "tOffsetMs": 2639
+        },
+        {
+          "utf8": " so",
+          "tOffsetMs": 3760
+        }
+      ]
+    },
+    {
+      "tStartMs": 572560,
+      "dDurationMs": 3829,
+      "segs": [
+        {
+          "utf8": "when we see a big transformation architecture"
+        }
+      ]
+    },
+    {
+      "tStartMs": 576399,
+      "dDurationMs": 3911,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 401
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 481
+        },
+        {
+          "utf8": " way",
+          "tOffsetMs": 641
+        },
+        {
+          "utf8": " we",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " use",
+          "tOffsetMs": 1120
+        },
+        {
+          "utf8": " space",
+          "tOffsetMs": 1361
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 2081
+        },
+        {
+          "utf8": " think",
+          "tOffsetMs": 2241
+        },
+        {
+          "utf8": " it's",
+          "tOffsetMs": 2401
+        },
+        {
+          "utf8": " important",
+          "tOffsetMs": 2560
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 2880
+        },
+        {
+          "utf8": " examine",
+          "tOffsetMs": 3120
+        }
+      ]
+    },
+    {
+      "tStartMs": 580320,
+      "dDurationMs": 10870,
+      "segs": [
+        {
+          "utf8": "and think about what that means for our society"
+        }
+      ]
+    },
+    {
+      "tStartMs": 591200,
+      "dDurationMs": 2470,
+      "segs": [
+        {
+          "utf8": "these",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " are",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " questions",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " i'm",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " trying",
+          "tOffsetMs": 1199
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " answer",
+          "tOffsetMs": 1520
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " my",
+          "tOffsetMs": 1920
+        },
+        {
+          "utf8": " video",
+          "tOffsetMs": 2079
+        }
+      ]
+    },
+    {
+      "tStartMs": 593680,
+      "dDurationMs": 2870,
+      "segs": [
+        {
+          "utf8": "series",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " where",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " break",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " down",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " some",
+          "tOffsetMs": 1760
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 2080
+        },
+        {
+          "utf8": " ideas",
+          "tOffsetMs": 2240
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 2719
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 2800
+        }
+      ]
+    },
+    {
+      "tStartMs": 596560,
+      "dDurationMs": 2150,
+      "segs": [
+        {
+          "utf8": "was",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " exploring",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 800
+        },
+        {
+          "utf8": " my",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " thesis",
+          "tOffsetMs": 1040
+        },
+        {
+          "utf8": " project",
+          "tOffsetMs": 1440
+        }
+      ]
+    },
+    {
+      "tStartMs": 598720,
+      "dDurationMs": 3750,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " really",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " really",
+          "tOffsetMs": 1200
+        },
+        {
+          "utf8": " want",
+          "tOffsetMs": 1520
+        },
+        {
+          "utf8": " these",
+          "tOffsetMs": 1760
+        },
+        {
+          "utf8": " videos",
+          "tOffsetMs": 2000
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 2480
+        },
+        {
+          "utf8": " be",
+          "tOffsetMs": 2559
+        },
+        {
+          "utf8": " high",
+          "tOffsetMs": 2799
+        },
+        {
+          "utf8": " quality",
+          "tOffsetMs": 3119
+        }
+      ]
+    },
+    {
+      "tStartMs": 602480,
+      "dDurationMs": 3349,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " interesting",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 799
+        },
+        {
+          "utf8": " watch",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " but",
+          "tOffsetMs": 1599
+        },
+        {
+          "utf8": " it's",
+          "tOffsetMs": 2080
+        },
+        {
+          "utf8": " not",
+          "tOffsetMs": 2240
+        },
+        {
+          "utf8": " cheap",
+          "tOffsetMs": 2560
+        }
+      ]
+    },
+    {
+      "tStartMs": 605839,
+      "dDurationMs": 2871,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 81
+        },
+        {
+          "utf8": " production",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " cost",
+          "tOffsetMs": 721
+        },
+        {
+          "utf8": " has",
+          "tOffsetMs": 1281
+        },
+        {
+          "utf8": " been",
+          "tOffsetMs": 1521
+        },
+        {
+          "utf8": " coming",
+          "tOffsetMs": 1680
+        },
+        {
+          "utf8": " out",
+          "tOffsetMs": 2161
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 2321
+        },
+        {
+          "utf8": " my",
+          "tOffsetMs": 2401
+        },
+        {
+          "utf8": " own",
+          "tOffsetMs": 2641
+        }
+      ]
+    },
+    {
+      "tStartMs": 608720,
+      "dDurationMs": 2630,
+      "segs": [
+        {
+          "utf8": "pocket",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " please",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " share",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 1520
+        },
+        {
+          "utf8": " video",
+          "tOffsetMs": 1760
+        }
+      ]
+    },
+    {
+      "tStartMs": 611360,
+      "dDurationMs": 3350,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " help",
+          "tOffsetMs": 400
+        },
+        {
+          "utf8": " me",
+          "tOffsetMs": 719
+        },
+        {
+          "utf8": " create",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " some",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " buzz",
+          "tOffsetMs": 1599
+        },
+        {
+          "utf8": " around",
+          "tOffsetMs": 1919
+        },
+        {
+          "utf8": " it",
+          "tOffsetMs": 2240
+        },
+        {
+          "utf8": " i've",
+          "tOffsetMs": 2800
+        },
+        {
+          "utf8": " also",
+          "tOffsetMs": 3039
+        }
+      ]
+    },
+    {
+      "tStartMs": 614720,
+      "dDurationMs": 2150,
+      "segs": [
+        {
+          "utf8": "created",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 320
+        },
+        {
+          "utf8": " patreon",
+          "tOffsetMs": 480
+        },
+        {
+          "utf8": " page",
+          "tOffsetMs": 960
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 1200
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 1359
+        },
+        {
+          "utf8": " project",
+          "tOffsetMs": 1600
+        }
+      ]
+    },
+    {
+      "tStartMs": 616880,
+      "dDurationMs": 3590,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " my",
+          "tOffsetMs": 160
+        },
+        {
+          "utf8": " other",
+          "tOffsetMs": 399
+        },
+        {
+          "utf8": " more",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " experimental",
+          "tOffsetMs": 1280
+        },
+        {
+          "utf8": " videos",
+          "tOffsetMs": 2160
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 2959
+        },
+        {
+          "utf8": " can",
+          "tOffsetMs": 3120
+        },
+        {
+          "utf8": " check",
+          "tOffsetMs": 3280
+        },
+        {
+          "utf8": " it",
+          "tOffsetMs": 3519
+        }
+      ]
+    },
+    {
+      "tStartMs": 620480,
+      "dDurationMs": 3830,
+      "segs": [
+        {
+          "utf8": "out in the link below lastly i just want to say"
+        }
+      ]
+    },
+    {
+      "tStartMs": 624320,
+      "dDurationMs": 4069,
+      "segs": [
+        {
+          "utf8": "thank",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " giving",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " me",
+          "tOffsetMs": 1680
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 1840
+        },
+        {
+          "utf8": " platform",
+          "tOffsetMs": 2079
+        },
+        {
+          "utf8": " i",
+          "tOffsetMs": 2959
+        },
+        {
+          "utf8": " realized",
+          "tOffsetMs": 3199
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 3600
+        },
+        {
+          "utf8": " being",
+          "tOffsetMs": 3840
+        }
+      ]
+    },
+    {
+      "tStartMs": 628399,
+      "dDurationMs": 3031,
+      "segs": [
+        {
+          "utf8": "able",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " to",
+          "tOffsetMs": 161
+        },
+        {
+          "utf8": " talk",
+          "tOffsetMs": 321
+        },
+        {
+          "utf8": " about",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " things",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " that",
+          "tOffsetMs": 1201
+        },
+        {
+          "utf8": " i'm",
+          "tOffsetMs": 1521
+        },
+        {
+          "utf8": " passionate",
+          "tOffsetMs": 1761
+        },
+        {
+          "utf8": " about",
+          "tOffsetMs": 2241
+        }
+      ]
+    },
+    {
+      "tStartMs": 631440,
+      "dDurationMs": 3750,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " like",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " have",
+          "tOffsetMs": 720
+        },
+        {
+          "utf8": " it",
+          "tOffsetMs": 959
+        },
+        {
+          "utf8": " actually",
+          "tOffsetMs": 1120
+        },
+        {
+          "utf8": " be",
+          "tOffsetMs": 1519
+        },
+        {
+          "utf8": " seen",
+          "tOffsetMs": 1839
+        },
+        {
+          "utf8": " by",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " hundreds",
+          "tOffsetMs": 2639
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 3040
+        },
+        {
+          "utf8": " people",
+          "tOffsetMs": 3120
+        }
+      ]
+    },
+    {
+      "tStartMs": 635200,
+      "dDurationMs": 3590,
+      "segs": [
+        {
+          "utf8": "is a rare blessing i'm just really excited about"
+        }
+      ]
+    },
+    {
+      "tStartMs": 638800,
+      "dDurationMs": 4709,
+      "segs": [
+        {
+          "utf8": "all",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 80
+        },
+        {
+          "utf8": " possibilities",
+          "tOffsetMs": 240
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 1120
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 1200
+        },
+        {
+          "utf8": " format",
+          "tOffsetMs": 1440
+        },
+        {
+          "utf8": " this",
+          "tOffsetMs": 2080
+        },
+        {
+          "utf8": " video",
+          "tOffsetMs": 2320
+        },
+        {
+          "utf8": " is",
+          "tOffsetMs": 2960
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 3120
+        },
+        {
+          "utf8": " part",
+          "tOffsetMs": 3360
+        },
+        {
+          "utf8": " of",
+          "tOffsetMs": 3599
+        },
+        {
+          "utf8": " a",
+          "tOffsetMs": 3680
+        },
+        {
+          "utf8": " series",
+          "tOffsetMs": 3840
+        }
+      ]
+    },
+    {
+      "tStartMs": 643519,
+      "dDurationMs": 2391,
+      "segs": [
+        {
+          "utf8": "so",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " if",
+          "tOffsetMs": 401
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 560
+        },
+        {
+          "utf8": " haven't",
+          "tOffsetMs": 641
+        },
+        {
+          "utf8": " watched",
+          "tOffsetMs": 880
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 1201
+        },
+        {
+          "utf8": " other",
+          "tOffsetMs": 1361
+        },
+        {
+          "utf8": " videos",
+          "tOffsetMs": 1521
+        },
+        {
+          "utf8": " they're",
+          "tOffsetMs": 2161
+        }
+      ]
+    },
+    {
+      "tStartMs": 645920,
+      "dDurationMs": 3750,
+      "segs": [
+        {
+          "utf8": "not",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " really",
+          "tOffsetMs": 159
+        },
+        {
+          "utf8": " in",
+          "tOffsetMs": 479
+        },
+        {
+          "utf8": " any",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " particular",
+          "tOffsetMs": 1039
+        },
+        {
+          "utf8": " order",
+          "tOffsetMs": 1599
+        },
+        {
+          "utf8": " i'll",
+          "tOffsetMs": 2080
+        },
+        {
+          "utf8": " leave",
+          "tOffsetMs": 2240
+        },
+        {
+          "utf8": " the",
+          "tOffsetMs": 2479
+        },
+        {
+          "utf8": " playlist",
+          "tOffsetMs": 2720
+        },
+        {
+          "utf8": " right",
+          "tOffsetMs": 3200
+        },
+        {
+          "utf8": " here",
+          "tOffsetMs": 3359
+        }
+      ]
+    },
+    {
+      "tStartMs": 649680,
+      "dDurationMs": 2630,
+      "segs": [
+        {
+          "utf8": "and",
+          "tOffsetMs": 0
+        },
+        {
+          "utf8": " as",
+          "tOffsetMs": 399
+        },
+        {
+          "utf8": " always",
+          "tOffsetMs": 640
+        },
+        {
+          "utf8": " thank",
+          "tOffsetMs": 1360
+        },
+        {
+          "utf8": " you",
+          "tOffsetMs": 1520
+        },
+        {
+          "utf8": " for",
+          "tOffsetMs": 1680
+        },
+        {
+          "utf8": " watching",
+          "tOffsetMs": 1920
+        }
+      ]
+    },
+    {
+      "tStartMs": 652320,
+      "dDurationMs": 27920,
+      "segs": [
+        {
+          "utf8": "and i'll see you in the next video you"
+        }
+      ]
+    }
+  ]
+}

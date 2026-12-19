@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YoutuBilingo · 字幕工作台</title><link rel="stylesheet" href="player.css"></head>
+<body>
+<header><div><span class="brand">▶</span><strong>字幕工作台</strong><span id="project-title" class="muted">本地播放与编辑</span></div><span class="muted author">Next_atmosphere</span></header>
+<main>
+  <div class="toolbar">
+    <label class="button primary">载入视频<input id="media-file" class="file-input" type="file" accept="video/*,audio/*,.mkv,.mov,.webm,.mp4"></label>
+    <label class="button">载入字幕／工程<input id="source-file" class="file-input" type="file" accept=".srt,.vtt,.json,.txt"></label>
+    <label class="button">载入译文<input id="translation-file" class="file-input" type="file" accept=".srt,.vtt,.json,.txt"></label>
+    <button id="paste-open">粘贴脚本</button>
+    <span class="spacer"></span><button id="project-save">保存工程</button>
+    <select id="export-language" aria-label="导出内容"><option value="bilingual">双语</option><option value="original">原文</option><option value="translation">译文</option></select>
+    <select id="export-format" aria-label="导出格式"><option value="srt">SRT</option><option value="ass">ASS（预览样式）</option><option value="vtt">VTT</option><option value="json3">JSON3</option><option value="plain">TXT</option><option value="html">学习播放器 HTML</option></select><label><input id="export-include-notes" type="checkbox" checked>包含备注</label><button id="export">导出字幕</button>
+  </div>
+  <div id="status" class="status" role="status">文件只在本机处理。载入视频和字幕即可开始；TXT 脚本可手动补上时间。</div>
+  <details id="project-context"><summary>视频背景与翻译环境</summary><div class="context-grid"><label>视频标题<input id="context-video-title" type="text"></label><label>原视频链接<input id="context-video-url" type="url"></label><label>源语言<input id="context-source-language" type="text"></label><label>目标语言<input id="context-target-language" type="text"></label></div><label>背景／术语<textarea id="context-background" rows="2"></textarea></label><button id="context-save">保存背景</button><p id="context-media" class="muted small"></p><p id="context-invocation-summary" class="muted small"></p><pre id="context-invocation" class="muted small"></pre></details>
+  <div class="workspace">
+    <section class="playback">
+      <div id="stage" class="stage"><video id="video" controls preload="metadata"></video><div id="empty-video" class="empty-video">选择本地视频或音频<br><small>视频不会上传，也不会写入字幕工程</small></div><div id="overlay"><div id="original-line"></div><div id="translation-line"></div></div></div>
+      <div class="viewbar">
+        <label><input id="segmentation" type="checkbox">字幕断句优化</label><select id="mode" aria-label="字幕显示"><option value="bilingual">双语</option><option value="original">原文</option><option value="translation">译文</option></select>
+        <label><input id="ktv" type="checkbox">KTV 高亮</label><label><input id="learn" type="checkbox">学习模式</label><label><input id="follow" type="checkbox" checked>跟随播放</label>
+        <select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+        <button id="fullscreen">全屏</button><details id="style-settings"><summary>字幕样式</summary><div class="style-settings-panel">
+          <div class="style-grid"><label>双语上下顺序<select id="order"><option value="original-first">原文在上</option><option value="translation-first">译文在上</option></select></label><label>显示字幕背景<input id="background-enabled" type="checkbox"></label></div>
+          <details class="style-group"><summary>排版与位置</summary><div class="style-grid">
+            <label>双语间距<input id="gap" type="number" min="0" max="24"></label><label>距底部 %<input id="position" type="number" min="0" max="100"></label>
+            <label>字幕宽度 %<input id="width" type="number" min="40" max="100"></label><label>字幕宽比 %<input id="scale" type="number" min="50" max="100"></label>
+            <label>清除 &gt;&gt; 换人标记<input id="clear-speaker-markers" type="checkbox" checked></label>
+            <label>随视频画面缩放（以 720 高为基准）<input id="scale-with-player" type="checkbox"></label>
+            <label>字幕勾边<input id="text-outline" type="checkbox"></label><label>原文优先在逗号处换行<input id="original-comma-breaks" type="checkbox"></label>
+          </div></details>
+          <details class="style-group"><summary>文字</summary><div class="style-grid">
+            <label>原文字体<select id="font-family"><option value="Arial">Arial</option><option value="Microsoft YaHei">微软雅黑</option><option value="SimHei">黑体</option><option value="SimSun">宋体</option><option value="KaiTi">楷体</option><option value="FangSong">仿宋</option><option value="Times New Roman">Times New Roman</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option></select></label><label>译文字体<select id="translation-font"><option value="Arial">Arial</option><option value="Microsoft YaHei">微软雅黑</option><option value="SimHei">黑体</option><option value="SimSun">宋体</option><option value="KaiTi">楷体</option><option value="FangSong">仿宋</option><option value="Times New Roman">Times New Roman</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option></select></label><label>原文字号<input id="original-size" type="number" min="12" max="48"></label><label>译文字号<input id="translation-size" type="number" min="12" max="48"></label>
+            <label>原文颜色<input id="original-color" type="color"></label><label>译文颜色<input id="translation-color" type="color"></label>
+          </div></details>
+          <details class="style-group"><summary>背景</summary><div class="style-grid">
+            <label>字幕与备注背景色<input id="background-color" type="color"></label><label>字幕背景不透明度 %<input id="opacity" type="number" min="0" max="100"></label>
+            <label>左右留白<input id="background-padding-x" type="number" min="0" max="60"></label><label>上下留白<input id="background-padding-y" type="number" min="0" max="30"></label>
+          </div></details>
+          <details class="style-group"><summary>逐词高亮</summary><div class="style-grid">
+            <label>已读颜色<input id="active-color" type="color"></label><label>未读颜色<input id="inactive-color" type="color"></label>
+          </div></details>
+          <details class="style-group"><summary>学习与备注</summary><div class="style-grid">
+            <label>备注停留<select id="note-mode"><option value="auto">按文字长度</option><option value="fixed">固定时长</option></select></label><label><span id="note-seconds-label">备注最短秒数</span><input id="note-seconds" type="number" min="1" max="15" step="0.5"></label>
+            <label>学习时机<select id="variant"><option value="preview">先显示后隐藏</option><option value="delayed">后段出现译文</option></select></label>
+            <label>计时单位<select id="reading-unit"><option value="10">每 10 字</option><option value="1">每 1 字</option></select></label><label>停留秒数<input id="reading" type="number" min="0.1" max="20" step="0.1"></label><label>1 汉字≈几个外文字母<input id="reading-letters-per-han" type="number" min="1" max="10" step="0.5"></label><label>倒数第几个词<input id="countdown" type="number" min="1" max="20"></label>
+            <p id="reading-formula" class="muted small reading-formula"></p><p id="reading-limits" class="muted small reading-formula"></p>
+          </div></details>
+          <details class="style-group"><summary>字幕列表与面板</summary><div class="style-grid">
+            <label>列表字号<input id="list-size" type="number" min="11" max="30"></label><label>列表宽度<input id="panel-width" type="number" min="280" max="700" step="10"></label><label>列表高度<input id="panel-height" type="number" min="280" max="1600" step="10"></label>
+          </div></details>
+        </div></details>
+      </div>
+      <section class="editor"><div class="editor-heading"><strong id="edit-label">选择一条字幕进行编辑</strong><span class="spacer"></span><button id="undo" disabled>撤销</button><button id="redo" disabled>重做</button></div>
+        <div class="timebar"><label>开始（分:秒）<input id="edit-start" type="text" placeholder="20:10.15" spellcheck="false"></label><button id="set-start">用播放位置</button><label>结束（分:秒）<input id="edit-end" type="text" placeholder="20:13.5" spellcheck="false"></label><button id="set-end">用播放位置</button><button id="preview-cue">播放本条</button></div>
+        <div class="text-editor"><label>原文<textarea id="edit-source" rows="3" placeholder="原始文件另行保留，编辑不会覆盖它"></textarea></label><label>译文<textarea id="edit-translation" rows="3" placeholder="每条译文对应当前原文"></textarea></label></div>
+        <div class="editor-actions"><button id="edit-apply" class="primary" disabled>应用修改</button><button id="split">在播放位置拆分</button><button id="merge">合并下一条</button><button id="add">在播放位置添加</button><button id="restore">恢复本条原文</button><button id="delete" class="danger">删除本条</button></div>
+        <p class="muted small">拆分可先在原文里放置光标，否则按词时间推算；译文暂留前半条，拆分后可分别编辑。Ctrl + Enter 应用修改。</p>
+      </section>
+    </section>
+    <aside><div class="tools-switch"><button id="show-list" class="primary">字幕列表</button><button id="show-tools">翻译／工具</button></div><p id="tools-hint" class="muted small" hidden>自动翻译请从插件图标打开本地工作台；独立 HTML 可载入译文。</p><iframe id="local-tools" title="字幕与翻译工具" allow="clipboard-read; clipboard-write" hidden></iframe><div class="list-head"><strong id="cue-count">字幕清单</strong><input id="search" type="search" placeholder="搜索原文／译文" aria-label="搜索字幕"></div><div id="cue-list"><p class="empty-list">支持 SRT、VTT、JSON3、TXT 和本工作台工程<br>载入后点击字幕定位并编辑</p></div><div id="save-state" class="muted small" aria-live="polite">字幕工程将自动保存在此浏览器</div></aside>
+  </div>
+</main>
+<dialog id="paste-dialog"><form method="dialog"><div class="editor-heading"><strong>粘贴字幕脚本</strong><span class="spacer"></span><button value="cancel">关闭</button></div><select id="paste-kind" aria-label="脚本用途"><option value="source">作为原文／工程</option><option value="translation">作为译文</option></select><textarea id="paste-text" rows="12" placeholder="SRT、VTT、JSON3 或逐行文本"></textarea><button id="paste-apply" type="button" class="primary">载入脚本</button></form></dialog>
+<script src="player-bundle.js"></script>
+</body></html>

@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+test('Kick CC keeps streamed cues, deduplicates, resets on channel change',async()=>{
+ let listener,collect;
+ const first={text:'hello',startTime:0,endTime:2};
+ const track={kind:'captions',language:'en',mode:'disabled',cues:[first],addEventListener(k,f){collect=f},removeEventListener(){collect=null}};
+ const video={clientWidth:800,clientHeight:600,textTracks:[track],isConnected:true};
+ const location={pathname:'/abc/videos/123',search:''};
+ vm.runInNewContext(readFileSync(new URL('../kick-content.js',import.meta.url),'utf8'),{location,window:{},document:{querySelectorAll:()=>[video]},URLSearchParams,TextEncoder,crypto,setTimeout,chrome:{runtime:{onMessage:{addListener(fn){listener=fn}}}}});
+ const get=()=>new Promise(resolve=>listener({type:'KICK_TRACKS'},null,resolve));
+ const a=await get();
+ assert.equal(a.videoId,'kick:/abc/videos/123');
+ assert.equal(track.mode,'hidden');
+ track.cues=track.activeCues=[{text:'second',startTime:2,endTime:4}];collect();
+ const b=await get();
+ assert.equal(b.tracks[0].cues.length,2);
+ assert.notEqual(a.tracks[0].id,b.tracks[0].id);
+ location.pathname='/other';
+ const c=await get();
+ assert.match(c.videoId,/other#live-/);
+ assert.equal(c.tracks[0].cues.length,1);
+});

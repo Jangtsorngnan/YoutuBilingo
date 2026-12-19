@@ -1,0 +1,27 @@
+# 本地配置和凭据
+.env
+.env.*
+!.env.example
+*.local.*
+*.local
+*.pem
+*.key
+*.pfx
+*.p12
+credentials.json
+secrets.json
+/docs/提示词备份*.md
+
+# 构建输出与本机资源
+/release/
+/models/
+/extension/player-bundle.js
+/字幕工作台.html
+*.zip
+*.crx
+node_modules/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db

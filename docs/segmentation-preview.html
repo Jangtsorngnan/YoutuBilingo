@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自然断句与换行验收</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f7;color:#172234;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1080px;margin:auto;padding:32px 24px}h1{font-size:28px;margin:0 0 8px}p{margin:8px 0 20px;color:#516076}.controls{display:flex;gap:24px;flex-wrap:wrap;background:white;padding:16px 20px;border-radius:14px}label{display:flex;align-items:center;gap:10px}select,input{font:inherit}article{margin:20px 0;background:white;border-radius:16px;overflow:hidden}.description{padding:16px 20px}.stage{margin:auto;background:linear-gradient(125deg,#172336,#293d55);aspect-ratio:16/9;position:relative;max-width:100%}.watermark{color:#94a8c2;position:absolute;left:18px;top:16px;font-size:13px}.host{position:absolute;display:flex;flex-direction:column;align-items:center;padding-bottom:18px;pointer-events:none}.caption{white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;border-radius:5px}.report{padding:12px 20px;font-size:14px;color:#52647a}button{cursor:pointer;padding:6px 14px;border-radius:8px;border:1px solid #bcc8d7;background:#fff}.hint{font-size:14px}.pass{color:#087448}
+</style>
+<main><h1>自然断句与显示预览</h1><p>用研究样本中的句子检查长句、双语、窄屏和逐词高亮。显示换行不会改变字幕正文和词时间。</p>
+<div class="controls"><label>画面宽度 <input id="width" type="range" min="300" max="980" value="820"><output id="width-value">820 px</output></label><label>英文字号 <input id="font" type="range" min="16" max="48" value="28"><output id="font-value">28 px</output></label><label>高亮 <input id="ktv" type="checkbox" checked></label><button id="restart">重新播放高亮</button></div>
+<div id="examples"></div><p class="hint">高亮使用演示时间；原始样本没有逐词锚点，不能据此判断音画同步。窄屏优先保护词组，空间不足时允许增加行数，全文保持可见。</p><div id="verification" class="report"></div></main>
+<script src="../extension/learning-mode.js"></script><script src="../extension/overlay-renderer.js"></script>
+<script>
+const renderer=window.__vcOverlayRenderer;
+const samples=[
+  ['完整问题与紧密词组','what happens when real bodies can be replaced by holograms','当真实的身体可以被全息影像替代时，会发生什么？'],
+  ['副词修饰语与双语长句','when real pleasure is replaced with pleasure perfectly calibrated to your own tastes','当真实的快乐被完全依照个人口味调配的快乐所取代时'],
+  ['所有格和长修饰语',"in this strange new world man's history becomes difficult to understand",'在这个陌生的新世界里，人类的历史变得难以理解']
+];
+const views=samples.map(([title,text,translation])=>{
+  const article=document.createElement('article');article.innerHTML='<div class="description"></div><div class="stage"><span class="watermark">双语字幕 · 显示验收</span><div class="host"><div class="caption original"></div><div class="caption translation"></div></div></div><div class="report"></div>';
+  article.querySelector('.description').textContent=title;document.querySelector('#examples').append(article);
+  return {article,text,translation,stage:article.querySelector('.stage'),host:article.querySelector('.host'),original:article.querySelector('.original'),translated:article.querySelector('.translation'),report:article.querySelector('.report')};
+});
+let started=performance.now();
+function update(){
+  const width=Number(document.querySelector('#width').value),font=Number(document.querySelector('#font').value),ktv=document.querySelector('#ktv').checked;
+  document.querySelector('#width-value').textContent=width+' px';document.querySelector('#font-value').textContent=font+' px';
+  for(const view of views){
+    view.stage.style.width=width+'px';
+    view.style={originalSize:font,translationSize:Math.round(font*.8),overlayWidth:90,overlayPosition:0,overlayLineGap:6,backgroundOpacity:72,backgroundPaddingX:10,backgroundPaddingY:3,originalColor:'#fff',translationColor:'#e6ecf4',ktvActiveColor:'#fff',ktvInactiveColor:'#8da0ba'};
+    renderer.applyStyle(view.host,view.original,view.translated,view.style);
+    if(ktv){renderer.setCaptionText(view.original,view.text);view.line=renderer.createKtvLine(view.original,view.text,{start:0,end:8},[]);}else{view.line=null;renderer.setCaptionText(view.original,view.text);}
+    renderer.setCaptionText(view.translated,view.translation);
+    renderer.fitCaptionOverlay(view.host,view.original,view.translated,view.style);
+  }
+  verify();
+}
+function verify(){
+  let passed=true;
+  for(const view of views){
+    renderer.layoutCaption(view.original);renderer.layoutCaption(view.translated);
+    const exact=view.original.textContent.replace(/\s+/g,' ').trim()===view.text;
+    const bounds=view.original.getBoundingClientRect(),stage=view.stage.getBoundingClientRect(),fits=bounds.left>=stage.left-.5&&bounds.right<=stage.right+.5&&bounds.top>=stage.top-.5;
+    const stable=!view.line||view.line.nodes.every((item,index)=>item.node.isConnected&&item.node.textContent.trim()===view.text.split(/\s+/)[index]);
+    passed&&=exact&&fits&&stable;
+    view.report.textContent=`英文 ${view.original.dataset.captionLines||1} 行 · 中文 ${view.translated.dataset.captionLines||1} 行 · ${exact&&fits&&stable?'全文保留，显示在画面内，高亮词身份稳定':'检查未通过'}`;
+  }
+  document.querySelector('#verification').textContent=passed?'显示检查通过':'存在需要检查的显示问题';document.querySelector('#verification').classList.toggle('pass',passed);
+}
+for(const id of ['width','font','ktv'])document.getElementById(id).addEventListener('input',update);
+document.querySelector('#restart').addEventListener('click',()=>{started=performance.now();});
+window.addEventListener('resize',()=>{update();});
+function animate(){const time=((performance.now()-started)/1000)%9;for(const view of views)if(view.line)renderer.paintKtv(view.line,time,view.style);requestAnimationFrame(animate);}update();animate();
+</script></html>

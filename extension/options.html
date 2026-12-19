@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YoutuBilingo · 设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="container">
+    <header><span class="eyebrow">YoutuBilingo · 双语字幕</span><h1>设置</h1><p>服务与规则共用，字幕工程单独保存。所有数据保存在本机。</p></header>
+    <div class="row wrap settings-actions"><button id="save" class="primary" type="button">保存设置</button><span id="status" role="status"></span></div>
+    <nav class="settings-tabs" role="tablist" aria-label="设置分类">
+      <button type="button" role="tab" data-settings-tab="services" aria-selected="true">服务</button>
+      <button type="button" role="tab" data-settings-tab="processing" aria-selected="false">处理</button>
+      <button type="button" role="tab" data-settings-tab="rules" aria-selected="false">提示词</button>
+      <button type="button" role="tab" data-settings-tab="projects" aria-selected="false">工程</button>
+      <button type="button" role="tab" data-settings-tab="compatibility" aria-selected="false">格式兼容</button>
+    </nav>
+    <div id="settings-compatibility" role="tabpanel" hidden>
+      <section class="card">
+        <h2>旧回复可以直接导入</h2>
+        <p>新版按批次输出 JSON，每个字段集中存放同类条目。旧版逐行 JSONL（如 <code>{"fix":[1,"helo","hello"]}</code>）和以下文本格式仍可直接导入。</p>
+        <pre>批次标识: VCT-1234abcd-B1of1
+译文：
+[1]你好。
+[2-3]我们开始吧。
+修复：
+[1]helo => hello
+备注：
+[2-3]『原文』简短注解
+翻译参考：
+原文 => 译法</pre>
+        <p>修复也支持 → 和 ->。缺少编号时只在本批查找，匹配不明确会跳过该项，保留译文。</p>
+        <p>旧版切分支持 1-8 9-16。请保留 VCS 批次标识。</p>
+      </section>
+    </div>
+    <div id="settings-services" role="tabpanel">
+<section class="card">
+      <h2>API 服务</h2>
+      <label>选择 API 配置<select id="api-profile"></select></label>
+      <div class="row wrap"><button id="api-profile-add" class="secondary" type="button">添加 API</button><button id="api-profile-openai" class="secondary" type="button">添加 OpenAI</button><button id="api-profile-remove" class="text" type="button">删除当前配置</button></div>
+      <label>配置名称<input id="api-profile-name" type="text" placeholder="例如：DeepSeek、我的其他模型"></label>
+      <div class="grid">
+        <label>API 地址<input id="api-base-url" type="url" placeholder="https://api.deepseek.com" spellcheck="false"></label>
+        <label>模型名称<input id="model" type="text" placeholder="deepseek-flash" spellcheck="false"></label>
+      </div>
+      <label for="api-key">API 密钥</label><div class="key-field"><input id="api-key" type="password" placeholder="输入你自己的 API 密钥" autocomplete="off" spellcheck="false"><button id="toggle-api-key" class="secondary" type="button" aria-controls="api-key" aria-pressed="false">显示</button></div>
+      <label>思考强度<select id="thinking-mode"></select></label><p id="thinking-note" class="hint"></p>
+      <label>请求超时（秒）<input id="api-timeout" type="number" min="0.1" step="any" value="300"></label>
+      <p class="hint">当前 API 独立记忆，默认 300 秒；大批次或思考模型可适当延长。</p>
+      <p class="hint">每个 API 保存各自的连接信息，记忆所选配置；网页处理无需密钥。</p>
+      <details id="api-setting-switches"><summary>当前 API 独立覆盖</summary>
+        <label class="check-row"><input id="independent-translation" type="checkbox"> 使用独立分批与背景</label>
+        <div id="api-batch-fields" hidden>
+          <div class="grid"><label>每批字幕条数<input id="api-batch-size" type="number" min="1" step="1"></label><label>上文条数<input id="api-context-before" type="number" min="0"></label><label>下文条数<input id="api-context-after" type="number" min="0"></label></div>
+          <label>背景／术语<textarea id="api-context" rows="3"></textarea></label>
+        </div>
+        <label class="check-row"><input id="independent-prompt" type="checkbox"> 使用独立翻译要求</label>
+        <div id="api-prompt-fields" hidden><label>当前 API 的翻译要求<textarea id="api-prompt-template" rows="4" spellcheck="false"></textarea></label></div>
+        <p class="hint">仅影响当前 API 的翻译要求。关闭后使用公共设置，独立内容保留。</p>
+      </details>
+      <p id="effective-settings" class="hint" role="status"></p>
+      <button id="test-api" class="secondary" type="button">测试连接</button>
+    </section>    <details class="card">
+      <summary>划词插件连接</summary>
+      <p class="hint">划词插件可独立使用。配对后，它可调用这里保存的 API 配置；密钥只留在 YoutuBilingo，不会发给划词插件。</p>
+      <label>本插件 ID<input id="main-extension-id" type="text" readonly spellcheck="false"></label>
+      <div class="row wrap"><button id="copy-main-id" class="secondary" type="button">复制本插件 ID</button></div>
+      <label>允许连接的划词插件 ID<input id="companion-extension-id" type="text" maxlength="32" spellcheck="false" placeholder="从划词插件复制 32 位扩展 ID"></label>
+      <div class="row wrap"><button id="save-companion-id" class="secondary" type="button">保存连接</button><button id="clear-companion-id" class="text" type="button">断开连接</button></div>
+      <p id="companion-status" class="hint" role="status"></p>
+    </details></div>
+    <div id="settings-processing" role="tabpanel" hidden>
+    <section class="card">
+      <h2 id="translation-heading">公共处理设置</h2>
+      <div class="grid">
+        <label>目标语言<input id="target-language" type="text" placeholder="简体中文"></label>
+        <label>每批字幕条数<input id="batch-size" type="number" min="1" step="1"></label>
+      </div>
+      <p class="hint">网页、谷歌和未启用独立覆盖的 API 使用这里的设置；谷歌网页按内容长度自动分段。单个视频的背景在处理面板填写。</p>
+      <div class="grid">
+        <label>上文条数<input id="context-before" type="number" min="0" step="1"></label>
+        <label>下文条数<input id="context-after" type="number" min="0" step="1"></label>
+      </div>
+      <label>通用背景／术语<textarea id="context" rows="3" placeholder="例如：这是计算机科学课程，保留 API、GPU 等术语。"></textarea></label>
+    </section>
+
+    <details class="card"><summary>切分策略 · 高级设置</summary>
+      <label>停顿至少多少秒<input id="cut-pause-seconds" type="number" min="0" step="any"></label>
+      <label>切分方案<select id="cut-grammar-strategy"><option value="simple">简洁：标点直接切，仅基础保护</option><option value="conservative">保守：只切关系明确的完整从句</option><option value="standard">标准：允许明确的句法边界</option></select></label>
+      <p class="hint">标点 → 停顿 → 语法，后两项按勾选执行。简洁方案的逗号等也直接切，不加词组保护；保留 Mr.、小数等基础识别。其他方案的逗号等用于长句。语法切分后两侧至少各4词，跳过过短切点继续找，反复检查两侧；句末和停顿可保留短句。JSON3 起点间隔不代表精确静音。</p>
+    </details>
+</div>
+    <div id="settings-rules" role="tabpanel" hidden>
+    <section class="card">
+      <nav class="task-tabs" role="tablist" aria-label="任务说明">
+        <button type="button" role="tab" data-task="translation" aria-selected="true">翻译</button>
+        <button type="button" role="tab" data-task="polish" aria-selected="false">润色</button>
+        <button type="button" role="tab" data-task="wordFix" aria-selected="false">修错词</button>
+        <button type="button" role="tab" data-task="notes" aria-selected="false">文化备注</button>
+        <button type="button" role="tab" data-task="segmentation" aria-selected="false">切分</button>
+      </nav>
+
+    <section class="task-editor" id="task-segmentation" role="tabpanel" hidden>
+      <div class="row between"><h2>切分</h2></div>
+
+      <textarea id="segmentation-prompt-template" rows="4" spellcheck="false" aria-label="切分说明"></textarea>
+    </section>
+    <section class="task-editor" id="task-translation" role="tabpanel">
+      <div class="row between"><h2 id="prompt-heading" class="scope-heading">翻译</h2></div>
+      <p class="hint">任务变量：<code>{source_language}</code>、<code>{target_language}</code>。</p>
+      <textarea id="prompt-template" rows="4" spellcheck="false"></textarea>
+
+    </section>
+    <section class="task-editor" id="task-polish" role="tabpanel" hidden>
+      <div class="row between"><h2>润色</h2></div>
+      <p class="hint">变量：<code>{target_language}</code>、<code>{batch_range}</code>、<code>{batch_count}</code>。</p>
+      <textarea id="polish-prompt-template" rows="4" spellcheck="false" aria-label="润色说明"></textarea>
+    </section>
+    <section class="task-editor" id="task-notes" role="tabpanel" hidden>
+      <div class="row between"><h2>文化备注</h2></div>
+
+      <textarea id="note-prompt-template" rows="4" spellcheck="false" aria-label="备注 Prompt"></textarea>
+    </section>
+    <section class="task-editor" id="task-wordFix" role="tabpanel" hidden>
+      <div class="row between"><h2>修错词</h2></div>
+
+      <textarea id="word-fix-prompt-template" rows="3" spellcheck="false" aria-label="附带修错要求"></textarea>
+    </section>
+      <details id="shared-style-card" hidden><summary>自定义润色风格</summary>
+        <textarea id="shared-prompt-requirements" rows="3" spellcheck="false" aria-label="润色风格" placeholder="可选"></textarea>
+      </details>
+      <details class="reply-format"><summary>JSON 格式与示例</summary><pre id="task-output-rule"></pre></details>
+      <details id="prompt-preview-details"><summary>预览实际 Prompt</summary>
+        <p class="hint">用示例字幕预览，不发送请求。</p>
+        <div class="row wrap"><label>使用设置<select id="preview-service"><option value="public">公共（网页／手动）</option><option value="api">当前 API</option></select></label><label id="preview-notes-field" class="check-row"><input id="preview-notes" type="checkbox">附带备注</label><label id="preview-word-fix-field" class="check-row"><input id="preview-word-fix" type="checkbox">附带修错</label><button id="preview-prompt" class="secondary" type="button">生成预览</button></div>
+        <textarea id="prompt-preview" rows="14" readonly aria-label="完整 Prompt 预览"></textarea>
+      </details>
+    </section></div>
+    <div id="settings-projects" role="tabpanel" hidden>    <section class="card">
+      <div class="row between"><h2>字幕工程</h2><button id="history-refresh" class="text" type="button">刷新列表</button></div>
+      <p class="hint">按最后更新时间筛选旧视频，可先导出再删除。清理只影响所选工程的字幕和处理结果。</p>
+      <div class="row wrap history-toolbar">
+        <input id="history-search" type="search" placeholder="搜索视频标题" aria-label="搜索工程">
+        <select id="history-age" aria-label="按最后更新时间筛选视频">
+          <option value="">全部工程</option>
+          <option value="7">7 天前的视频</option>
+          <option value="30">30 天前的视频</option>
+          <option value="90">90 天前的视频</option>
+        </select>
+        <button id="history-select-all" class="text" type="button">全选显示结果</button>
+        <button id="history-export-selected" class="secondary" type="button">导出所选</button>
+        <button id="history-delete-selected" class="text danger" type="button">删除所选</button>
+      </div>
+      <p id="history-summary" class="hint">正在读取本机工程…</p><div id="history-list"></div>
+    </section>    <section class="card">
+      <div class="row between"><h2>公共术语库</h2><button id="terms-refresh" class="text" type="button">刷新</button></div>
+      <p class="hint">工程术语经你选择后才加入这里。勾选术语可应用到所选工程，已有译法保留。</p>
+      <div id="terms-list" class="term-list"></div>
+      <div class="row wrap"><button id="terms-apply" class="secondary" type="button">应用到所选工程</button><button id="terms-export" class="text" type="button">导出所选术语</button><button id="terms-delete" class="text danger" type="button">删除所选术语</button></div>
+      <details><summary>编辑术语库</summary><textarea id="terms-editor" rows="5" placeholder="原文表达 => 译法" aria-label="公共术语库"></textarea><button id="terms-save" class="secondary" type="button">保存术语库</button></details>
+      <p id="terms-status" class="hint" role="status"></p>
+    </section><details class="card"><summary>诊断日志</summary>
+      <div class="row between"><h2>API 调用记录</h2><button id="api-log-refresh" class="text" type="button">刷新</button></div>
+      <p class="hint">保存在本机，记录接口状态、耗时、超时阶段、缺项编号与少量回复片段，不记录密钥或完整 Prompt。</p>
+      <div class="row wrap"><button id="api-log-export" class="secondary" type="button">导出诊断日志</button><button id="api-log-clear" class="text" type="button">清除日志</button></div>
+      <p id="api-log-summary" class="hint"></p><div id="api-log-list"></div>
+    </details></div>
+    <footer class="hint"><a href="player.html" target="_blank" rel="noopener">打开本地字幕工作台</a> · 作者：<strong>Next_atmosphere</strong></footer>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
+
