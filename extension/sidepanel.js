@@ -1423,7 +1423,7 @@ function renderList() {
     ? captionMergeRails(state.cues, visible, state.translations, state.translationRanges, state.mergedSplitBackups)
     : null;
   // Storage echoes and unrelated settings must not recreate rows or reset scrolling.
-  const renderKey = JSON.stringify([state.videoId, state.view, state.layout, state.settings.style.ktvEnabled, state.cues.length, noteCount,state.translationRanges,
+  const renderKey = JSON.stringify([state.site, state.videoId, state.view, state.layout, state.settings.style.ktvEnabled, state.cues.length, noteCount,state.translationRanges,
     visible.map(cue => [cue.id, cue.start, cue.end, cue.text, state.corrections[cue.id], state.notes?.[cue.id],
       cleanTranslationDisplay(state.translations[cue.id], state.settings),
       Object.hasOwn(state.translations, cue.id), failedIds.has(cue.id), state.selectedIds.has(cue.id), groupRails?.get(cue.id)])]);
@@ -1500,8 +1500,9 @@ function renderList() {
     }
     if (state.view !== "original") {
       const translation = document.createElement("div");
-      translation.className = "caption-translation";
-      translation.textContent = translationContinuation(cue.id) ? "↳ 合并译文" :
+      const continuation = translationContinuation(cue.id);
+      translation.className = continuation && groupRails ? "caption-translation caption-merge-label" : "caption-translation";
+      translation.textContent = continuation ? "↳ 合并译文" :
         cleanTranslationDisplay(state.translations[cue.id], state.settings) || (!Object.hasOwn(state.translations, cue.id) && failedIds.has(cue.id) ? "翻译失败，可重试" : "");
       if (state.view === "learning") translation.style.visibility = "hidden";
       if (translation.textContent) main.appendChild(translation);

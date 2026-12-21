@@ -299,7 +299,8 @@ test("YouTube list rerenders when saved group metadata arrives without changing 
     notes:{},translations:Object.fromEntries(imported.mapped),translationRanges:{},mergedSplitBackups:{},
     corrections:{},failed:[],selectedIds:new Set(),currentCueId:rows[0].id};
   const env={state,localMode:false,captionMergeRails,$:id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id);},
-    filteredCues:()=>rows,formatClock:()=>"00:01",translationContinuation:()=>null,cleanTranslationDisplay:value=>value||"",
+    filteredCues:()=>rows,formatClock:()=>"00:01",
+    translationContinuation:id=>Object.values(state.translationRanges).includes(id),cleanTranslationDisplay:value=>value||"",
     syncLearningOptions(){},updateSelectionCopyButton(){},applyListStyle(){},scrollToActiveCue(){},
     document:{createElement:element,createDocumentFragment:element}};
   vm.runInNewContext(source.match(/function renderList\([^]*?(?=\nfunction renderArticle)/u)[0],env);
@@ -308,8 +309,18 @@ test("YouTube list rerenders when saved group metadata arrives without changing 
   state.mergedSplitBackups=imported.splitBackups;
   env.renderList();assert.equal(rails()[0].dataset.start,"true");assert.equal(rails()[1].dataset.end,"true");
   assert.match(list.children[0].children[0].className,/active/u);
+  const textNodes=()=>list.children[0].children.map(row=>row.children.find(child=>child.className==="caption-main")
+    .children.find(child=>child.className?.startsWith("caption-translation")));
   state.view="translation";
   env.renderList();assert.ok(rails().every(Boolean));
+  assert.deepEqual(textNodes().map(node=>[node.textContent,node.className]),
+    [["甲，","caption-translation"],["乙","caption-translation"]],"auto-split keeps its actual text and only the rail");
+  state.translationRanges={[rows[0].id]:rows[1].id};
+  state.translations={[rows[0].id]:"甲，乙", [rows[1].id]:""};
+  env.renderList();assert.ok(rails().every(Boolean));
+  assert.deepEqual(textNodes().map(node=>[node.textContent,node.className]),
+    [["甲，乙","caption-translation"],["↳ 合并译文","caption-translation caption-merge-label"]]);
   state.site="bilibili";
   env.renderList();assert.ok(rails().every(rail=>!rail));
+  assert.equal(textNodes()[1].className,"caption-translation");
 });
