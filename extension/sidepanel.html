@@ -21,9 +21,18 @@
     <button class="tab" data-tab="style">样式</button>
   </nav>
 
+  <div id="youtube-quick-actions" hidden>
+    <div class="youtube-quick-buttons" role="group" aria-label="字幕批次操作">
+      <button id="youtube-copy" class="secondary-button" type="button">手动复制</button>
+      <button id="youtube-submit" class="primary-button" type="button">提交本批</button>
+      <button id="youtube-stop" class="text-button" type="button" hidden>停止</button>
+    </div>
+    <p id="youtube-panel-status" class="muted small" role="status"></p>
+  </div>
+
   <main>
     <section id="tab-captions" class="tab-content active">
-      <div class="section-card compact">
+      <div class="section-card compact caption-source-card">
         <label id="track-label" for="track-select">字幕来源</label>
         <select id="track-select"></select>
         <div id="kick-replay" hidden>
@@ -40,14 +49,14 @@
         <details id="track-details" class="track-details" hidden=""><summary>来源详情</summary><p id="track-detail" class="muted small"></p><button id="segmentation-diagnostic" class="text-button" title="导出本视频原始字幕、切分布局和修复字段，供检查；不含密钥">导出断句诊断</button></details>
         <details id="saved-subtitles" class="manual-details" hidden=""><summary>字幕版本</summary><select id="subtitle-version" aria-label="已保存字幕版本"></select><div class="row wrap small-gap"><button id="subtitle-translations-delete" class="text-button" title="仅删除译文；保留原文、修复、切分、备注和术语">仅删除译文</button><button id="subtitle-notes-delete" class="text-button" title="仅删除备注；保留译文、原文、修复、切分和术语">仅删除备注</button><button id="subtitle-version-delete" class="text-button" title="删除此字幕版本及对应译文、备注；之后可重新读取">删除此版</button></div><span class="muted small">已保存版本直接复用；“删除此版”会连同原文和处理结果一起删除。</span></details>
       </div>
-      <div class="section-card compact">
+      <div class="section-card compact caption-view-card">
         <div class="segmented" role="group" aria-label="显示语言">
           <button data-view="original">原文</button>
           <button data-view="bilingual" class="selected">双语</button>
           <button data-view="translation">译文</button>
 
         </div>
-        <div id="learning-control" class="learning-control">
+        <div id="learning-control" class="learning-control" data-youtube-tools="subtitle">
           <div class="row wrap small-gap"><label class="check-label"><input id="ktv-enabled" type="checkbox"> KTV 高亮</label><label id="learning-toggle" class="check-label"><input id="learning-enabled" type="checkbox"> 学习模式</label></div>
           <details id="learning-options" class="manual-details"><summary>学习设置</summary>
             <label>译文显示方式<select id="learning-variant"><option value="preview">先显示，再隐藏（默认）</option><option value="delayed">延后显示</option></select></label>
@@ -57,7 +66,7 @@
             </div>
           </details>
         </div>
-        <details id="caption-settings" class="manual-details"><summary>字幕设置</summary>
+        <details id="caption-settings" class="manual-details" data-youtube-tools="subtitle"><summary>字幕设置</summary>
         <label for="caption-list-size">字幕正文字号 <output id="caption-list-size-value"></output></label>
         <input id="caption-list-size" type="range" min="11" max="30">
         <div class="row between toggle-row">
@@ -89,7 +98,7 @@
       <div class="search-row">
         <input id="search-input" type="search" placeholder="搜索原文或译文" aria-label="搜索字幕">
         <button id="clear-search" class="icon-button" title="清除搜索" aria-label="清除搜索">×</button>
-        <div class="caption-font-tools" role="group" aria-label="字幕正文字号">
+        <div class="caption-font-tools" data-youtube-tools="subtitle" role="group" aria-label="字幕正文字号">
           <button id="list-font-smaller" class="text-button" title="减小字幕正文字号" aria-label="减小字幕正文字号">A−</button>
           <output id="list-font-current">15px</output>
           <button id="list-font-larger" class="text-button" title="增大字幕正文字号" aria-label="增大字幕正文字号">A+</button>
@@ -117,7 +126,7 @@
         <div class="row wrap small-gap"><button id="backup-project" class="text-button">备份当前工程</button><button id="retry-save" class="text-button" hidden="">重试保存</button></div>
         <details class="manual-details"><summary>视频背景与翻译环境</summary><p id="video-context-info" class="muted small"></p><a id="video-context-link" target="_blank" rel="noreferrer" hidden="">打开原视频</a><label for="video-context-background">本视频背景／术语</label><textarea id="video-context-background" rows="3" placeholder="例如：哲学讲座，ideological critique 译为意识形态批判"></textarea><button id="video-context-save" class="text-button">保存背景</button><details><summary>最近提交的环境</summary><p id="last-invocation-summary" class="muted small"></p><pre id="last-invocation-context" class="api-live-text"></pre></details></details>
       </div>
-      <div id="processing-area"><div class="section-card processing-controls"><label for="translation-method">翻译方式</label><select id="translation-method"><option value="web">网页 AI 自动</option><option value="api">API 自动</option><option value="manual">手动复制／导入</option><option value="google">谷歌翻译</option></select><div data-translation-card="api"><div class="row small-gap"><select id="api-profile-select" aria-label="选择 API 翻译配置"></select><button id="open-options" class="secondary-button">设置</button></div><p id="api-settings-summary" class="muted small"></p></div><div class="section-card translation-card" data-translation-card="manual">
+      <div id="processing-area"><div class="section-card processing-controls"><div data-youtube-tools="services"><label for="translation-method">翻译方式</label><select id="translation-method"><option value="web" data-youtube-tools="web">网页 AI 自动</option><option value="api">API 自动</option><option value="manual">手动复制／导入</option><option value="google" data-youtube-tools="workflow">谷歌翻译</option></select></div><div data-translation-card="api" data-youtube-tools="workflow"><div class="row small-gap"><select id="api-profile-select" aria-label="选择 API 翻译配置"></select><button id="open-options" class="secondary-button">设置</button></div><p id="api-settings-summary" class="muted small"></p></div><div class="section-card translation-card" data-translation-card="manual" data-youtube-tools="web">
         
         <details class="manual-details" id="deepseek-details" open=""><summary>网页服务</summary><div class="row small-gap"><select id="web-chat-provider" aria-label="网页翻译服务"><option value="deepseek">DeepSeek</option><option value="qwen">千问</option><option value="gemini">Gemini</option><option value="chatgpt">ChatGPT</option></select></div><div class="row small-gap"><select id="deepseek-mode" aria-label="聊天方式"><option value="reuse">继续上次聊天</option><option value="new">新建聊天（仅下一次）</option></select><button id="deepseek-open" class="text-button">打开聊天／登录</button></div><button id="deepseek-read" class="text-button">检查回复</button>
         <div id="chatgpt-controls" hidden>
@@ -128,7 +137,7 @@
           </details>
         </div></details>
 
-      </div><div class="row wrap small-gap"><div class="batch-size-control" id="public-batch-size-control"><span class="batch-size-label">公共 · 每批</span><select class="batch-size-select" aria-label="公共每批条数" title="双击自定义条数"><option value="80">80</option><option value="100">100</option><option value="120">120</option><option value="150">150</option><option class="batch-size-current" hidden=""></option><option value="custom">自定义…</option></select><input class="batch-size-input" type="number" min="1" step="1" aria-label="公共自定义每批条数" hidden=""><span class="muted small">条</span></div><div class="batch-size-control" id="api-batch-size-control" hidden=""><span class="batch-size-label"></span><select class="batch-size-select" aria-label="当前 API 每批条数" title="双击自定义条数"><option value="80">80</option><option value="100">100</option><option value="120">120</option><option value="150">150</option><option class="batch-size-current" hidden=""></option><option value="custom">自定义…</option></select><input class="batch-size-input" type="number" min="1" step="1" aria-label="当前 API 自定义每批条数" hidden=""><span class="muted small">条</span></div></div><div class="processing-batches"><label id="prepare-batch-field">批次 <select id="prepare-batch"><option value="">全部待处理批次</option></select></label><div id="direct-batch-field"><label for="manual-batch-select">当前批次</label><select id="manual-batch-select" aria-label="当前批次" disabled=""></select><span id="batch-selected-count" class="muted small"></span></div></div><p id="prepare-counts" class="muted small"></p><details id="batch-scope-details" class="manual-details"><summary>选择多个批次</summary><div class="row wrap small-gap batch-scope-actions"><button id="batch-select-all" class="text-button">全选</button><button id="batch-select-pending" class="text-button">只选待译</button><button id="batch-select-none" class="text-button">清空</button></div><div id="batch-checkboxes" class="batch-checkboxes" role="group" aria-label="共用批次选择"></div></details><div class="row wrap small-gap"><button id="prepare-send" class="secondary-button">提交本批</button><button id="prepare-auto" class="primary-button">自动连续提交</button><button id="prepare-stop" class="text-button">停止</button><button id="translate-pause" class="secondary-button" disabled="">暂停</button><label class="check-label"><input id="processing-segmentation" type="checkbox">独立切分</label><label class="check-label"><input id="process-word-fix" type="checkbox">附带修错</label><span id="word-fix-unavailable" class="muted small" hidden>谷歌翻译不支持修错</span><label><input id="process-notes" type="checkbox" checked="">附带备注</label></div><p id="prepare-status" class="muted small" role="status"></p><p id="translate-error" class="error small" hidden=""></p><progress id="translate-progress" max="100" value="0" hidden="" aria-label="API 翻译进度"></progress><details id="manual-tools" class="manual-details"><summary>手动复制／导入</summary><div id="manual-actions" class="workflow-actions" hidden=""><button id="manual-copy" class="secondary-button" disabled="">复制处理 Prompt</button><button id="manual-paste" class="secondary-button" disabled="">导入处理回复</button></div></details></div><div class="section-card compact batch-scope-card">
+      </div><div class="row wrap small-gap" data-youtube-tools="batch"><div class="batch-size-control" id="public-batch-size-control"><span class="batch-size-label">公共 · 每批</span><select class="batch-size-select" aria-label="公共每批条数" title="双击自定义条数"><option value="80">80</option><option value="100">100</option><option value="120">120</option><option value="150">150</option><option class="batch-size-current" hidden=""></option><option value="custom">自定义…</option></select><input class="batch-size-input" type="number" min="1" step="1" aria-label="公共自定义每批条数" hidden=""><span class="muted small">条</span></div><div class="batch-size-control" id="api-batch-size-control" hidden=""><span class="batch-size-label"></span><select class="batch-size-select" aria-label="当前 API 每批条数" title="双击自定义条数"><option value="80">80</option><option value="100">100</option><option value="120">120</option><option value="150">150</option><option class="batch-size-current" hidden=""></option><option value="custom">自定义…</option></select><input class="batch-size-input" type="number" min="1" step="1" aria-label="当前 API 自定义每批条数" hidden=""><span class="muted small">条</span></div></div><div class="processing-batches" data-youtube-tools="batch"><label id="prepare-batch-field">批次 <select id="prepare-batch"><option value="">全部待处理批次</option></select></label><div id="direct-batch-field"><label for="manual-batch-select">当前批次</label><select id="manual-batch-select" aria-label="当前批次" disabled=""></select><span id="batch-selected-count" class="muted small"></span></div></div><p id="prepare-counts" class="muted small"></p><details id="batch-scope-details" class="manual-details" data-youtube-tools="batch"><summary>选择多个批次</summary><div class="row wrap small-gap batch-scope-actions"><button id="batch-select-all" class="text-button">全选</button><button id="batch-select-pending" class="text-button">只选待译</button><button id="batch-select-none" class="text-button">清空</button></div><div id="batch-checkboxes" class="batch-checkboxes" role="group" aria-label="共用批次选择"></div></details><div class="row wrap small-gap"><button id="prepare-send" class="secondary-button">提交本批</button><button id="prepare-auto" class="primary-button" data-youtube-tools="workflow">自动连续提交</button><button id="prepare-stop" class="text-button">停止</button><button id="translate-pause" class="secondary-button" disabled="">暂停</button><label class="check-label" data-youtube-tools="workflow"><input id="processing-segmentation" type="checkbox">独立切分</label><label class="check-label" data-youtube-tools="workflow"><input id="process-word-fix" type="checkbox">附带修错</label><span id="word-fix-unavailable" class="muted small" hidden>谷歌翻译不支持修错</span><label data-youtube-tools="workflow"><input id="process-notes" type="checkbox" checked="">附带备注</label></div><p id="prepare-status" class="muted small" role="status"></p><p id="translate-error" class="error small" hidden=""></p><progress id="translate-progress" max="100" value="0" hidden="" aria-label="API 翻译进度"></progress><details id="manual-tools" class="manual-details"><summary>手动复制／导入</summary><div id="manual-actions" class="workflow-actions" hidden=""><button id="manual-copy" class="secondary-button" disabled="">复制处理 Prompt</button><button id="manual-paste" class="secondary-button" disabled="">导入处理回复</button></div></details></div><div class="section-card compact batch-scope-card">
         <details id="prepare-details" class="manual-details cutting-panel"><summary>切分设置 <span id="prepare-summary" class="muted small"></span></summary>
           
           <div class="row wrap small-gap"><label>过长标准 <input id="prepare-target" type="number" min="1" step="1" aria-label="过长标准词数"> 词</label><label id="prepare-budget-field">每批词数 <input id="prepare-budget" type="number" min="1" step="1" value="800"></label></div>
@@ -151,7 +160,7 @@
         
 
         <p id="manual-status" class="muted small" hidden="" role="status"></p>
-        <details class="manual-details workflow-extras"><summary>润色与独立备注</summary><div class="row wrap small-gap"><label><input id="polish-original" type="checkbox" checked="">附带原文</label><button id="polish-copy" class="secondary-button">复制润色 Prompt</button><button id="note-copy" class="text-button">仅生成备注</button></div><p id="polish-status" class="muted small" hidden=""></p><p id="note-status" class="muted small" hidden=""></p><details id="polish-comparison-details" class="manual-details"><summary>修改前后对照</summary><div id="polish-comparison" class="polish-comparison"></div></details></details>
+        <details class="manual-details workflow-extras" data-youtube-tools="workflow"><summary>润色与独立备注</summary><div class="row wrap small-gap"><label><input id="polish-original" type="checkbox" checked="">附带原文</label><button id="polish-copy" class="secondary-button">复制润色 Prompt</button><button id="note-copy" class="text-button">仅生成备注</button></div><p id="polish-status" class="muted small" hidden=""></p><p id="note-status" class="muted small" hidden=""></p><details id="polish-comparison-details" class="manual-details"><summary>修改前后对照</summary><div id="polish-comparison" class="polish-comparison"></div></details></details>
         <details id="manual-details" class="manual-details"><summary>Prompt／导入回复</summary><details class="manual-prompt-details"><summary>查看 Prompt</summary><textarea id="manual-prompt" rows="5" readonly=""></textarea></details><label for="manual-response">AI 回复</label><textarea id="manual-response" rows="6" placeholder="粘贴 AI 回复"></textarea><button id="manual-apply" class="text-button" disabled="">导入回复</button></details>
       </div><div id="translate-sections">
       <div class="section-card translation-card" id="api-details">
@@ -159,10 +168,10 @@
         
         
         
-        <details class="manual-details"><summary>补缺与重新翻译</summary><div class="row wrap small-gap secondary-actions"><button id="translate-retry" class="text-button" disabled="">重试失败条目</button><button id="translate-retranslate" class="text-button">重新翻译所选批次</button></div></details>
+        <details class="manual-details" data-youtube-tools="workflow"><summary>补缺与重新翻译</summary><div class="row wrap small-gap secondary-actions"><button id="translate-retry" class="text-button" disabled="">重试失败条目</button><button id="translate-retranslate" class="text-button">重新翻译所选批次</button></div></details>
         <p id="api-batch-summary" class="muted small" hidden=""></p>
-        <details id="api-live-details" class="api-live-details"><summary>回复与批次记录</summary><div class="row between small api-live-heading"><span id="api-live-current">尚未开始</span><span id="api-live-elapsed"></span></div><div class="api-live-label">思考内容</div><pre id="api-live-reasoning" class="api-live-text muted">模型未提供思考内容</pre><div class="api-live-label">返回内容</div><pre id="api-live-output" class="api-live-text">等待开始…</pre><div class="api-live-label">批次记录</div><div id="api-run-history" class="api-run-history muted small">尚无记录</div></details>
-        <details class="manual-details"><summary>接口信息</summary><p id="provider-summary" class="muted small">读取设置中…</p></details>
+        <details id="api-live-details" class="api-live-details" data-youtube-tools="workflow"><summary>回复与批次记录</summary><div class="row between small api-live-heading"><span id="api-live-current">尚未开始</span><span id="api-live-elapsed"></span></div><div class="api-live-label">思考内容</div><pre id="api-live-reasoning" class="api-live-text muted">模型未提供思考内容</pre><div class="api-live-label">返回内容</div><pre id="api-live-output" class="api-live-text">等待开始…</pre><div class="api-live-label">批次记录</div><div id="api-run-history" class="api-run-history muted small">尚无记录</div></details>
+        <details class="manual-details" data-youtube-tools="workflow"><summary>接口信息</summary><p id="provider-summary" class="muted small">读取设置中…</p></details>
       </div>
       
       <div class="section-card translation-card" data-translation-card="google"><div class="translation-card-heading"><h2>谷歌翻译</h2><span class="muted small">25 条／批</span></div></div>
@@ -279,6 +288,18 @@
       </div>
     </section>
   </main>
+
+  <dialog id="youtube-first-run" aria-labelledby="youtube-first-run-title">
+    <div class="dialog-content">
+      <h2 id="youtube-first-run-title">字幕怎么翻？</h2>
+      <p class="muted small">只选一次，以后可在设置中切换。</p>
+      <button id="youtube-first-manual" type="button" class="secondary-button">手动复制</button>
+      <p class="muted small">复制到你已有的服务，无需在插件填 API 密钥。外部服务仍可能扣额度。</p>
+      <button id="youtube-first-api" type="button" class="secondary-button">使用自己的 API</button>
+      <p class="muted small">配置后可以一键提交单批。</p>
+      <button id="youtube-first-later" type="button" class="text-button">稍后</button>
+    </div>
+  </dialog>
 
   <div id="toast" class="toast" role="status" hidden=""></div>
 

@@ -14,6 +14,7 @@ import { normalizeVideoContext, normalizeTranslationInvocation, makeTranslationI
 import { makeSourceSnapshot, pruneAnalysisSnapshots } from "./shared/history.js";
 import { startApiDiagnostic, recordApiDiagnostic } from "./shared/api-diagnostics.js";
 import { loadPanelPreferences, savePanelPreferences, normalizePanelPreferences } from "./shared/panel-preferences.js";
+import { YOUTUBE_PANEL_EXPERIENCE_KEY, readYoutubePanelExperience, writeYoutubePanelExperience } from "./shared/youtube-panel-experience.js";
 import { inspectYouTubePage } from "./shared/youtube-page.js";
 import { cleanSubtitleDisplay, cleanTranslationDisplay, subtitleHasDisplayContent, subtitleTranslationText, subtitleTranslationIds, sourceCuesForPrompt } from "./shared/subtitle-cleanup.js";
 import { restoreTranslation, saveTranslation, expandTranslationRanges, updateTranslationRanges, remapTranslationLayout } from "./shared/translation-record.js";
@@ -94,6 +95,8 @@ const state = {
   overlayEnabled: true,
   autoScroll: true,
   panelPreferences: normalizePanelPreferences(),
+  youtubePanelExperience: null,
+  youtubeSubmitPending: false,
   selectedIds: new Set(),
   currentCueId: null,
   adWasShowing: false,
@@ -997,25 +1000,38 @@ async function syncVideoTime() {
   if (videoSyncBusy || !state.videoId || (!state.cues.length && state.activeTab !== "style" && !(state.site === "youtube" && $("caption-settings").open))) return;
   videoSyncBusy = true;
   try {
+    const { site, tabId, videoId, trackId, loadVersion, timedCues } = state;
     const video = await messageToVideo("GET_VIDEO_STATE");
     if (!video || video.videoId !== state.videoId) return;
+    // A reply for the previous YouTube tab, track, or layout must not set
+    // focus on the new list, even if its cue IDs and video ID are identical.
+    if ((site === "youtube" || state.site === "youtube") &&
+      (site !== state.site || tabId !== state.tabId || videoId !== state.videoId ||
+        trackId !== state.trackId || loadVersion !== state.loadVersion || timedCues !== state.timedCues)) return;
     if (state.site === "youtube" && video.adSkip) {
       const skip = video.adSkip;
       const label = !skip.enabled ? "未启用" : skip.buttonFound ? `找到 Skip · 点击 ${skip.clicks} 次 · 快进 ${skip.seeks} 次` : video.adShowing ? "广告中 · 未找到可用 Skip" : "等待广告";
       const text = `广告状态：${label}`;
       if ($("ad-skip-status").textContent !== text) $("ad-skip-status").textContent = text;
     }
-    if (video.adShowing) { state.adWasShowing = true; return; }
+    if (video.adShowing) {
+      if (state.site !== "youtube") state.adWasShowing = true;
+      return;
+    }
     const resumedFromAd = state.adWasShowing;
     state.adWasShowing = false;
     if (state.previewWidth !== video.previewWidth || state.previewHeight !== video.previewHeight) {
       state.previewWidth = video.previewWidth; state.previewHeight = video.previewHeight;
       if (state.activeTab === "style") renderStyleSample();
     }
+    if (state.site === "youtube" && (!Number.isFinite(video.time) || video.seeking)) return;
     state.learningTime = video.time;
     state.learningRate = video.playbackRate || 1;
     if (state.activeTab === "captions" && (state.view === "learning" || state.settings.style.ktvEnabled)) updateLearningList();
     const cue = findActiveCue(video.time);
+    // List focus is separate from playback, learning effects and the overlay.
+    // Keep the row in place through a gap, but do not replay or extend its text.
+    if (state.site === "youtube" && (!cue || cue.inTranslationGap)) return;
     const id = cue?.id ?? null;
     if (id === state.currentCueId) {
       if (resumedFromAd) scrollToActiveCue();
@@ -3347,6 +3363,7 @@ function activateTab(name) {
   state.activeTab = name;
   document.querySelectorAll(".tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === name));
   document.querySelectorAll(".tab-content").forEach((tab) => tab.classList.toggle("active", tab.id === `tab-${name}`));
+  if (state.youtubePanelExperience) renderYoutubePanelExperience();
   if (name === "style") renderStyleSample();
   if (name === "export") renderExportPreview();
   if (name === "captions") { updateLearningList(); requestAnimationFrame(scrollToActiveCue); }
@@ -3396,7 +3413,110 @@ function renderProcessingControls(){
   $('deepseek-open').textContent=(deepseekJob?.task==='segmentation'||cutting&&!deepseekJob)?'打开切分聊天':'打开翻译聊天';
   $('prepare-status').hidden=false;
   if(method!=='api'){$('translate-progress').hidden=true;$('translate-error').hidden=true;}
+  if (state.youtubePanelExperience) renderYoutubePanelExperience();
 }
+function youtubePanelActive() {
+  return !localMode && state.site === "youtube" && Boolean(state.youtubePanelExperience);
+}
+
+function updateYoutubeQuickStatus() {
+  if (!youtubePanelActive()) return;
+  const error = $("translate-error"), batch = $("api-batch-summary");
+  const nativeProgress = $("prepare-status").textContent;
+  const apiProgress = !batch.hidden && batch.textContent;
+  const progress = !error.hidden && error.textContent || (state.panelPreferences.translationMethod === "api" ? apiProgress || nativeProgress : nativeProgress) || "";
+  const summary = state.activeTab === "translate"
+    ? (state.cues.length ? $("track-hint").textContent : "")
+    : [!$("import-status").hidden && $("import-status").textContent, progress].filter(Boolean).join(" · ");
+  const status = $("youtube-panel-status");
+  if (status.textContent !== summary) status.textContent = summary;
+}
+
+function renderYoutubePanelExperience() {
+  const active = youtubePanelActive(), dialog = $("youtube-first-run"), bar = $("youtube-quick-actions");
+  document.body.classList.toggle("youtube-compact", active);
+  bar.hidden = !active || !["captions", "translate"].includes(state.activeTab);
+  if (!active) {
+    if (dialog.open) dialog.close();
+    return;
+  }
+  const experience = state.youtubePanelExperience;
+  for (const [key, value] of [
+    ["youtubeWeb", experience.showWebAuto], ["youtubeBatch", experience.showBatchTools],
+    ["youtubeWorkflow", experience.showWorkflowTools], ["youtubeSubtitle", experience.showSubtitleTools]
+  ]) {
+    if (document.body.dataset[key] !== String(value)) document.body.dataset[key] = String(value);
+  }
+  if (!experience.showBatchTools) $("batch-scope-details").open = false;
+  $("youtube-copy").disabled = state.youtubeSubmitPending || $("manual-copy").disabled;
+  $("youtube-submit").disabled = state.youtubeSubmitPending || captionEditingLocked() || !state.cues.length;
+  $("youtube-stop").hidden = $("prepare-stop").disabled;
+  if (!experience.preferredMode && !youtubeFirstRunBusy && !dialog.open) dialog.showModal();
+  else if (experience.preferredMode && dialog.open) dialog.close();
+  updateYoutubeQuickStatus();
+}
+
+let youtubeFirstRunBusy = false;
+async function chooseYoutubePanelMode(mode) {
+  if (!youtubePanelActive() || youtubeFirstRunBusy) return;
+  youtubeFirstRunBusy = true;
+  try {
+    const preferredMode = mode || (state.panelPreferences.translationMethod === "api" ? "api" : "manual");
+    if (mode) await rememberPanelPreference({translationMethod: mode});
+    state.youtubePanelExperience = await writeYoutubePanelExperience({preferredMode});
+  } finally {
+    youtubeFirstRunBusy = false;
+    renderTranslationPanel();
+  }
+}
+
+async function submitYoutubeCurrentBatch() {
+  if (!youtubePanelActive() || state.youtubeSubmitPending || captionEditingLocked() || !state.cues.length) return;
+  const method = state.panelPreferences.translationMethod;
+  const flags = state.youtubePanelExperience;
+  const configured = method === "api" && state.settings.apiKey?.trim()
+    || method === "web" && flags.showWebAuto
+    || method === "google" && flags.showWorkflowTools;
+  if (!configured) {
+    toast("尚未配置一键提交。请在设置中选择自己的 API，或开启网页自动提交。");
+    return;
+  }
+  state.youtubeSubmitPending = true;
+  renderYoutubePanelExperience();
+  try {
+    await runProcessing(false);
+  } finally {
+    state.youtubeSubmitPending = false;
+    renderYoutubePanelExperience();
+  }
+}
+
+function initializeYoutubePanelExperience() {
+  $("youtube-copy").addEventListener("click", () => {
+    if (!youtubePanelActive() || state.youtubeSubmitPending || $("manual-copy").disabled) return;
+    activateTab("translate");
+    $("manual-copy").click();
+  });
+  $("youtube-submit").addEventListener("click", () => submitYoutubeCurrentBatch().catch(error => toast(error.message)));
+  $("youtube-stop").addEventListener("click", () => $("prepare-stop").click());
+  for (const [id, mode] of [["youtube-first-manual", "manual"], ["youtube-first-api", "api"], ["youtube-first-later", null]]) {
+    $(id).addEventListener("click", () => chooseYoutubePanelMode(mode).catch(error => toast(error.message)));
+  }
+  $("youtube-first-run").addEventListener("cancel", event => {
+    event.preventDefault();
+    chooseYoutubePanelMode(null).catch(error => toast(error.message));
+  });
+  const observer = new MutationObserver(updateYoutubeQuickStatus);
+  for (const id of ["track-hint", "import-status", "prepare-status", "translate-error", "api-batch-summary"]) {
+    observer.observe($(id), { childList: true, attributes: true, attributeFilter: ["hidden"] });
+  }
+  chrome.storage.onChanged.addListener(async (changes, area) => {
+    if (area !== "local" || !changes[YOUTUBE_PANEL_EXPERIENCE_KEY]) return;
+    state.youtubePanelExperience = await readYoutubePanelExperience();
+    renderYoutubePanelExperience();
+  });
+}
+
 async function chatGPTAction(action, task = processingSegmentation() ? "segmentation" : "processing") {
   if (action === "read") return readManualClipboard();
   if (deepseekBusy) return;
@@ -3889,6 +4009,7 @@ function bindEvents() {
       state.panelPreferences = normalizePanelPreferences(changes[`panelPreferences:${preferenceSite()}`].newValue);
       restorePanelControls();
       if (previousLayout !== state.layout) renderList();
+      if (state.youtubePanelExperience && state.site === "youtube") renderTranslationPanel();
       renderExportPreview();
     }
     if (area === "local" && changes[`${webChatProvider()}Mode:${preferenceSite()}`]) $("deepseek-mode").value = changes[`${webChatProvider()}Mode:${preferenceSite()}`].newValue === "new" ? "new" : "reuse";
@@ -3951,6 +4072,10 @@ async function init() {
   state.panelPreferences = await loadPanelPreferences(preferenceSite());
   restorePanelControls();
   state.view = state.settings.displayMode || "bilingual";
+  if (!localMode) {
+    state.youtubePanelExperience = await readYoutubePanelExperience();
+    initializeYoutubePanelExperience();
+  }
   const webSaved = await chrome.storage.local.get("youtubeCaptionPreference");
   state.captionPreference = webSaved.youtubeCaptionPreference || null;
   await restoreWebChatPreference();

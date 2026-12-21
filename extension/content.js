@@ -69,7 +69,7 @@ function adSkipDiagnostics() {
         disabled: Boolean(node.disabled || node.getAttribute?.("aria-disabled") === "true"), connected: node.isConnected !== false,
         width: rect?.width, height: rect?.height, display: css?.display, visibility: css?.visibility, opacity: css?.opacity, pointerEvents: css?.pointerEvents, hiddenParents };
     });
-  return { contentVersion: "0.11.7", extensionVersion: chrome.runtime.getManifest?.().version,
+  return { contentVersion: "0.11.8", extensionVersion: chrome.runtime.getManifest?.().version,
     status: { ...adSkipStatus, enabled: autoSkipAds, trustedInput: trustedAdInput }, playerFound: Boolean(player), playerClasses: String(player?.className || "").slice(0, 250), adFlag: youtubeAdShowing(player),
     media: { time: Number.isFinite(video?.currentTime) ? video.currentTime : null, duration: Number.isFinite(video?.duration) ? video.duration : null, ended: video?.ended },
     candidates, events: [...adSkipEvents] };
@@ -214,6 +214,12 @@ function savePanelSize() {
   chrome.runtime.sendMessage?.({ type: "PAGE_PREFERENCES_SET", values: { captionPanelSize: panelSize } })?.catch(() => {});
 }
 
+// Scroll and periodic refresh still measure the external YouTube layout, but
+// an unchanged panel should not rewrite DOM attributes or replace label nodes.
+function setPanelValue(target, property, value) {
+  if (target[property] !== value) target[property] = value;
+}
+
 function ensurePanel() {
   if (!currentVideoId()) {
     window.__vcPanelLayout?.hide(panelHost);
@@ -291,18 +297,19 @@ function ensurePanel() {
 
   panelInSidebar = wideSidebar;
   const width = panelSize.width === null ? null : clampPanelSize(panelSize.width, panelSize.height).width;
-  panelHost.style.height = panelVisible ? `${panelSize.height}px` : "46px";
-  panelFrame.style.display = panelVisible ? "block" : "none";
-  panelGrip.style.display = panelVisible ? "block" : "none";
-  panelGrip.style.left = wideSidebar ? "0" : "auto";
-  panelGrip.style.right = wideSidebar ? "auto" : "0";
-  panelGrip.style.cursor = wideSidebar ? "nesw-resize" : "nwse-resize";
-  panelToggle.style.display = "block";
-  panelToggle.textContent = panelVisible ? "收起" : "展开";
-  panelToggle.title = panelVisible ? "收起字幕列表" : "展开字幕列表";
-  panelTitle.style.display = panelVisible ? "none" : "block";
+  const height = panelVisible ? `${panelSize.height}px` : "46px";
+  setPanelValue(panelHost.style, "height", height);
+  setPanelValue(panelFrame.style, "display", panelVisible ? "block" : "none");
+  setPanelValue(panelGrip.style, "display", panelVisible ? "block" : "none");
+  setPanelValue(panelGrip.style, "left", wideSidebar ? "0px" : "auto");
+  setPanelValue(panelGrip.style, "right", wideSidebar ? "auto" : "0px");
+  setPanelValue(panelGrip.style, "cursor", wideSidebar ? "nesw-resize" : "nwse-resize");
+  setPanelValue(panelToggle.style, "display", "block");
+  setPanelValue(panelToggle, "textContent", panelVisible ? "收起" : "展开");
+  setPanelValue(panelToggle, "title", panelVisible ? "收起字幕列表" : "展开字幕列表");
+  setPanelValue(panelTitle.style, "display", panelVisible ? "none" : "block");
   window.__vcPanelLayout.place(panelHost, mountTarget, {
-    width: width === null ? "100%" : `${width}px`, height: panelHost.style.height, alignRight: wideSidebar
+    width: width === null ? "100%" : `${width}px`, height, alignRight: wideSidebar
   });
 }
 
@@ -500,7 +507,8 @@ function createKtvLine(line, text, cue, wordSpans) {
   return window.__vcOverlayRenderer.createKtvLine(line, text, cue, wordSpans, overlayState.mode === "learning");
 }
 function paintKtv(line, time) {
-  window.__vcOverlayRenderer.paintKtv(line, time, overlayState.style);
+  // updateOverlay fits both lines before painting; do not measure again per frame.
+  window.__vcOverlayRenderer.paintKtv(line, time, overlayState.style, { layout: false });
 }
 function reserveTranslationSpace(...args) {
   window.__vcOverlayRenderer.reserveTranslationSpace(...args);
@@ -593,7 +601,8 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       videoId: currentVideoId(),
       adShowing: youtubeAdShowing(document.querySelector("#movie_player")),
       adSkip: { ...adSkipStatus, enabled: autoSkipAds, trustedInput: trustedAdInput },
-      playbackRate: video?.playbackRate || 1, time: video?.currentTime ?? 0,
+      playbackRate: video?.playbackRate || 1, time: video?.currentTime ?? null,
+      seeking: video?.seeking === true,
       duration: video?.duration ?? 0, previewWidth:preview?.width, previewHeight:preview?.height,
       paused: video?.paused ?? true
     });

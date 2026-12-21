@@ -33,15 +33,21 @@ test("embedded iframe stays mounted across responsive layout, missing targets an
   let listener;
   let tick;
   const nodes = [];
+  let writes = 0;
   const element = () => ({
     listeners: {},
-    style: {
+    set textContent(value) { writes++; this.text = value; },
+    get textContent() { return this.text; },
+    set title(value) { writes++; this.tooltip = value; },
+    get title() { return this.tooltip; },
+    style: new Proxy({
       set cssText(value) {
         this.rawCssText = value;
         this.position = /(?:^|;)position:([^;]+)/u.exec(value)?.[1] ?? "";
       },
       get cssText() { return this.rawCssText ?? ""; }
-    }, children: [], parentElement: null,
+    }, { set(object, key, value) { writes++; return Reflect.set(object, key, value); } }),
+    children: [], parentElement: null,
     isConnected: true,
     getClientRects() { return [{}]; },
     getBoundingClientRect() { return { left: 20, top: 100, width: this.style.width?.endsWith("px") ? parseFloat(this.style.width) : 400 }; },
@@ -94,6 +100,9 @@ test("embedded iframe stays mounted across responsive layout, missing targets an
   assert.equal(panel.parentElement, document.body);
   assert.equal(panel.style.position, "absolute");
   assert.equal(document.body.children.includes(panel), true);
+  const beforeUnchanged = writes;
+  for (let frame = 0; frame < 120; frame++) tick();
+  assert.equal(writes - beforeUnchanged, 0, "unchanged refreshes perform no panel DOM writes");
   panel.getBoundingClientRect = () => ({ width: 400, height: 570 });
   const grip = nodes.find((node) => node.title?.includes("调整字幕窗口大小"));
   grip.dispatch("pointerdown", { button: 0, clientX: 500, clientY: 500, pointerId: 1, preventDefault() {} });
@@ -315,4 +324,18 @@ test("video overlay hides at subtitle end, stays blank during gaps and never fal
   listener({ type: "SET_OVERLAY", enabled: false, videoId: "demo" }, {}, () => {});
   assert.equal(overlay.isConnected, false);
   assert.equal(document.documentElement.children[0].isConnected, false);
+});
+
+test("YouTube reports a missing or seeking playback clock without inventing time zero", async () => {
+  let video = null;
+  const request = startContent({
+    documentOverrides: { querySelector(selector) { return selector.includes("video") ? video : null; } }
+  });
+  assert.equal((await request.send({ type: "GET_VIDEO_STATE" })).time, null);
+  video = { currentTime: 0, seeking: true, addEventListener() {} };
+  const seeking = await request.send({ type: "GET_VIDEO_STATE" });
+  assert.equal(seeking.time, 0);
+  assert.equal(seeking.seeking, true);
+  video.seeking = false;
+  assert.equal((await request.send({ type: "GET_VIDEO_STATE" })).seeking, false);
 });

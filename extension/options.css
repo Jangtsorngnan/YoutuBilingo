@@ -28,3 +28,9 @@ textarea{font-weight:400;font-size:14px}a{color:#8bb8ff}footer a{text-decoration
 .check-row{display:flex;align-items:center;gap:8px}.reply-format{margin:16px 0}#task-output-rule{white-space:pre-line;margin-top:12px}.reply-format pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0e1726;padding:12px;border-radius:8px;font:13px/1.6 Consolas,monospace}#prompt-preview-details>summary,#api-setting-switches>summary{cursor:pointer;color:#b9cef0}#prompt-preview{font:13px/1.65 Consolas,'Microsoft YaHei',monospace}#api-setting-switches{margin:14px 0}#api-setting-switches label:not(.check-row){display:block}#api-batch-fields,#api-prompt-fields{border-left:2px solid #40516a;padding-left:14px;margin:12px 0}
 .key-field{display:flex;gap:8px;align-items:center}.key-field input{flex:1;min-width:0;margin:0}.key-field button{flex:none;white-space:nowrap}
 @media(max-width:620px){.project>summary{flex-wrap:wrap}.project small{margin-left:44px;width:100%}.card{padding:14px}.settings-tabs button,.task-tabs button{padding:8px 12px}}
+
+.youtube-panel-settings{padding:0;margin:0;border:0;min-inline-size:0}
+.youtube-panel-settings>legend{padding:0;margin-bottom:2px}
+.youtube-panel-visibility{gap:0 15px}
+.youtube-panel-visibility label{margin:5px 0}
+.youtube-panel-settings-status{margin:12px 0 0}

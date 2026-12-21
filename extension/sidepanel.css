@@ -72,3 +72,29 @@ input[type="checkbox"]{width:1em;height:1em;margin:0 .25em 0 0;vertical-align:mi
 .cutting-panel input[type=number]{width:78px}
 .cutting-panel p{margin:7px 0}
 .cut-comparison-list{max-height:300px;overflow:auto}.cut-comparison-item{padding:8px 0;border-bottom:1px solid #34445d;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.cut-comparison-item button{text-align:left;padding-left:0}
+
+/* The compact experience belongs to YouTube only. */
+#youtube-quick-actions{order:1;flex:none;padding:4px 8px 3px;background:#141d2e;border-bottom:1px solid #2a3549}
+body.youtube-compact .topbar .panel-heading{flex:1 1 80px}
+body.youtube-compact .topbar{gap:4px;padding-block:2px}
+body.youtube-compact .topbar-actions{gap:1px}
+body.youtube-compact .caption-title-prefix{display:none}
+.youtube-quick-buttons{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#youtube-panel-status{margin:3px 0 0;line-height:1.25;overflow-wrap:anywhere}
+#youtube-panel-status:empty{display:none}
+body.youtube-compact .caption-source-card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 5px}
+body.youtube-compact .caption-source-card #track-select{width:100%;margin:0;padding-block:3px}
+body.youtube-compact .caption-source-card>:is(.row,details){grid-column:1/-1}
+body.youtube-compact .caption-source-card #track-hint{min-width:0}
+body.youtube-compact .caption-view-card{margin:0;padding-block:2px!important}
+body.youtube-compact .search-row{margin-top:3px}
+body.youtube-compact .list-toolbar{padding-block:2px}
+body.youtube-compact #tab-translate .section-card{padding:5px 7px}
+body.youtube-compact #tab-translate p{margin-block:3px}
+body.youtube-compact #tab-translate .translation-project .project-stats{margin-block:3px}
+body.youtube-compact #tab-translate :is(#prepare-send,#prepare-stop,#manual-copy){display:none}
+body.youtube-compact[data-youtube-web="false"] [data-youtube-tools="web"],
+body.youtube-compact[data-youtube-batch="false"] [data-youtube-tools="batch"],
+body.youtube-compact[data-youtube-workflow="false"] [data-youtube-tools="workflow"],
+body.youtube-compact[data-youtube-subtitle="false"] [data-youtube-tools="subtitle"],
+body.youtube-compact[data-youtube-web="false"][data-youtube-workflow="false"] [data-youtube-tools="services"]{display:none!important}

@@ -227,9 +227,9 @@ function createKtvLine(line, text, cue, wordSpans, learning = false) {
   return {nodes,learning,lastActive:-2};
 }
 
-function paintKtv(line, time, style) {
+function paintKtv(line, time, style, { layout = true } = {}) {
   if (!line) return;
-  if(line.nodes[0]?.node.parentElement)layoutCaption(line.nodes[0].node.parentElement);
+  if(layout && line.nodes[0]?.node.parentElement)layoutCaption(line.nodes[0].node.parentElement);
   if (line.learning) {
     for (const item of line.nodes) window.__vcLearningMode.paintWord(item.node, item.start, item.end, time, style);
     return;

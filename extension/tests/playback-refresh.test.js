@@ -71,3 +71,87 @@ test("KTV styling writes only when the word state or color changes", () => {
   paintWord(node, 1, 2, 1.5, { ktvActiveColor: "#ff0000" });
   assert.equal(writes, firstWrites + 2);
 });
+
+function followHarness(site = "youtube") {
+  const contentCues = [
+    { id: 1, start: 1, end: 3, text: "First content line" },
+    { id: 2, start: 5, end: 8, text: "Second content line" },
+    { id: 3, start: 12, end: 14, text: "Third content line" }
+  ];
+  const active = new Set();
+  const centered = [];
+  const state = { site, tabId: 1, videoId: "video-a", trackId: "en", loadVersion: 1,
+    cues: contentCues, timedCues: contentCues, autoScroll: true, activeTab: "captions",
+    currentCueId: null, view: "bilingual", settings: { style: {} } };
+  const list = { querySelector(selector) {
+    const id = Number(selector.match(/data-id="(\d+)"/)[1]);
+    return { id, classList: { add: () => active.add(id), remove: () => active.delete(id) } };
+  } };
+  let response;
+  const context = { state, videoSyncBusy: false, window: {}, $: () => list,
+    messageToVideo: async () => response, centerSubtitleRow: (_, row) => centered.push(row.id) };
+  runInNewContext(readFileSync(new URL("../overlay-renderer.js", import.meta.url), "utf8"), context);
+  runInNewContext(source.slice(source.indexOf("function findActiveCue(time)"), source.indexOf("function updateLearningList()")), context);
+  function sample(video = {}) {
+    response = { videoId: state.videoId, ...video };
+    return context.syncVideoTime();
+  }
+  return { state, active, centered, sample,
+    queue(promise) { response = promise; return context.syncVideoTime(); } };
+}
+
+test("YouTube focus stays on the last content row through ad playback and the following gap", async () => {
+  const h = followHarness();
+  await h.sample({ time: 2.5 });
+  assert.deepEqual([...h.active], [1]);
+  await h.sample({ time: 6, adShowing: true }); // Ad clock overlaps cue 2.
+  await h.sample({ time: 11.9, adShowing: true });
+  assert.equal(h.state.learningTime, 2.5);
+  await h.sample({ time: 2.9 }); // First post-ad sample can still be on cue 1.
+  await h.sample({ time: 3.1 }); // Gap must not clear the list selection.
+  assert.equal(h.state.learningTime, 3.1);
+  assert.deepEqual([...h.active], [1]);
+  assert.deepEqual(h.centered, [1]);
+  await h.sample({ time: 5.1 });
+  assert.deepEqual([...h.active], [2]);
+  assert.deepEqual(h.centered, [1, 2]);
+});
+
+test("YouTube focus ignores transient seek or missing clocks, then follows valid content", async () => {
+  const h = followHarness();
+  await h.sample({ time: 12.1 });
+  await h.sample({ time: 1.5, seeking: true });
+  await h.sample({ time: null });
+  await h.sample({ time: 4.8 });
+  assert.equal(h.state.currentCueId, 3);
+  assert.deepEqual(h.centered, [3]);
+  await h.sample({ time: 1.5 });
+  assert.equal(h.state.currentCueId, 1);
+  assert.deepEqual(h.centered, [3, 1]);
+});
+
+test("a pending YouTube clock cannot set the new tab, track, or video focus", async () => {
+  for (const change of [{ tabId: 2 }, { trackId: "ja" }, { videoId: "video-b" }, { loadVersion: 2 }]) {
+    const h = followHarness();
+    let resolve;
+    const pending = h.queue(new Promise(done => { resolve = done; }));
+    Object.assign(h.state, change);
+    h.state.currentCueId = null;
+    resolve({ videoId: "video-a", time: 2 });
+    await pending;
+    assert.equal(h.state.currentCueId, null);
+    assert.deepEqual(h.centered, []);
+    await h.sample({ time: 7 });
+    assert.deepEqual([...h.active], [2]);
+  }
+});
+
+test("Bilibili and Kick still clear the focused row when entering a gap", async () => {
+  for (const site of ["bilibili", "kick"]) {
+    const h = followHarness(site);
+    await h.sample({ time: 2.5 });
+    await h.sample({ time: 4 });
+    assert.equal(h.state.currentCueId, null);
+    assert.deepEqual([...h.active], []);
+  }
+});
