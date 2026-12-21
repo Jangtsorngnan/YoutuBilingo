@@ -59,5 +59,6 @@
 ---
 
 <p align="center">
-  <a href="https://github.com/Jangtsorngnan"><img src="https://github.com/Jangtsorngnan.png?size=48" width="48" height="48" align="middle" alt=""> Jangtsorngnan</a>&nbsp; &nbsp; &nbsp; <img src="docs/along.png" width="48" height="52" align="middle" alt=""> ChatGPT 阿龙
+  <a href="https://github.com/Jangtsorngnan"><img src="docs/owner-profile.svg" width="136" alt="Jangtsorngnan"></a>
+  <img src="docs/along-profile.svg" width="136" alt="ChatGPT 阿龙">
 </p>

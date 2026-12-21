@@ -83,23 +83,45 @@ function noteTimeline(cues, notes = {}, style = {}) {
 }
 function visibleNote(cues, notes = {}, time, playbackRate = 1, style = {}) {
   if (style.noteEnabled === false || !Number.isFinite(time)) return null;
-  const timeline=noteTimeline(cues,notes,style);
+  const timeline=noteTimeline(cues,notes,{noteSeconds:style.noteSeconds,noteDurationMode:style.noteDurationMode});
   const cache=visibleNote.cache ||= new WeakMap();
-  const saved=cache.get(timeline);
-  if(saved && time>=saved.from && time<saved.until)return saved.value;
-  let from=-Infinity,until=Infinity,end=-Infinity,first;
-  const lines=[];
-  for(const note of timeline){
-    if(note.start>time){until=Math.min(until,note.start);continue;}
-    if(note.end<=time){from=Math.max(from,note.end);continue;}
-    from=Math.max(from,note.start);
-    until=Math.min(until,note.end);
-    first??=note;
-    end=Math.max(end,note.end);
-    lines.push(note.text);
+  let index=cache.get(timeline);
+  if(!index){
+    // Sort a separate index. Export and simultaneous notes keep their original order.
+    const order=timeline.map((_,i)=>i).sort((a,b)=>timeline[a].start-timeline[b].start);
+    const latestEnd=new Float64Array(order.length);
+    let max=-Infinity;
+    for(let i=0;i<order.length;i++)latestEnd[i]=max=Math.max(max,timeline[order[i]].end);
+    index={order,latestEnd};
+    cache.set(timeline,index);
   }
-  const value=first?{id:first.id,text:lines.join('\n\n'),start:first.start,end}:null;
-  cache.set(timeline,{from,until,value});
+  if(time>=index.from && time<index.until)return index.value;
+  const {order,latestEnd}=index;
+  let lo=0,hi=order.length;
+  while(lo<hi){
+    const mid=(lo+hi)>>>1;
+    if(timeline[order[mid]].start<=time)lo=mid+1;
+    else hi=mid;
+  }
+  let from=lo?timeline[order[lo-1]].start:-Infinity;
+  let until=lo<order.length?timeline[order[lo]].start:Infinity;
+  let end=-Infinity;
+  let first, active;
+  for(let i=lo-1;i>=0;i--){
+    if(latestEnd[i]<=time){from=Math.max(from,latestEnd[i]);break;}
+    const note=timeline[order[i]];
+    if(note.end<=time){from=Math.max(from,note.end);continue;}
+    until=Math.min(until,note.end);
+    end=Math.max(end,note.end);
+    if(first===undefined)first=order[i];
+    else (active??=[first]).push(order[i]);
+  }
+  if(active)first=active.sort((a,b)=>a-b)[0];
+  const note=timeline[first];
+  const value=note?{id:note.id,text:active?active.map(i=>timeline[i].text).join('\n\n'):note.text,start:note.start,end}:null;
+  index.from=from;
+  index.until=until;
+  index.value=value;
   return value;
 }
 

@@ -339,6 +339,7 @@ for (const [selector, field, prefix] of [["[data-settings-tab]", "page", "settin
 }
 
 const youtubeVisibilityControls = {
+  "youtube-optimize-import": "optimizeImport",
   "youtube-show-web-auto": "showWebAuto",
   "youtube-show-batch-tools": "showBatchTools",
   "youtube-show-workflow-tools": "showWorkflowTools",

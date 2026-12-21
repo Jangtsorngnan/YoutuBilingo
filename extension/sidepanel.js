@@ -2077,7 +2077,7 @@ async function readAndSaveDeepseekReply(revision = deepseekRevision) {
   parsed.references = references;
   parsed.unrecognizedReferences = unrecognizedReferences;
   if (parsed.marker.toLowerCase() !== result.job.marker.toLowerCase()) throw new Error("网页回复的批次标识不匹配，未保存。");
-  if(state.site==="youtube"&&!localMode&&(parsed.translationRanges?.size||parsed.mergedBlankIds?.size||parsed.standaloneBlankIds?.size))prepareMergedSubtitleImport(parsed,state.cues,state.translations,state.translationRanges);
+  if(state.site==="youtube"&&!localMode&&(parsed.translationRanges?.size||parsed.mergedBlankIds?.size||parsed.standaloneBlankIds?.size))prepareMergedSubtitleImport(parsed,state.cues,state.translations,state.translationRanges,state.youtubePanelExperience?.optimizeImport);
   // Preserve items already completed by another service while this reply was pending.
   for (const id of parsed.mapped.keys()) if (!result.job.replaceExisting && Object.hasOwn(state.translations, id)) {
     parsed.mapped.delete(id);
@@ -2431,7 +2431,7 @@ async function applyManualBatch(parsed) {
   const intent=state.workflowReplyIntent;
   const intended=Boolean(intent?.markers.includes(result.marker?.toLowerCase()) && (result.requestPositions || result.batch).every(pos=>intent.ids.includes(state.cues[pos].id)));
   selectWorkflowTasks(result,intended?intent.fields:{translation:true,notes:true,wordFix:workflowTasks(state.settings).wordFix},state.cues,state.corrections);
-  if(state.site==="youtube"&&!localMode&&(result.translationRanges?.size||result.mergedBlankIds?.size||result.standaloneBlankIds?.size))prepareMergedSubtitleImport(result,state.cues,state.translations,state.translationRanges);
+  if(state.site==="youtube"&&!localMode&&(result.translationRanges?.size||result.mergedBlankIds?.size||result.standaloneBlankIds?.size))prepareMergedSubtitleImport(result,state.cues,state.translations,state.translationRanges,state.youtubePanelExperience?.optimizeImport);
   if(result.areas?.has('润色')&&!result.mapped.size&&!result.corrections.size&&!result.notes.size&&!references.length&&!unrecognized.length&&!result.unmatchedRepairs?.length){
     state.polishNotice='无需修改，已有译文保留';$('manual-response').value='';renderPolishPanel();toast(state.polishNotice);return;
   }
@@ -3352,6 +3352,7 @@ async function startTranslation(retryFailed = false, overwriteExisting = false, 
       existingCorrections: state.corrections,
       existingNotes:state.notes,
       mergeSubtitleImport:state.site==="youtube"&&!localMode,
+      optimizeImport:state.youtubePanelExperience?.optimizeImport,
       targetIds: ids,
       settings: requestSettings,
       sourceLanguage: state.sourceLanguage,
@@ -3470,7 +3471,7 @@ async function applyImport() {
       const oldCorrections=new Map(parsed.corrections);
       selectWorkflowTasks(parsed,{translation:true,notes:true,wordFix:true},state.cues,state.corrections);
       if(state.site==="youtube"&&!localMode&&(parsed.translationRanges?.size||parsed.mergedBlankIds?.size||parsed.standaloneBlankIds?.size)){
-        prepareMergedSubtitleImport(parsed,state.cues,state.translations,state.translationRanges);
+        prepareMergedSubtitleImport(parsed,state.cues,state.translations,state.translationRanges,state.youtubePanelExperience?.optimizeImport);
         incomingRanges=parsed.translationRanges;splitBackups=parsed.splitBackups;
         if(parsed.protectedMergedIds?.size&&!parsed.mapped.size&&!parsed.corrections.size&&!parsed.notes.size)
           throw new Error("合并译文与已有逐条译文冲突，原译文和回复已保留，请手动核对");
@@ -3495,7 +3496,7 @@ async function applyImport() {
       // A reply can contain only translation references.
     } else {
       const numbered = parseNumberedTranslation(text, state.cues.length);
-      if ((state.site==="youtube"&&!localMode&&/(?:^|\n)\s*\[\d+(?:\s*[-–—~～−至]\s*\d+)?\]/u.test(text)) || /(?:^|\n)\s*(?:[#*`_ \t]*【?)?(?:译文|原文|润色|修复|原文修复|修错词|备注|文化备注)(?:】|\*\*|__)?\s*[:：]/u.test(text)) {
+      if ((state.site==="youtube"&&!localMode&&(/^\s*\{[\s\S]*?"item"\s*:/u.test(text)||/(?:^|\n)\s*\[\d+(?:\s*[-–—~～−至]\s*\d+)?\]/u.test(text))) || /(?:^|\n)\s*(?:[#*`_ \t]*【?)?(?:译文|原文|润色|修复|原文修复|修错词|备注|文化备注)(?:】|\*\*|__)?\s*[:：]/u.test(text)) {
         const parsed=selectImportedFields(parseTranslationResponse(state.cues,state.cues.map((_,index)=>index),text));
         mapped=parsed.mapped;corrections=parsed.corrections;notes=parsed.notes;unmatchedRepairs=parsed.unmatchedRepairs||[];
       } else if (numbered.size) {
@@ -3609,6 +3610,7 @@ function renderYoutubePanelExperience() {
   }
   const experience = state.youtubePanelExperience;
   const advanced = !experience.simpleMode;
+  $("youtube-optimize-import").checked = experience.optimizeImport !== false;
   $("youtube-advanced").setAttribute("aria-pressed", String(advanced));
   $("youtube-simple").setAttribute("aria-pressed", String(!advanced));
   // A reset can run before the first video establishes the YouTube site.
@@ -3688,6 +3690,16 @@ async function submitYoutubeCurrentBatch() {
 }
 
 function initializeYoutubePanelExperience() {
+  $("youtube-optimize-import").addEventListener("change", async event => {
+    if (!youtubePanelActive()) return;
+    const optimizeImport = event.target.checked;
+    try {
+      state.youtubePanelExperience = await writeYoutubePanelExperience({optimizeImport});
+    } catch {
+      toast("导入优化设置保存失败，请重试");
+    }
+    renderYoutubePanelExperience();
+  });
   for (const [id, simpleMode] of [["youtube-advanced", false], ["youtube-simple", true]]) {
     $(id).addEventListener("click", async () => {
       if (!youtubePanelActive()) return;
@@ -4125,7 +4137,7 @@ function bindEvents() {
   $("open-reading-style").addEventListener("click",()=>{activateTab("style");$("reading-settings").open=true;$("reading-settings").scrollIntoView({block:"center"});});
   const styleIds = ["note-enabled", "note-duration-mode", "note-seconds", "note-position", "note-size", "note-width", "note-opacity", "overlay-font-family", "overlay-translation-font", "panel-font-size", "list-size", "list-weight", "list-line-height", "original-size", "translation-size", "original-color", "translation-color", "background-color", "background-enabled", "background-opacity", "background-padding-x", "background-padding-y", "overlay-position", "overlay-width", "overlay-horizontal-scale", "overlay-line-gap", "overlay-order", "original-comma-breaks", "scale-with-player", "text-outline", "text-shadow", "learning-variant", "learning-reveal-from-end", "reading-unit", "reading-seconds", "reading-letters-per-han", "ktv-inactive-color", "ktv-active-color", "overlay-font-weight"];
   if (typeof ResizeObserver === "function") new ResizeObserver(renderStyleSample).observe($("preview-frame"));
-  let previewFrame = 0;
+  let previewFrame = 0, listDirty = false, overlayDirty = false;
   const sendStyle = commit => {
     if (localMode || state.overlayEnabled) messageToVideo("SET_OVERLAY_STYLE", {
       videoId:state.videoId, style:state.settings.style, commit
@@ -4174,12 +4186,17 @@ function bindEvents() {
     style.ktvInactiveColor = $("ktv-inactive-color").value;
     style.ktvActiveColor = $("ktv-active-color").value;
     style.overlayFontWeight = Number($("overlay-font-weight").value);
+    if (id === "panel-font-size" || id.startsWith("list-")) listDirty = true;
+    else overlayDirty = true;
     if (!previewFrame) previewFrame = requestAnimationFrame(() => {
       previewFrame = 0;
-      syncLearningOptions();
-      updateStylePreview();
-      applyListStyle();
-      sendStyle(false);
+      if (listDirty) applyListStyle();
+      if (overlayDirty) {
+        syncLearningOptions();
+        updateStylePreview();
+        sendStyle(false);
+      }
+      listDirty = overlayDirty = false;
     });
   });
   $("reset-style").addEventListener("click", async () => {

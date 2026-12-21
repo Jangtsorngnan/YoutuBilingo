@@ -239,3 +239,13 @@ test("compact and existing manual copy share translation or segmentation dispatc
   assert.deepEqual(effects, [["copied"], ["copied segmentation"]]);
   assert.match(source, /\$\("manual-copy"\)\.addEventListener\("click",\s*\(\)\s*=>\s*copyCurrentWorkflowPrompt\(\)/u);
 });
+
+test("import optimization stays off when switching panel modes", async () => {
+  const {env, state, node} = harness();
+  env.initializeYoutubePanelExperience();
+  const toggle = node("youtube-optimize-import");
+  await toggle.events.get("change")({target:{checked:false}});
+  await node("youtube-simple").events.get("click")();
+  assert.equal(state.youtubePanelExperience.optimizeImport, false);
+  assert.equal(toggle.checked, false);
+});

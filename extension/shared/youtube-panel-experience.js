@@ -6,6 +6,7 @@ export function youtubePanelExperienceDefaults() {
     preferredMode: null,
     showWebAuto: false,
     simpleMode: false,
+    optimizeImport: true,
     showBatchTools: true,
     showWorkflowTools: false,
     showSubtitleTools: false,

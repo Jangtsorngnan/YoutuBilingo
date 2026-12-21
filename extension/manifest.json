@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YoutuBilingo · 双语字幕",
-  "version": "0.11.12",
+  "version": "0.11.13",
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
   },

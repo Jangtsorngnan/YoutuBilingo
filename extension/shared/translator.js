@@ -42,6 +42,7 @@ export async function translateCues({
   existingCorrections = {},
   existingNotes = {},
   mergeSubtitleImport = false,
+  optimizeImport = true,
   targetIds,
   settings,
   sourceLanguage,
@@ -114,7 +115,7 @@ export async function translateCues({
       referencesChanged = mergedReferences !== translationReferences;
       translationReferences = mergedReferences;
       selectWorkflowTasks(parsed,tasks,cues,corrections);
-      if(mergeSubtitleImport&&tasks.translation)prepareMergedSubtitleImport(parsed,cues,translations,translationRanges);
+      if(mergeSubtitleImport&&tasks.translation)prepareMergedSubtitleImport(parsed,cues,translations,translationRanges,optimizeImport);
       missing=workflowMissing(parsed,cues,segment,tasks).filter(pos=>!parsed.protectedMergedIds?.has(cues[pos].id)||!String(translations[cues[pos].id]??"").trim());
       protectedMissing=missing.filter(pos=>parsed.protectedMergedIds?.has(cues[pos].id));
       acceptedCount=segment.length-missing.length;

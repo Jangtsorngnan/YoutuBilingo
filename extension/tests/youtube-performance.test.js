@@ -102,3 +102,16 @@ test("idle YouTube status polls preserve the focused row and avoid repeated text
   assert.deepEqual({ polls, statusWrites, activeWrites, scrolls }, { polls: 600, statusWrites: 1, activeWrites: 1, scrolls: 1 });
   assert.equal(context.state.currentCueId, 1201);
 });
+
+test("indexed note lookups preserve overlap order and exact boundaries after seeks", () => {
+  const window = {};
+  runInNewContext(readFileSync(new URL("../overlay-renderer.js", import.meta.url),"utf8"),{window});
+  const {visibleNote,noteTimeline}=window.__vcOverlayRenderer;
+  const cues=[[5,9],[0,12],[2,4],[4,8],[9,10]].map(([start,end],id)=>({id,start,end,isNote:true,text:String(id)}));
+  const notes=Object.freeze({});
+  const timeline=noteTimeline(cues,notes);
+  for(const t of [9,8,7,2,0,4,5,10,12,11,3,-1,7.9]){
+    const expected=timeline.filter(n=>n.start<=t&&t<n.end).map(n=>n.text).join("\n\n");
+    assert.equal(visibleNote(cues,notes,t)?.text||"",expected);
+  }
+});

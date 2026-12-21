@@ -252,3 +252,15 @@ test("an empty line cannot belong to a later duplicate head or let a bare range 
   assert.equal(orphan.mapped.size,0);
   assert.deepEqual(orphan.missingPositions,[0,1,2]);
 });
+
+test("short JSON continuations can be restored or kept merged on import",async()=>{
+  const body=JSON.stringify({item:[[1,"甲，乙"],[2]]});
+  assert.deepEqual([...merged(body).mapped.values()],["甲，","乙"]);
+  assert.deepEqual(splitMergedTranslation("甲，乙，丙",cues.slice(0,3)),["甲，","乙，","丙"]);
+  const disabled=prepareMergedSubtitleImport(parseTranslationResponse(cues,pos,body),cues,{},{},false);
+  assert.equal(disabled.translationRanges.get(101),205);
+  const settings=normalizeSettings({targetLanguage:"简体中文",batchSize:20});
+  const api=await translateCues({cues:cues.slice(0,2),settings,mergeSubtitleImport:true,
+    optimizeImport:false,request:async()=>body});
+  assert.equal(api.translationRanges[101],205);
+});
