@@ -174,7 +174,8 @@ export function translationReferencesForCues(references, cues, positions, source
 export function normalizeManualReply(output) {
   return normalizeCopiedLineBreaks(output)
     .replace(/\\[ \t]*(?=(?:批次标识|\d+)\s*[:：])/gu, "\n")
-    .split("\n").filter(line => !/^\s*(?:```[^`]*|[-*~—─_]{3,})\s*$/u.test(line)).map(line => {
+    .split("\n").map(line => {
+      if(/^\s*(?:```[^`]*|[-*~—─_]{3,})\s*$/u.test(line))return "";
       const plain = line.replace(/\\[ \t]*$/u, "").replace(/^\s*(?:>\s*|[-+*]\s+|#{1,6}\s+)*/u, "");
       let unwrapped = plain;
       for (const wrap of ["**", "__"]) {

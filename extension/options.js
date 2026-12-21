@@ -7,7 +7,6 @@ import { apiEndpoint, containsGeneratedBatch, loadSettings, saveSettings } from 
 import { requestTranslation } from "./shared/translator.js";
 import { selectApiProfile, updateApiProfile, addApiProfile, removeApiProfile, ensureApiHostPermission, resolveApiTranslationSettings } from "./shared/api-profiles.js";
 import { getCompanionId, setCompanionId } from "./shared/companion-api.js";
-import { savePanelPreferences } from "./shared/panel-preferences.js";
 import { YOUTUBE_PANEL_EXPERIENCE_KEY, readYoutubePanelExperience, writeYoutubePanelExperience } from "./shared/youtube-panel-experience.js";
 
 const $ = (id) => document.getElementById(id);
@@ -354,34 +353,34 @@ async function initializeYoutubePanelSettings() {
   const fieldset = $("youtube-panel-settings");
   const message = $("youtube-panel-settings-status");
   let pending = 0;
+  let renderId = 0;
+  async function refresh() {
+    const id = ++renderId;
+    const settings = await readYoutubePanelExperience();
+    if (!pending && id === renderId) renderYoutubePanelSettings(settings);
+  }
+
   async function save(patch) {
     ++pending;
     try {
-      if (patch.preferredMode === "manual" || patch.preferredMode === "api") {
-        await savePanelPreferences({ translationMethod: patch.preferredMode }, "youtube");
-      }
-      await writeYoutubePanelExperience(patch);
+      await writeYoutubePanelExperience(patch, { applyPreferredMode: true });
       message.textContent = "YouTube 面板设置已保存。";
     } catch {
       message.textContent = "未能保存 YouTube 面板设置，请重试。";
-      if (pending === 1) {
-        try { renderYoutubePanelSettings(await readYoutubePanelExperience()); } catch {}
-      }
     } finally {
       --pending;
+      // Changes from other windows may have arrived while our save was pending.
+      if (!pending) await refresh().catch(() => {});
     }
   }
 
-  renderYoutubePanelSettings(await readYoutubePanelExperience());
+  await refresh();
   $("youtube-preferred-mode").addEventListener("change", event => save({ preferredMode: event.target.value }));
   for (const [id, key] of Object.entries(youtubeVisibilityControls)) {
     $(id).addEventListener("change", event => save({ [key]: event.target.checked }));
   }
   chrome.storage.onChanged?.addListener((changes, area) => {
-    if (pending || area !== "local" || !changes[YOUTUBE_PANEL_EXPERIENCE_KEY]) return;
-    readYoutubePanelExperience().then(settings => {
-      if (!pending) renderYoutubePanelSettings(settings);
-    }).catch(() => {});
+    if (!pending && area === "local" && changes[YOUTUBE_PANEL_EXPERIENCE_KEY]) refresh().catch(() => {});
   });
   fieldset.disabled = false;
 }

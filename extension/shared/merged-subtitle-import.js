@@ -72,7 +72,7 @@ export function prepareMergedSubtitleImport(result,cues,existing={},existingRang
   result.mergePrepared=true;
   if(result.polishReply||!result.areas?.has("译文")||result.areas.has("润色"))return result;
   const positions=new Map(cues.map((cue,i)=>[String(cue.id),i]));
-  const missing=new Set(result.missingPositions||[]);
+  const missing=new Set(result.missingPositions||[]), retainedContinuations=new Set();
   function removeWrite(id){
     result.mapped.delete(id);
     missing.add(positions.get(String(id)));
@@ -100,9 +100,11 @@ export function prepareMergedSubtitleImport(result,cues,existing={},existingRang
       continue;
     }
     const raw=result.rawMergedTranslations?.get(head);
-    if(!raw||ids.some(id=>!result.mapped.has(id)))continue;
-    const pieces=splitMergedTranslation(raw,group);
-    if(!pieces)continue;
+    const pieces=raw&&ids.every(id=>result.mapped.has(id))?splitMergedTranslation(raw,group):null;
+    if(!pieces){
+      ids.slice(1).forEach(id=>retainedContinuations.add(id));
+      continue;
+    }
     ids.forEach((id,index)=>result.mapped.set(id,pieces[index]));
     result.translationRanges.delete(head);
     (result.splitBackups??={})[head]={ids,text:raw,pieces,source:group.map(cue=>[cue.text,cue.start,cue.end])};
@@ -113,6 +115,10 @@ export function prepareMergedSubtitleImport(result,cues,existing={},existingRang
     if(result.mapped.get(id)!==""||!String(existing[id]??"").trim())continue;
     removeWrite(id);
     (result.protectedMergedIds??=new Set()).add(id);
+  }
+  for(const id of result.standaloneBlankIds||[]){
+    if(retainedContinuations.has(id)||result.mapped.get(id)!=="")continue;
+    removeWrite(id);
   }
   result.missingPositions=[...missing].sort((a,b)=>a-b);
   return result;

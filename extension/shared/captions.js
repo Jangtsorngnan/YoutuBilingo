@@ -223,6 +223,42 @@ export function buildPlainText(cues, translations, languageMode, includeTime = f
   }).filter(Boolean).join("\n");
 }
 
+// Translation-only exports can continue a retained merge in a single event
+// without altering the cue time coverage. Bilingual cues still change original
+// text at every boundary and must retain separate events.
+export function coalesceMergedTranslationCues(cues, source, ranges, translations) {
+  const entries = Object.entries(ranges || {});
+  if (!entries.length) return cues;
+  const positions = new Map(source.map((cue, index) => [String(cue.id), index]));
+  const owners = new Map();
+  for (const [first, last] of entries) {
+    const start = positions.get(first), end = positions.get(String(last));
+    if (start === undefined || end === undefined || end <= start) continue;
+    for (let index = start; index <= end; index++) {
+      const id = String(source[index].id);
+      owners.set(id, owners.has(id) ? null : first);
+    }
+  }
+  const output = [];
+  let previous;
+  for (const cue of cues) {
+    const id = String(cue.id), owner = owners.get(id), position = positions.get(id);
+    const translation = translations[cue.id], last = output.at(-1);
+    if (owner != null && previous?.owner === owner && position === previous.position + 1 &&
+        translation && translation === translations[last.id] &&
+        Number.isFinite(last.start) && Number.isFinite(last.end) && last.end > last.start &&
+        Number.isFinite(cue.start) && Number.isFinite(cue.end) && cue.end > cue.start &&
+        Math.round(last.end * 1000) === Math.round(cue.start * 1000) &&
+        Math.round(cue.end * 1000) > Math.round(last.end * 1000)) {
+      output[output.length - 1] = { ...last, end: cue.end };
+    } else {
+      output.push(cue);
+    }
+    previous = { owner, position };
+  }
+  return output;
+}
+
 export function buildSrt(cues, translations, languageMode, noteEvents = []) {
   const rows = timedExportRows(cues, translations, languageMode, noteEvents);
   return rows.map(({ cue, content }, index) => {

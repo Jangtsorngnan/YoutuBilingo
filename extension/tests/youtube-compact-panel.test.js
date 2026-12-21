@@ -15,7 +15,7 @@ function harness() {
   const effects = [], nodes = new Map();
   const node = id => {
     if (!nodes.has(id)) nodes.set(id, {
-      hidden: false, disabled: false, open: false, textContent: "", events: new Map(),
+      hidden: false, disabled: false, open: false, textContent: "", value: "", events: new Map(),
       close() { this.open = false; },
       showModal() { this.open = true; },
       addEventListener(type, listener) { this.events.set(type, listener); },
@@ -37,8 +37,15 @@ function harness() {
     toast(message) { effects.push(["toast", message]); },
     activateTab(name) { state.activeTab = name; },
     MutationObserver: class { observe() {} }, chrome: {storage: {onChanged: {addListener() {}}}},
-    rememberPanelPreference(patch) { Object.assign(state.panelPreferences, patch); effects.push(["mode", patch.translationMethod]); },
-    writeYoutubePanelExperience(patch) { effects.push(["saved", patch.preferredMode]); return {...state.youtubePanelExperience, ...patch}; },
+    savedPanelMode: "manual",
+    loadPanelPreferences() { return {translationMethod: env.savedPanelMode}; },
+    processingSegmentation: () => false,
+    copyManualBatch() { effects.push(["copied"]); },
+    writeYoutubePanelExperience(patch, {applyPreferredMode}) {
+      effects.push(["saved", patch.preferredMode, applyPreferredMode]);
+      if (applyPreferredMode) env.savedPanelMode = patch.preferredMode;
+      return {...state.youtubePanelExperience, ...patch};
+    },
     renderTranslationPanel() { env.renderYoutubePanelExperience(); }
   });
   vm.runInContext(functions, env);
@@ -66,13 +73,13 @@ test("first-run selection and dismissal persist once without dispatching", async
   assert.equal(node("youtube-first-run").open, true);
   await env.chooseYoutubePanelMode("api");
   assert.equal(node("youtube-first-run").open, false);
-  assert.deepEqual(effects, [["mode", "api"], ["saved", "api"]]);
+  assert.deepEqual(effects, [["saved", "api", true]]);
   assert.equal(state.panelPreferences.translationMethod, "api");
   state.panelPreferences.translationMethod = "web";
   state.youtubePanelExperience.preferredMode = null;
   effects.length = 0;
   await env.chooseYoutubePanelMode(null);
-  assert.deepEqual(effects, [["saved", "manual"]]);
+  assert.deepEqual(effects, [["saved", "manual", false]]);
   assert.equal(state.panelPreferences.translationMethod, "web");
 });
 
@@ -98,13 +105,13 @@ test("YouTube feature switches alter visibility without dispatching or changing 
   assert.deepEqual(effects, []);
 });
 
-test("compact copy and stop reuse existing controls; reply entry remains in the main panel", () => {
+test("compact copy and stop reuse existing flows; reply entry remains in the main panel", async () => {
   const {env, state, node, effects} = harness();
   env.initializeYoutubePanelExperience();
-  node("youtube-copy").events.get("click")();
+  await node("youtube-copy").events.get("click")();
   node("youtube-stop").events.get("click")();
   assert.equal(state.activeTab, "translate");
-  assert.deepEqual(effects, [["clicked", "manual-copy"], ["clicked", "prepare-stop"]]);
+  assert.deepEqual(effects, [["copied"], ["clicked", "prepare-stop"]]);
   assert.match(html, /id="manual-response"/u);
   assert.match(html, /id="manual-paste"/u);
   assert.match(css, /body\.youtube-compact\[data-youtube-web="false"\]/u);
@@ -125,4 +132,69 @@ test("compact submit ignores another click while the first request is preparing"
   resolve();
   await first;
   assert.equal(state.youtubeSubmitPending, false);
+});
+
+test("clipboard and submit clicks cannot overlap", async () => {
+  const {env, state, effects} = harness();
+  state.panelPreferences.translationMethod = "api";
+  state.settings.apiKey = "configured";
+  let resolve;
+  env.copyManualBatch = () => {
+    effects.push(["copied"]);
+    return new Promise(ready => { resolve = ready; });
+  };
+  const first = env.copyYoutubeCurrentBatch();
+  await env.copyYoutubeCurrentBatch();
+  await env.submitYoutubeCurrentBatch();
+  assert.deepEqual(effects, [["copied"]]);
+  resolve();
+  await first;
+  await env.submitYoutubeCurrentBatch();
+  assert.deepEqual(effects, [["copied"], ["run", false]]);
+});
+
+test("quick web submit does not replace a pending manual reply", async () => {
+  const {env, state, effects, node} = harness();
+  state.panelPreferences.translationMethod = "web";
+  state.youtubePanelExperience.showWebAuto = true;
+  node("manual-response").value = "1: 草稿";
+  await env.submitYoutubeCurrentBatch();
+  assert.deepEqual(effects.map(effect => effect[0]), ["toast"]);
+  assert.equal(node("manual-response").value, "1: 草稿");
+  node("manual-response").value = "";
+  effects.length = 0;
+  await env.submitYoutubeCurrentBatch();
+  assert.deepEqual(effects, [["run", false]]);
+});
+
+test("navigation during API settings load cannot update the new video's state or dispatch", async () => {
+  const draft = {site: "youtube", videoId: "old", tabId: 2, loadVersion: 4, cues: [{id:1}],
+    translationRecord: {id:"initial"}, settings:{apiKey:"first"}, panelPreferences:{translationMethod:"api"}};
+  const replacement = {apiKey:"new"};
+  let resume;
+  const env = vm.createContext({
+    state: draft, preferenceSite: () => draft.site, loadSettings: () => new Promise(resolve => { resume = resolve; }),
+    chrome: {runtime: {sendMessage: () => { throw new Error("unexpected dispatch"); } }}
+  });
+  const start = source.indexOf("async function startTranslation(");
+  const end = source.indexOf("\nfunction openImport(", start);
+  vm.runInContext(source.slice(start, end), env);
+  const submission = env.startTranslation(false, false, true);
+  draft.videoId = "new";
+  draft.loadVersion += 1;
+  draft.settings = replacement;
+  resume({apiKey:"old"});
+  await submission;
+  assert.equal(draft.settings, replacement);
+  assert.equal(draft.running, undefined);
+});
+
+test("compact and existing manual copy share translation or segmentation dispatch", async () => {
+  const {env, effects} = harness();
+  env.copyPreparationPrompt = () => effects.push(["copied segmentation"]);
+  await env.copyYoutubeCurrentBatch();
+  env.processingSegmentation = () => true;
+  await env.copyYoutubeCurrentBatch();
+  assert.deepEqual(effects, [["copied"], ["copied segmentation"]]);
+  assert.match(source, /\$\("manual-copy"\)\.addEventListener\("click",\s*\(\)\s*=>\s*copyCurrentWorkflowPrompt\(\)/u);
 });

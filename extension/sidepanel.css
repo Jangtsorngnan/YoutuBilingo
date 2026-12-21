@@ -74,6 +74,7 @@ input[type="checkbox"]{width:1em;height:1em;margin:0 .25em 0 0;vertical-align:mi
 .cut-comparison-list{max-height:300px;overflow:auto}.cut-comparison-item{padding:8px 0;border-bottom:1px solid #34445d;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.cut-comparison-item button{text-align:left;padding-left:0}
 
 /* The compact experience belongs to YouTube only. */
+body.youtube-compact{min-width:0}
 #youtube-quick-actions{order:1;flex:none;padding:4px 8px 3px;background:#141d2e;border-bottom:1px solid #2a3549}
 body.youtube-compact .topbar .panel-heading{flex:1 1 80px}
 body.youtube-compact .topbar{gap:4px;padding-block:2px}

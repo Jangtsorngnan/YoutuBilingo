@@ -153,6 +153,7 @@ export function parseManualResponses(output, cacheKey, cues, batches, registry =
     translationRanges: new Map(Object.entries(ranges).map(([id,last])=>[cueIds.get(id) ?? id,last])),
     rawMergedTranslations,implicitMergeLimits,
     mergedBlankIds:new Set(results.flatMap(result=>[...(result.mergedBlankIds||[])])),
+    standaloneBlankIds:new Set(results.flatMap(result=>[...(result.standaloneBlankIds||[])])),
     corrections: new Map(results.flatMap(result => [...result.corrections])),
     unmatchedRepairs: results.flatMap(result=>result.unmatchedRepairs||[]),
     repairEntries: results.reduce((entries,result)=>{

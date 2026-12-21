@@ -1,4 +1,5 @@
 export const YOUTUBE_PANEL_EXPERIENCE_KEY = "youtubePanelExperience";
+const YOUTUBE_PANEL_PREFERENCES_KEY = "panelPreferences:youtube";
 
 export function youtubePanelExperienceDefaults() {
   return {
@@ -26,11 +27,19 @@ export async function readYoutubePanelExperience() {
 }
 
 let writes = Promise.resolve();
-export function writeYoutubePanelExperience(patch) {
+export function writeYoutubePanelExperience(patch, { applyPreferredMode = false } = {}) {
+  const snapshot = { ...patch };
   const update = async () => {
-    const current = await readYoutubePanelExperience();
-    const next = normalize({ ...current, ...patch });
-    await chrome.storage.local.set({ [YOUTUBE_PANEL_EXPERIENCE_KEY]: next });
+    const updateMode = applyPreferredMode && ["manual", "api"].includes(snapshot.preferredMode);
+    const keys = updateMode ? [YOUTUBE_PANEL_EXPERIENCE_KEY, YOUTUBE_PANEL_PREFERENCES_KEY, "panelPreferences"] : YOUTUBE_PANEL_EXPERIENCE_KEY;
+    const data = await chrome.storage.local.get(keys);
+    const next = normalize({ ...data[YOUTUBE_PANEL_EXPERIENCE_KEY], ...snapshot });
+    const changes = { [YOUTUBE_PANEL_EXPERIENCE_KEY]: next };
+    if (updateMode) {
+      const current = data[YOUTUBE_PANEL_PREFERENCES_KEY] ?? data.panelPreferences;
+      changes[YOUTUBE_PANEL_PREFERENCES_KEY] = { ...current, translationMethod: next.preferredMode };
+    }
+    await chrome.storage.local.set(changes);
     return next;
   };
   // Options and the YouTube panel can both update the same scoped record.

@@ -76,7 +76,7 @@ export function parseArticleTranslation(cues, positions, output) {
   if(headers.length&&firstNumber>=0&&!headers.some(header=>header[1]==='译文'||header[1]==='润色'||header[1]==='原文'))
     sections.unshift({name:'译文',text:preamble.slice(firstNumber).trim()});
   if(!headers.length&&firstNumber>=0)sections[0].text=body.slice(firstNumber).trim();
-  const mapped = new Map(), translationRanges = new Map(), rawMergedTranslations = new Map(), implicitMergeLimits = new Map(), mergedBlankIds = new Set(), corrections = new Map(), repairEntries = new Map(), unmatchedRepairs = [], notes = new Map(), rejectedCorrections = [], originalIds = new Set();
+  const mapped = new Map(), translationRanges = new Map(), rawMergedTranslations = new Map(), implicitMergeLimits = new Map(), mergedBlankIds = new Set(), standaloneBlankIds = new Set(), corrections = new Map(), repairEntries = new Map(), unmatchedRepairs = [], notes = new Map(), rejectedCorrections = [], originalIds = new Set();
   const areas = new Set();
   const grouped=new Map();
   const emptyNote=section=>section.name==='备注'&&/^(?:|无|暂无|无备注|本批无备注|本批无文化备注|无文化备注|无特别备注|没有备注|none|no notes|nil|null|（无）|\(无\))[。.!！]?$/iu.test(section.text.trim());
@@ -122,8 +122,8 @@ export function parseArticleTranslation(cues, positions, output) {
         throw new Error("合并译文的编号在原字幕中不连续，未导入");
       const cue = cues[positions[number - 1]];
       if(section.name === "原文") originalIds.add(cue.id);
-      const raw = section.text.slice(marker.index + marker[0].length, markers[index + 1]?.index ?? section.text.length)
-        .replace(/(?:\s*(?:---|___|\*\*\*|——|───)\s*)+$/gu, "").trim();
+      const field = section.text.slice(marker.index + marker[0].length, markers[index + 1]?.index ?? section.text.length);
+      const raw = field.replace(/(?:\s*(?:---|___|\*\*\*|——|───)\s*)+$/gu, "").trim();
       let text = raw.replace(/\s*\r?\n\s*/gu, " ");
       if(section.name==='备注'&&!text){
         let last=index;
@@ -135,7 +135,7 @@ export function parseArticleTranslation(cues, positions, output) {
         const empty = !text;
         text = normalizeArticleTranslation(text);
         for(let n=number;n<=lastNumber;n++)mapped.set(cues[positions[n-1]].id,n===number?text:"");
-        translationEntries.push({number,lastNumber,empty,raw,index});
+        translationEntries.push({number,lastNumber,empty,bare:!field.trim(),raw,index});
       } else if (section.name === "备注") {
         if(text) {
           const reference=text.match(/^\[(\d+)\]$/u);
@@ -170,6 +170,7 @@ export function parseArticleTranslation(cues, positions, output) {
       else if(!adjacent || (number!==entry.number && previous.entry!==entry))owner=undefined;
       if(empty&&owner!==undefined)translationRanges.set(owner,id);
       if(empty&&(number!==entry.number||owner!==undefined))mergedBlankIds.add(id);
+      if(entry.empty&&number===entry.number&&number===entry.lastNumber)standaloneBlankIds.add(id);
       previous={number,entry};
     }
     if(section.name==="译文"&&!areas.has("润色")){
@@ -179,14 +180,20 @@ export function parseArticleTranslation(cues, positions, output) {
         if(!entry||!last||entry.empty)continue;
         const members=Array.from({length:last-first+1},(_,i)=>latest.get(first+i));
         if(members.some((item,i)=>!item||overlaps.has(first+i)))continue;
-        const explicit=entry.lastNumber===last&&members.every(item=>item===entry);
-        if(explicit&&last-first<=5){rawMergedTranslations.set(head,entry.raw);continue;}
-        if(entry.lastNumber!==first||!members.slice(1).every(item=>item.empty&&item.number===item.lastNumber))continue;
+        if(entry.lastNumber>first){
+          const span=entry.lastNumber-first;
+          if(span<members.length&&members.slice(0,span+1).every(item=>item===entry)){
+            if(entry.lastNumber<last)implicitMergeLimits.set(head,cues[positions[entry.lastNumber-1]].id);
+            if(span<=5)rawMergedTranslations.set(head,entry.raw);
+          }
+          continue;
+        }
+        if(!members.slice(1).every(item=>item.empty&&item.number===item.lastNumber))continue;
         let through=first;
         for(let i=1;i<members.length;i++){
           const previous=markers[members[i-1].index], following=markers[members[i].index];
           const separating=section.text.slice(previous.index+previous[0].length,following.index);
-          if(members[i].index!==members[i-1].index+1||!/^([^\r\n]*)\r?\n[ \t]*$/u.test(separating))break;
+          if(!members[i].bare||members[i].index!==members[i-1].index+1||!/^([^\r\n]*)\r?\n[ \t]*$/u.test(separating))break;
           through++;
         }
         if(through<last)implicitMergeLimits.set(head,cues[positions[through-1]].id);
@@ -194,7 +201,7 @@ export function parseArticleTranslation(cues, positions, output) {
       }
     }
   }
-  return {mapped,translationRanges,rawMergedTranslations,implicitMergeLimits,mergedBlankIds,corrections,repairEntries,unmatchedRepairs,notes,rejectedCorrections,originalIds,areas,article:true,
+  return {mapped,translationRanges,rawMergedTranslations,implicitMergeLimits,mergedBlankIds,standaloneBlankIds,corrections,repairEntries,unmatchedRepairs,notes,rejectedCorrections,originalIds,areas,article:true,
     missingPositions:positions.filter(position => !mapped.has(cues[position].id))};
 }
 

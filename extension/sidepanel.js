@@ -21,7 +21,7 @@ import { restoreTranslation, saveTranslation, expandTranslationRanges, updateTra
 import { prepareMergedSubtitleImport, validMergedSplitBackups } from "./shared/merged-subtitle-import.js";
 import { captureTranslationOrigins, translationOriginCounts } from "./shared/translation-origin.js";
 import {
-  buildPlainText, buildSrt, buildVtt, buildJson3, formatClock,
+  buildPlainText, buildSrt, buildVtt, buildJson3, coalesceMergedTranslationCues, formatClock,
   parseNumberedTranslation, parsePlainText, parseTimedText, parseJson3
 } from "./shared/captions.js";
 import { DEFAULT_STYLE, loadSettings, saveSettings, patchUsageSettings, setTranslationBatchSize } from "./shared/settings.js";
@@ -99,6 +99,7 @@ const state = {
   panelPreferences: normalizePanelPreferences(),
   youtubePanelExperience: null,
   youtubeSubmitPending: false,
+  youtubeCopyPending: false,
   selectedIds: new Set(),
   currentCueId: null,
   adWasShowing: false,
@@ -1043,10 +1044,14 @@ async function syncVideoTime() {
       if (resumedFromAd) scrollToActiveCue();
       return;
     }
+    const list = $("caption-list");
+    const row = id ? list.querySelector(`[data-id="${id}"]`) : null;
+    // Subtitle cleanup and search can hide the timestamped cue from the list.
+    // A cue with no row must not replace the last visible YouTube row.
+    if (state.site === "youtube" && !row) return;
     const previous = state.currentCueId;
     state.currentCueId = id;
-    if (previous) $("caption-list").querySelector(`[data-id="${previous}"]`)?.classList.remove("active");
-    const row = id ? $("caption-list").querySelector(`[data-id="${id}"]`) : null;
+    if (previous) list.querySelector(`[data-id="${previous}"]`)?.classList.remove("active");
     row?.classList.add("active");
     if (row) scrollToActiveCue();
   } finally {
@@ -1378,6 +1383,7 @@ function renderList() {
     return;
   }
   const fragment = document.createDocumentFragment();
+  let byOriginalId;
   for (const cue of visible) {
     const row = document.createElement("div");
     row.className = `caption-row${cue.id === state.currentCueId ? " active" : ""}`;
@@ -1411,7 +1417,13 @@ function renderList() {
       const original = document.createElement("div");
       original.className = "caption-original";
       original.textContent = cue.text;
-      if (Object.hasOwn(state.corrections, cue.id)) original.title = `修改前：${state.cues.find(item => item.id === cue.id)?.text || ""}`;
+      if (Object.hasOwn(state.corrections, cue.id)) {
+        // Build once, only when a corrected YouTube row needs a tooltip.
+        // Looking up each row by scanning the whole transcript is quadratic.
+        if (state.site === "youtube") byOriginalId ??= new Map(state.cues.map(item => [item.id, item]));
+        const before = byOriginalId ? byOriginalId.get(cue.id) : state.cues.find(item => item.id === cue.id);
+        original.title = `修改前：${before?.text || ""}`;
+      }
       main.appendChild(original);
     }
     if (state.view !== "original") {
@@ -1992,7 +2004,7 @@ async function readAndSaveDeepseekReply(revision = deepseekRevision) {
   parsed.references = references;
   parsed.unrecognizedReferences = unrecognizedReferences;
   if (parsed.marker.toLowerCase() !== result.job.marker.toLowerCase()) throw new Error("网页回复的批次标识不匹配，未保存。");
-  if(state.site==="youtube"&&!localMode&&(parsed.translationRanges?.size||parsed.mergedBlankIds?.size))prepareMergedSubtitleImport(parsed,state.cues,state.translations,state.translationRanges);
+  if(state.site==="youtube"&&!localMode&&(parsed.translationRanges?.size||parsed.mergedBlankIds?.size||parsed.standaloneBlankIds?.size))prepareMergedSubtitleImport(parsed,state.cues,state.translations,state.translationRanges);
   // Preserve items already completed by another service while this reply was pending.
   for (const id of parsed.mapped.keys()) if (!result.job.replaceExisting && Object.hasOwn(state.translations, id)) {
     parsed.mapped.delete(id);
@@ -2346,10 +2358,12 @@ async function applyManualBatch(parsed) {
   const intent=state.workflowReplyIntent;
   const intended=Boolean(intent?.markers.includes(result.marker?.toLowerCase()) && (result.requestPositions || result.batch).every(pos=>intent.ids.includes(state.cues[pos].id)));
   selectWorkflowTasks(result,intended?intent.fields:{translation:true,notes:true,wordFix:workflowTasks(state.settings).wordFix},state.cues,state.corrections);
-  if(state.site==="youtube"&&!localMode&&(result.translationRanges?.size||result.mergedBlankIds?.size))prepareMergedSubtitleImport(result,state.cues,state.translations,state.translationRanges);
+  if(state.site==="youtube"&&!localMode&&(result.translationRanges?.size||result.mergedBlankIds?.size||result.standaloneBlankIds?.size))prepareMergedSubtitleImport(result,state.cues,state.translations,state.translationRanges);
   if(result.areas?.has('润色')&&!result.mapped.size&&!result.corrections.size&&!result.notes.size&&!references.length&&!unrecognized.length&&!result.unmatchedRepairs?.length){
     state.polishNotice='无需修改，已有译文保留';$('manual-response').value='';renderPolishPanel();toast(state.polishNotice);return;
   }
+  if (result.mergePrepared&&(result.standaloneBlankIds?.size||result.protectedMergedIds?.size)&&!result.mapped.size&&!result.corrections.size&&!result.notes?.size&&!references.length&&!unrecognized.length&&!result.unmatchedRepairs?.length)
+    throw new Error(result.protectedMergedIds?.size?"合并译文与已有逐条译文冲突，原译文和回复已保留":"没有可回填的编号译文，请补齐缺译编号；原回复已保留");
   if (!result.article && !result.mapped.size && !result.corrections.size && !result.notes?.size && !references.length && !unrecognized.length && !result.unmatchedRepairs?.length) return toast("没有新增译文或备注，已有内容保留");
   const { batch: importedBatch, batchIndex } = result;
   const previousBatchIndex = state.manualBatchIndex;
@@ -2813,9 +2827,11 @@ function exportContent() {
     if (format === "html") return buildLearningPlayer({ cues:window.__vcOverlayRenderer.connectTranslationRanges(cues,state.translationRanges), translations, notes, style: state.settings.style, title: state.title,
       mode: state.view, autoScroll: state.autoScroll, learning: window.__vcLearningMode, renderer: window.__vcOverlayRenderer });
     if (format === "ass") return buildAss({cues:window.__vcOverlayRenderer.connectTranslationRanges(cues,state.translationRanges),translations,notes,style:state.settings.style,language,title:state.title,referenceWidth:state.previewWidth,referenceHeight:state.previewHeight,learning:window.__vcLearningMode,renderer:window.__vcOverlayRenderer,measureText:assTextMeasurer(state.settings.style,document)});
-    if (format === "vtt") return buildVtt(cues, translations, language, noteEvents);
-    if (format === "json3") return buildJson3(cues, translations, language, noteEvents);
-    return buildSrt(cues, translations, language, noteEvents);
+    const timedCues = state.site === "youtube" && !localMode && language === "translation"
+      ? coalesceMergedTranslationCues(cues, state.cues, state.translationRanges, translations) : cues;
+    if (format === "vtt") return buildVtt(timedCues, translations, language, noteEvents);
+    if (format === "json3") return buildJson3(timedCues, translations, language, noteEvents);
+    return buildSrt(timedCues, translations, language, noteEvents);
   }
   return buildPlainText(cues, displayTranslations(), language, $("export-include-time").checked, notes, {ranges:state.translationRanges,cues:state.cues});
 }
@@ -3162,7 +3178,7 @@ function finishApiBatch(batch) {
   if (!state.apiPreviewOutput && batch.output) state.apiPreviewOutput = batch.output;
   const failure=batch.errorType==='reply'?'回复已收到，导入失败':batch.status===503?'模型服务繁忙（503）':state.apiPreviewOutput?'正文接收中断':state.apiPreviewReasoning?'思考后请求失败':'请求失败';
   const status = batch.canceled ? "已取消" : batch.saveError ? "回复已收到，保存失败" : batch.error ? failure : batch.missingCount ? `缺失 ${batch.missingCount} 条，继续补译` : "完成";
-  if(batch.error&&batch.output?.trim()){
+  if(batch.error&&batch.output?.trim()&&(state.site!=="youtube"||!$('manual-response').value.trim())){
     $('manual-response').value=batch.output;$('manual-details').open=true;
   }
   const elapsed = apiElapsed(current.startedAt);
@@ -3185,8 +3201,19 @@ async function startTranslation(retryFailed = false, overwriteExisting = false, 
   if (state.running || state.apiProfileChanging || !state.cues.length) return;
   const initialCues = state.cues;
   const initialVersion = state.translationRecord.id;
-  state.settings = typeof localMode !== "undefined" && localMode ? withLocalProjectSettings(await loadSettings("local")) : await loadSettings(state.site || "youtube");
+  const site = preferenceSite(), initialTab = state.tabId, initialVideo = state.videoId;
+  const initialLoad = state.loadVersion, initialBatch = state.manualBatchIndex;
+  const initialMethod = state.panelPreferences?.translationMethod;
+  const stillCurrent = () => preferenceSite() === site && state.tabId === initialTab
+    && state.videoId === initialVideo && state.loadVersion === initialLoad
+    && state.cues === initialCues && state.translationRecord.id === initialVersion
+    && (!onlyCurrent || state.manualBatchIndex === initialBatch)
+    && state.panelPreferences?.translationMethod === initialMethod;
+  const settings = typeof localMode !== "undefined" && localMode ? withLocalProjectSettings(await loadSettings("local")) : await loadSettings(state.site || "youtube");
+  if (state.running || !stillCurrent()) return;
+  state.settings = settings;
   if (cueCacheKey() !== state.cacheKey) await restoreTranslations();
+  if (state.running || !stillCurrent()) return;
   if (!state.settings.apiKey.trim()) {
     toast("请先在设置中填写 API 密钥");
     chrome.runtime.openOptionsPage();
@@ -3201,13 +3228,15 @@ async function startTranslation(retryFailed = false, overwriteExisting = false, 
   stopDeepseekAutoRead();
   ++googleRevision;
   state.googleRunning = false;
-  await chrome.runtime.sendMessage({ type: "GOOGLE_STOP", site: preferenceSite() }).catch(() => {});
-  if (state.running || state.cues !== initialCues || state.translationRecord.id !== initialVersion) return;
+  await chrome.runtime.sendMessage({ type: "GOOGLE_STOP", site }).catch(() => {});
+  if (state.running || !stillCurrent()) return;
   const workKey = state.cacheKey;
   const workCues = state.cues;
   const workVersion = state.translationRecord.id;
-  $("manual-prompt").value = "";
-  $("manual-response").value = "";
+  if (state.site !== "youtube" || !$("manual-response").value.trim()) {
+    $("manual-prompt").value = "";
+    $("manual-response").value = "";
+  }
   state.running = true;
   state.paused = false;
   state.abortController = new AbortController();
@@ -3260,7 +3289,7 @@ async function startTranslation(retryFailed = false, overwriteExisting = false, 
       },
       onBatchDiagnostic: log,
       onUpdate: async (progress) => {
-        if (!currentWork()) return;
+        if (!currentWork()||controller.signal.aborted) return;
         await applyTranslationProgress(progress);
       }
     });
@@ -3316,7 +3345,10 @@ function openImport(mode = "source") {
 async function applyImport() {
   if (!state.videoId) throw new Error("请先打开视频");
   const file = $("import-file").files[0];
+  const context={videoId:state.videoId,cacheKey:state.cacheKey,cues:state.cues};
   let text = file ? await file.text() : $("import-text").value;
+  if(file&&(context.videoId!==state.videoId||context.cacheKey!==state.cacheKey||context.cues!==state.cues))
+    throw new Error("视频或字幕已切换，请在原字幕来源重新导入");
   const originalText = text;
   if (!text.trim()) throw new Error("请选择文件或粘贴字幕");
   const mode = $("import-mode").value;
@@ -3351,7 +3383,7 @@ async function applyImport() {
     const selectImportedFields=parsed=>{
       const oldCorrections=new Map(parsed.corrections);
       selectWorkflowTasks(parsed,{translation:true,notes:true,wordFix:true},state.cues,state.corrections);
-      if(state.site==="youtube"&&!localMode&&(parsed.translationRanges?.size||parsed.mergedBlankIds?.size)){
+      if(state.site==="youtube"&&!localMode&&(parsed.translationRanges?.size||parsed.mergedBlankIds?.size||parsed.standaloneBlankIds?.size)){
         prepareMergedSubtitleImport(parsed,state.cues,state.translations,state.translationRanges);
         incomingRanges=parsed.translationRanges;splitBackups=parsed.splitBackups;
         if(parsed.protectedMergedIds?.size&&!parsed.mapped.size&&!parsed.corrections.size&&!parsed.notes.size)
@@ -3511,8 +3543,9 @@ function renderYoutubePanelExperience() {
     if (document.body.dataset[key] !== String(value)) document.body.dataset[key] = String(value);
   }
   if (!experience.showBatchTools) $("batch-scope-details").open = false;
-  $("youtube-copy").disabled = state.youtubeSubmitPending || $("manual-copy").disabled;
-  $("youtube-submit").disabled = state.youtubeSubmitPending || captionEditingLocked() || !state.cues.length;
+  const preparing = state.youtubeSubmitPending || state.youtubeCopyPending;
+  $("youtube-copy").disabled = preparing || $("manual-copy").disabled;
+  $("youtube-submit").disabled = preparing || captionEditingLocked() || !state.cues.length;
   $("youtube-stop").hidden = $("prepare-stop").disabled;
   if (!experience.preferredMode && !youtubeFirstRunBusy && !dialog.open) dialog.showModal();
   else if (experience.preferredMode && dialog.open) dialog.close();
@@ -3525,16 +3558,35 @@ async function chooseYoutubePanelMode(mode) {
   youtubeFirstRunBusy = true;
   try {
     const preferredMode = mode || (state.panelPreferences.translationMethod === "api" ? "api" : "manual");
-    if (mode) await rememberPanelPreference({translationMethod: mode});
-    state.youtubePanelExperience = await writeYoutubePanelExperience({preferredMode});
+    state.youtubePanelExperience = await writeYoutubePanelExperience({preferredMode}, {applyPreferredMode: Boolean(mode)});
+    if (mode && youtubePanelActive()) {
+      const preferences = await loadPanelPreferences("youtube");
+      if (youtubePanelActive()) state.panelPreferences = preferences;
+    }
   } finally {
     youtubeFirstRunBusy = false;
     renderTranslationPanel();
   }
 }
 
+function copyCurrentWorkflowPrompt() {
+  return processingSegmentation() ? copyPreparationPrompt() : copyManualBatch();
+}
+
+async function copyYoutubeCurrentBatch() {
+  if (!youtubePanelActive() || state.youtubeSubmitPending || state.youtubeCopyPending || $("manual-copy").disabled) return;
+  state.youtubeCopyPending = true;
+  activateTab("translate");
+  try {
+    await copyCurrentWorkflowPrompt();
+  } finally {
+    state.youtubeCopyPending = false;
+    renderYoutubePanelExperience();
+  }
+}
+
 async function submitYoutubeCurrentBatch() {
-  if (!youtubePanelActive() || state.youtubeSubmitPending || captionEditingLocked() || !state.cues.length) return;
+  if (!youtubePanelActive() || state.youtubeSubmitPending || state.youtubeCopyPending || captionEditingLocked() || !state.cues.length) return;
   const method = state.panelPreferences.translationMethod;
   const flags = state.youtubePanelExperience;
   const configured = method === "api" && state.settings.apiKey?.trim()
@@ -3542,6 +3594,10 @@ async function submitYoutubeCurrentBatch() {
     || method === "google" && flags.showWorkflowTools;
   if (!configured) {
     toast("尚未配置一键提交。请在设置中选择自己的 API，或开启网页自动提交。");
+    return;
+  }
+  if (method === "web" && $("manual-response").value.trim()) {
+    toast("粘贴框有未导入的回复。请先导入，或清空后再提交网页批次。");
     return;
   }
   state.youtubeSubmitPending = true;
@@ -3555,11 +3611,7 @@ async function submitYoutubeCurrentBatch() {
 }
 
 function initializeYoutubePanelExperience() {
-  $("youtube-copy").addEventListener("click", () => {
-    if (!youtubePanelActive() || state.youtubeSubmitPending || $("manual-copy").disabled) return;
-    activateTab("translate");
-    $("manual-copy").click();
-  });
+  $("youtube-copy").addEventListener("click", () => copyYoutubeCurrentBatch().catch(error => toast(error.message)));
   $("youtube-submit").addEventListener("click", () => submitYoutubeCurrentBatch().catch(error => toast(error.message)));
   $("youtube-stop").addEventListener("click", () => $("prepare-stop").click());
   for (const [id, mode] of [["youtube-first-manual", "manual"], ["youtube-first-api", "api"], ["youtube-first-later", null]]) {
@@ -3926,7 +3978,7 @@ function bindEvents() {
       if (draft && draft.key === manualCacheKey()) { $("manual-prompt").value = draft.prompt; $("manual-response").value = draft.reply; }
     });
   }
-  $("manual-copy").addEventListener("click", () => (processingSegmentation()?copyPreparationPrompt():copyManualBatch()).catch((error) => toast(error.message || String(error))));
+  $("manual-copy").addEventListener("click", () => copyCurrentWorkflowPrompt().catch((error) => toast(error.message || String(error))));
   $("chatgpt-send-text").addEventListener("click",()=>chatGPTAction("custom").catch(error=>toast(error.message)));
   for (const action of ["open", "read"]) {
     $(`deepseek-${action}`).addEventListener("click", () => webChatProvider()==="chatgpt" ? chatGPTAction(action).catch(error=>toast(error.message)) : deepseekAction(action));

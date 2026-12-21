@@ -37,3 +37,8 @@ YoutuBilingo 主要用于 **YouTube 和哔哩哔哩（B 站）** 的双语字幕
 | 单按 Alt | 结合原句解释单词或短语 |
 | 双按 Alt | 翻译选中的内容 |
 | 双按 Ctrl | 朗读 |
+
+## 开发验证
+
+- 日常快检：`node scripts/verify.mjs --quick`。覆盖 YouTube 核心流程与 B 站默认入口。
+- 推送前全量：`node scripts/verify.mjs`。覆盖主扩展和 Word Hint。

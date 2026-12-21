@@ -1,6 +1,6 @@
 # YoutuBilingo · 双语字幕（YouTube / B 站 / 本地）
 
-当前版本：**0.11.9**。作者：**Next_atmosphere**。
+当前版本：**0.11.10**。作者：**Next_atmosphere**。
 
 ### ChatGPT
 

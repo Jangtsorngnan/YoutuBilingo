@@ -36,3 +36,69 @@ test("YouTube KTV paint can skip repeated caption layout reads after fitting wit
   assert.deepEqual(actual, expected);
   assert.match(readFileSync(new URL("../content.js", import.meta.url), "utf8"), /paintKtv\(line, time, overlayState\.style, \{ layout: false \}\)/u);
 });
+
+test("long corrected YouTube lists attach original tooltips with a single indexed pass", () => {
+  const source = readFileSync(new URL("../sidepanel.js", import.meta.url), "utf8");
+  const makeElement = () => ({
+    children: [], style: {}, dataset: {}, append(...items) { this.children.push(...items); },
+    appendChild(item) { this.append(item); }, addEventListener() {}, setAttribute() {},
+    replaceChildren() { this.children = []; }
+  });
+  const count = 4000;
+  let indexed = 0, scanned = 0;
+  const cues = Array.from({ length: count }, (_, i) => ({ id: i + 1, start: i, end: i + 1, text: `original ${i + 1}` }));
+  const visible = cues.map(cue => cue.id % 10 ? cue : { ...cue, text: `corrected ${cue.id}` });
+  const corrections = Object.fromEntries(visible.filter(cue => cue.id % 10 === 0).map(cue => [cue.id, cue.text]));
+  const countScans = cues.find.bind(cues);
+  cues.find = predicate => countScans(cue => { scanned++; return predicate(cue); });
+  const countMap = cues.map.bind(cues);
+  cues.map = callback => countMap(cue => { indexed++; return callback(cue); });
+  const list = makeElement();
+  const elements = new Map([["caption-list", list]]);
+  const state = { site: "youtube", view: "original", layout: "list", videoId: "long-lecture", cues, corrections,
+    translations: {}, notes: {}, failed: [], selectedIds: new Set(), settings: { style: { ktvEnabled: false } } };
+  const context = { state, $: id => elements.get(id) || elements.set(id, makeElement()).get(id),
+    filteredCues: () => visible, formatClock: time => String(time), cleanTranslationDisplay: value => value || "",
+    syncLearningOptions() {}, updateSelectionCopyButton() {}, applyListStyle() {}, scrollToActiveCue() {},
+    document: { createElement: makeElement, createDocumentFragment: makeElement } };
+  runInNewContext(source.match(/function renderList\([^]*?(?=\nfunction renderArticle)/u)[0], context);
+  context.renderList();
+  assert.deepEqual({ indexed, scanned }, { indexed: count, scanned: 0 });
+  const rows = list.children[0].children;
+  for (const id of [1, 10, count]) {
+    const original = rows[id - 1].children[1].children.find(node => node.className === "caption-original");
+    assert.equal(original.textContent, id % 10 ? `original ${id}` : `corrected ${id}`);
+    assert.equal(original.title, id % 10 ? undefined : `修改前：original ${id}`);
+  }
+  // An idle refresh neither indexes the cues nor recreates the DOM.
+  context.renderList();
+  assert.deepEqual({ indexed, scanned }, { indexed: count, scanned: 0 });
+  assert.equal(list.children[0].children, rows);
+});
+
+test("idle YouTube status polls preserve the focused row and avoid repeated text mutations", async () => {
+  const source = readFileSync(new URL("../sidepanel.js", import.meta.url), "utf8");
+  const cues = Array.from({ length: 4000 }, (_, i) => ({ id: i + 1, start: i, end: i + 1, text: `cue ${i + 1}` }));
+  let polls = 0, statusWrites = 0, activeWrites = 0, scrolls = 0;
+  const adStatus = {
+    value: "",
+    get textContent() { return this.value; },
+    set textContent(value) { this.value = value; statusWrites++; }
+  };
+  const row = { classList: { add() { activeWrites++; }, remove() { activeWrites++; } } };
+  const context = {
+    videoSyncBusy: false, window: {},
+    state: { site: "youtube", tabId: 1, videoId: "lecture", trackId: "en", loadVersion: 1,
+      cues, timedCues: cues, currentCueId: null, activeTab: "captions", view: "original", autoScroll: true,
+      settings: { style: { ktvEnabled: false } } },
+    $: id => id === "ad-skip-status" ? adStatus : { querySelector: () => row },
+    messageToVideo: async () => { polls++; return { videoId: "lecture", time: 1200.5, paused: true,
+      adSkip: { enabled: true, buttonFound: false } }; },
+    centerSubtitleRow() { scrolls++; }
+  };
+  runInNewContext(readFileSync(new URL("../overlay-renderer.js", import.meta.url), "utf8"), context);
+  runInNewContext(source.slice(source.indexOf("function findActiveCue(time)"), source.indexOf("function updateLearningList()")), context);
+  for (let i = 0; i < 600; i++) await context.syncVideoTime();
+  assert.deepEqual({ polls, statusWrites, activeWrites, scrolls }, { polls: 600, statusWrites: 1, activeWrites: 1, scrolls: 1 });
+  assert.equal(context.state.currentCueId, 1201);
+});

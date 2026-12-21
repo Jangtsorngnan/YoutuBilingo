@@ -72,6 +72,15 @@ export async function translateCues({
   let completed = 0;
   let lastError = "";
 
+  function progressSnapshot(completedCount) {
+    return {
+      translations: { ...translations }, translationRanges: { ...translationRanges },
+      ...(mergeSubtitleImport ? { splitBackups: { ...splitBackups } } : {}),
+      corrections: { ...corrections }, notes: { ...notes }, translationReferences, failed: [...failed],
+      completed: completedCount, total: positions.length, lastError
+    };
+  }
+
   async function handleSegment(segment, batchNumber, depth = 0) {
     if (!segment.length) return;
     if (signal?.aborted) throw signal.reason ?? new DOMException("已取消", "AbortError");
@@ -86,11 +95,13 @@ export async function translateCues({
     let acceptedCount = 0;
     let referencesChanged = false;
     try {
+      if(signal?.aborted)throw signal.reason??new DOMException("已取消","AbortError");
       const prompt = buildPrompt(cues, segment, { ...settings, sourceCorrections: corrections, translationReferences }, sourceLanguage);
       output = await request(prompt, settings, signal, {
         onChunk: (chunk) => onBatchChunk({ ...batch, ...chunk }),
         onDiagnostic: event => onBatchDiagnostic({ ...batch, ...event })
       });
+      if(signal?.aborted)throw signal.reason??new DOMException("已取消","AbortError");
       replyReceived=true;
       const { body, references, unrecognized } = splitTranslationReferences(output);
       if(unrecognized.length){
@@ -137,15 +148,14 @@ export async function translateCues({
       lastError = error.message || String(error);
       await onBatchEnd({ ...batch, output, missingCount: missing.length, missingIds: missing.map(position => cues[position].id), error: lastError,status:error.status,errorType:replyReceived?'reply':'request' });
       for (const position of positions) if (!processed.has(cues[position].id)) failed.add(cues[position].id);
-      await onUpdate({ translations: { ...translations }, translationRanges:{...translationRanges}, ...(mergeSubtitleImport?{splitBackups:{...splitBackups}}:{}), corrections: { ...corrections }, notes:{...notes}, translationReferences, failed: [...failed],
-        completed: processed.size, total: positions.length, lastError });
+      await onUpdate(progressSnapshot(processed.size));
       throw error;
     }
     let saveError = "";
     try { if (acceptedCount || referencesChanged) {
       completed = processed.size + failed.size;
       if (!missing.length && completed === positions.length && !failed.size) lastError = "";
-      await onUpdate({ translations: { ...translations }, translationRanges:{...translationRanges}, ...(mergeSubtitleImport?{splitBackups:{...splitBackups}}:{}), corrections: { ...corrections }, notes:{...notes}, translationReferences, failed: [...failed], completed, total: positions.length, lastError });
+      await onUpdate(progressSnapshot(completed));
     } } catch (error) { saveError = error.message || String(error); throw error; }
     finally { await onBatchEnd({ ...batch, output, missingCount: missing.length+protectedMissing.length, missingIds: [...missing,...protectedMissing].map(position => cues[position].id), error: batchError, saveError }); }
     if (missing.length && depth < 2) {
@@ -161,7 +171,7 @@ export async function translateCues({
     missing.forEach((position) => failed.add(cues[position].id));
     completed = processed.size + failed.size;
     if (!failed.size && completed === positions.length) lastError = "";
-    if (missing.length || protectedMissing.length || !acceptedCount) await onUpdate({ translations: { ...translations }, translationRanges:{...translationRanges}, ...(mergeSubtitleImport?{splitBackups:{...splitBackups}}:{}), corrections: { ...corrections }, notes:{...notes}, translationReferences, failed: [...failed], completed, total: positions.length, lastError });
+    if (missing.length || protectedMissing.length || !acceptedCount) await onUpdate(progressSnapshot(completed));
   }
 
   for (const [index, batch] of batches.entries()) await handleSegment(batch, index + 1);

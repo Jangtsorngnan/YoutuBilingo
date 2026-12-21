@@ -80,11 +80,13 @@ function followHarness(site = "youtube") {
   ];
   const active = new Set();
   const centered = [];
+  const hidden = new Set();
   const state = { site, tabId: 1, videoId: "video-a", trackId: "en", loadVersion: 1,
     cues: contentCues, timedCues: contentCues, autoScroll: true, activeTab: "captions",
     currentCueId: null, view: "bilingual", settings: { style: {} } };
   const list = { querySelector(selector) {
     const id = Number(selector.match(/data-id="(\d+)"/)[1]);
+    if (hidden.has(id)) return null;
     return { id, classList: { add: () => active.add(id), remove: () => active.delete(id) } };
   } };
   let response;
@@ -96,7 +98,7 @@ function followHarness(site = "youtube") {
     response = { videoId: state.videoId, ...video };
     return context.syncVideoTime();
   }
-  return { state, active, centered, sample,
+  return { state, active, centered, hidden, sample,
     queue(promise) { response = promise; return context.syncVideoTime(); } };
 }
 
@@ -154,4 +156,18 @@ test("Bilibili and Kick still clear the focused row when entering a gap", async 
     assert.equal(h.state.currentCueId, null);
     assert.deepEqual([...h.active], []);
   }
+});
+
+test("a source annotation hidden from the YouTube list cannot steal caption focus", async () => {
+  const h = followHarness();
+  h.state.timedCues[1].text = "[Music]";
+  h.hidden.add(2);
+  await h.sample({ time: 2 });
+  await h.sample({ time: 6 });
+  assert.equal(h.state.currentCueId, 1);
+  assert.deepEqual([...h.active], [1]);
+  assert.deepEqual(h.centered, [1]);
+  await h.sample({ time: 13 });
+  assert.deepEqual([...h.active], [3]);
+  assert.deepEqual(h.centered, [1, 3]);
 });

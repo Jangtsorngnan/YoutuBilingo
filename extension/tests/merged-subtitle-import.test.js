@@ -163,3 +163,78 @@ test("standalone bundle exposes the legacy parser and its article normalizer wit
   assert.equal(parsed.mapped.get(205),"");
   assert.equal(parsed.translationRanges.get(101),205);
 });
+
+test("orphan blank is incomplete; decoration cannot turn distant numbering into an immediate empty row",()=>{
+  const orphan=merged("[1] 已经有第一条。\n[3]",[0,1,2]);
+  assert.deepEqual([...orphan.mapped],[[101,"已经有第一条"]]);
+  assert.deepEqual(orphan.missingPositions,[1,2]);
+  for(const body of ["[1] "+raw+"\n---\n[2]","[1] "+raw+"\n[2] ---"]){
+    const r=merged(body);
+    assert.equal(r.translationRanges.size,0,body);
+    assert.equal(r.mapped.has(205),false,body);
+    assert.deepEqual(r.missingPositions,[1],body);
+  }
+  const explicit=merged("[1-2] "+raw+"\n[3]",[0,1,2]);
+  assert.deepEqual([...explicit.mapped.values()],expected);
+  assert.deepEqual(explicit.missingPositions,[2]);
+  const fallback=merged("[1-2] 这段没有能拆开的自然停顿\n[3]",[0,1,2]);
+  assert.deepEqual([...fallback.translationRanges],[[101,205]]);
+  assert.deepEqual(fallback.missingPositions,[2]);
+});
+
+test("mixed groups in real multi-batch response never attach a bare row to a different batch",()=>{
+  const key="video:multi", batches=[[0,1,2],[3,4,5]];
+  const markers=batches.map((batch,i)=>manualBatchMarker(key,cues,batch,i,batches.length));
+  const reply='{"batch":"'+markers[0]+'"}\n[1-2] '+raw+'\n[3]\n{"batch":"'+markers[1]+'"}\n[1] 我先去学校。\n[2] 我马上就到。\n[3]';
+  const result=prepareMergedSubtitleImport(parseManualResponses(reply,key,cues,batches),cues);
+  assert.deepEqual([...result.mapped],[[101,expected[0]],[205,expected[1]],[420,"我先去学校"],[591,"我马上就到"],[681,""]]);
+  assert.deepEqual([...result.translationRanges],[[591,681]]);
+  assert.equal(result.missingPositions.includes(2),true);
+});
+
+test("cancel before delayed API reply cannot apply or persist split fragments",async()=>{
+  const controller=new AbortController(), updates=[], completions=[];
+  const settings=normalizeSettings({targetLanguage:"简体中文",batchSize:20});
+  const job=translateCues({cues:cues.slice(0,2),settings,signal:controller.signal,mergeSubtitleImport:true,
+    request:async()=>{controller.abort(new DOMException("已取消","AbortError"));return "[1-2] "+raw;},
+    onUpdate:async result=>updates.push(result), onBatchEnd:async result=>completions.push(result)});
+  await assert.rejects(job,{name:"AbortError"});
+  assert.equal(updates.length,0);
+  assert.equal(completions.length,1);
+  assert.equal(completions[0].canceled,true);
+});
+
+test("cancel while asynchronous batch-start diagnostic is running never sends a request",async()=>{
+  const controller=new AbortController(), settings=normalizeSettings(), updates=[], completions=[];
+  let requests=0;
+  const job=translateCues({cues:cues.slice(0,2),settings,signal:controller.signal,mergeSubtitleImport:true,
+    onBatchStart:async()=>{await Promise.resolve();controller.abort();},
+    request:async()=>{requests++;return "[1-2] "+raw;},
+    onUpdate:async result=>updates.push(result), onBatchEnd:async result=>completions.push(result)});
+  await assert.rejects(job,{name:"AbortError"});
+  assert.equal(requests,0);
+  assert.equal(updates.length,0);
+  assert.equal(completions[0].canceled,true);
+});
+
+test("pending file read cannot apply a merge to another source after tab change",async()=>{
+  const src=readFileSync(new URL("../sidepanel.js",import.meta.url),"utf8");
+  const first=src.indexOf("async function applyImport()"),next=src.indexOf("\nfunction ",first+1);
+  let resolveRead;
+  const file={text:()=>new Promise(resolve=>{resolveRead=resolve;})};
+  const state={videoId:"old",cacheKey:"track-old",cues:cues.slice(0,2)};
+  const env=vm.createContext({state,$:()=>({files:[file]})});
+  vm.runInContext(src.slice(first,next),env);
+  const pending=env.applyImport();
+  state.cacheKey="track-new";
+  resolveRead("[1-2] "+raw);
+  await assert.rejects(pending,/视频或字幕已切换/u);
+});
+
+test("restore is invalid after saved cue timing or source content changes even when IDs and translations are unchanged",()=>{
+  const result=merged("[1-2] "+raw), group=cues.slice(0,2), translations=Object.fromEntries(result.mapped);
+  const record=restoreTranslation(JSON.parse(JSON.stringify(saveTranslation(restoreTranslation(),{translations,mergedSplitBackups:result.splitBackups}))));
+  assert.deepEqual(validMergedSplitBackups(record.mergedSplitBackups,group,translations),result.splitBackups);
+  assert.deepEqual(validMergedSplitBackups(record.mergedSplitBackups,[group[0],{...group[1],start:2.02}],translations),{});
+  assert.deepEqual(validMergedSplitBackups(record.mergedSplitBackups,[group[0],{...group[1],text:"different source"}],translations),{});
+});
