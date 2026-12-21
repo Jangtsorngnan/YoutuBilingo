@@ -112,6 +112,9 @@ test("YouTube feature switches alter visibility without dispatching or changing 
 test("processing owns batch actions and mode changes keep the open selection and configured tools", async () => {
   const {env, state, node, body, effects} = harness();
   const panel = html.split('id="tab-translate"')[1].split("</section>")[0];
+  const manual = panel.split('id="manual-actions"')[1].split("</div>")[0];
+  assert.match(manual, /id="youtube-copy".*id="manual-paste"/s);
+  assert.ok(panel.indexOf('id="youtube-submit"') < panel.indexOf('id="manual-tools"'));
   for (const id of ["youtube-mode", "youtube-quick-actions", "youtube-copy", "youtube-submit", "manual-batch-select", "batch-scope-details"]) {
     assert.ok(panel.includes('id="' + id + '"'));
     assert.equal(html.split('id="' + id + '"').length, 2);

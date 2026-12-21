@@ -3604,6 +3604,7 @@ function renderYoutubePanelExperience() {
   document.body.classList.toggle("youtube-compact", active);
   $("youtube-mode").hidden = !active;
   bar.hidden = !active || state.activeTab !== "translate";
+  $("youtube-copy").hidden = bar.hidden;
   if (!active) {
     if (dialog.open) dialog.close();
     return;
