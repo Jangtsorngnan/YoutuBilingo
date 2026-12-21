@@ -205,3 +205,25 @@ test('遮盖层下的文字仍可通过鼠标指向取词',()=>{
  context.getComputedStyle=()=>({visibility:'hidden'});
  assert.equal(context.pointed(),null);
 });
+
+test("a paired caption frame restores keyboard focus only for real mouse hover on subtitle text", async () => {
+  const events = new Map();
+  const caption = {closest: () => caption};
+  const control = {closest: () => null};
+  let focused = false, focusCalls = 0;
+  const document = {currentScript:{src:"chrome-extension://test/word-hint-client.js"},visibilityState:"visible",
+    hasFocus:()=>focused,addEventListener:(type, listener)=>events.set(type,listener)};
+  const window = {addEventListener(){}, focus(){focused=true;focusCalls++;}};
+  await runInNewContext(source, {
+    document, window, location:{protocol:"chrome-extension:"},
+    chrome:{storage:{local:{async get(){return {companionExtensionId:"test"};}}},
+      runtime:{onMessage:{addListener(){}},async sendMessage(){return {config:{}};}}}
+  });
+  const hover=(overrides={})=>events.get("pointermove")({isTrusted:true,pointerType:"mouse",buttons:0,target:caption,clientX:20,clientY:30,...overrides});
+  hover({isTrusted:false});hover({pointerType:"touch"});hover({buttons:1});hover({target:control});
+  assert.equal(focusCalls,0);
+  hover();hover();
+  assert.equal(focusCalls,1);
+  focused=false;document.visibilityState="hidden";hover();
+  assert.equal(focusCalls,1);
+});

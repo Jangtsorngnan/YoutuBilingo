@@ -1,6 +1,6 @@
 {
   "name": "word-hint",
-  "version": "0.1.57",
+  "version": "0.1.58",
   "private": true,
   "description": "划词提示 · Word Hint：划词查词浏览器扩展（独立于 YoutuBilingo 主扩展）",
   "type": "module",

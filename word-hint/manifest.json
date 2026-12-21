@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "划词提示 · Word Hint",
-  "version": "0.1.57",
+  "version": "0.1.58",
   "description": "划词查词：自动截取选中词所在完整句子作为上下文，调用你自己的 AI API 解释单词；悬浮窗可拖动、可钉住，支持快捷键与自定义 Prompt。",
   "minimum_chrome_version": "116",
   "icons": {

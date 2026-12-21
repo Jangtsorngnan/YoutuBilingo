@@ -319,7 +319,16 @@
   }
 
   let pointer = null;
-  const trackPointer=event=>{pointer={x:event.clientX,y:event.clientY};};
+  const trackPointer=event=>{
+    pointer={x:event.clientX,y:event.clientY};
+    // Focusing the player or returning to the tab can leave Alt in the parent
+    // while the mouse is already inside the caption iframe (no new pointerenter).
+    if(embedded&&event.isTrusted&&event.pointerType==="mouse"&&event.buttons===0&&
+      document.visibilityState!=="hidden"&&!document.hasFocus()&&
+      event.target?.closest?.("#caption-list :is(.caption-original,.caption-translation,.article-segment)")) {
+      window.focus();
+    }
+  };
   for(const type of ['pointerover','pointermove','pointerdown'])document.addEventListener(type,trackPointer,{passive:true,capture:true});
   document.addEventListener('pointerout', event => { if (!event.relatedTarget) pointer=null; });
   function pointedWord() {
