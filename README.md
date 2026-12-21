@@ -25,17 +25,17 @@
 
 ## 使用
 
-### <img src="extension/icons/icon48.png" width="26" align="middle" alt=""> YoutuBilingo · 双语字幕
+### <img src="docs/extension-heading.svg" width="22" height="22" alt="">&nbsp; YoutuBilingo · 双语字幕
 
 - **字幕**　选择视频字幕轨，或导入 SRT、VTT、JSON3 文件。
 - **处理**　选好批次，直接翻译或先修复再翻译。支持网页 AI、API，也可手动复制提示词并导入回复。
 - **导出**　对照视频校对译文，调整双语顺序、字体和位置。要保留样式，选 ASS 格式。
 
-### <img src="word-hint/icons/icon48.png" width="26" align="middle" alt=""> Word Hint · 划词查词
+### <img src="docs/word-hint-heading.svg" width="22" height="22" alt="">&nbsp; Word Hint · 划词查词
 
-选好查词服务，指向单词或划选文字。与 YoutuBilingo 配对后，画面字幕和侧栏也能查词。
-
-<kbd>Alt</kbd> 结合原句查词　 · 　双按 <kbd>Alt</kbd> 翻译选文　 · 　双按 <kbd>Ctrl</kbd> 朗读
+- **查词**　选好查词服务，指向单词或划选文字。
+- **配对**　连接 YoutuBilingo 后，可在画面字幕和侧栏查词。
+- **按键**　<kbd>Alt</kbd> 结合原句查词，双按 <kbd>Alt</kbd> 翻译选文，双按 <kbd>Ctrl</kbd> 朗读。
 
 ## 平台支持
 
