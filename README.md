@@ -40,10 +40,7 @@ YoutuBilingo 主要用于 **YouTube 和哔哩哔哩（B 站）** 的双语字幕
 
 ## 贡献者
 
-| 贡献者 | 分工 |
-| --- | --- |
-| <img src="https://github.com/Jangtsorngnan.png?size=48" width="48" height="48" alt=""> [Next_atmosphere](https://github.com/Jangtsorngnan) | 项目作者 · 产品设计与实机验收 |
-| <img src="docs/along.png" width="48" height="52" alt="阿龙"> ChatGPT 阿龙 | AI 助手 · 需求整理、开发协作与测试 |
+<a href="https://github.com/Jangtsorngnan"><img src="https://github.com/Jangtsorngnan.png?size=48" width="48" height="48" align="middle" alt=""> Jangtsorngnan</a>　 <img src="docs/along.png" width="48" height="52" align="middle" alt=""> ChatGPT 阿龙
 
 ## 项目进度
 
