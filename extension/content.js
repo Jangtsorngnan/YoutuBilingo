@@ -69,7 +69,7 @@ function adSkipDiagnostics() {
         disabled: Boolean(node.disabled || node.getAttribute?.("aria-disabled") === "true"), connected: node.isConnected !== false,
         width: rect?.width, height: rect?.height, display: css?.display, visibility: css?.visibility, opacity: css?.opacity, pointerEvents: css?.pointerEvents, hiddenParents };
     });
-  return { contentVersion: "0.11.8", extensionVersion: chrome.runtime.getManifest?.().version,
+  return { contentVersion: "0.11.9", extensionVersion: chrome.runtime.getManifest?.().version,
     status: { ...adSkipStatus, enabled: autoSkipAds, trustedInput: trustedAdInput }, playerFound: Boolean(player), playerClasses: String(player?.className || "").slice(0, 250), adFlag: youtubeAdShowing(player),
     media: { time: Number.isFinite(video?.currentTime) ? video.currentTime : null, duration: Number.isFinite(video?.duration) ? video.duration : null, ended: video?.ended },
     candidates, events: [...adSkipEvents] };

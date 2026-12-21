@@ -6,6 +6,7 @@ import { editCaption, applyCueTimingEdits, workingCaptionCues, newCaptionCue, co
 import { formatEditorTime, parseEditorTime, shiftCueTimes } from "../shared/timing.js";
 import { restoreTranslation, saveTranslation, updateTranslationRanges } from "../shared/translation-record.js";
 import { translationCacheKey } from "../shared/translation-cache.js";
+import { validMergedSplitBackups } from "../shared/merged-subtitle-import.js";
 import { captureTranslationOrigins } from "../shared/translation-origin.js";
 
 const source = readFileSync(new URL("../sidepanel.js", import.meta.url), "utf8");
@@ -25,13 +26,13 @@ function panel() {
     if (!nodes.has(id)) nodes.set(id, {_value:"",get value(){return this._value;},set value(value){this._value=String(value);},textContent:"",disabled:false,focus(){this.focused=true;},showModal(){this.open=true;},close(){this.open=false;}});
     return nodes.get(id);
   };
-  const env = vm.createContext({structuredClone,state,$,formatEditorTime,parseEditorTime,editCaption,applyCueTimingEdits,workingCaptionCues,newCaptionCue,shiftCueTimes,restoreTranslation,saveTranslation,updateTranslationRanges,captureTranslationOrigins,
+  const env = vm.createContext({structuredClone,state,$,formatEditorTime,parseEditorTime,editCaption,applyCueTimingEdits,workingCaptionCues,newCaptionCue,shiftCueTimes,restoreTranslation,saveTranslation,updateTranslationRanges,captureTranslationOrigins,validMergedSplitBackups,
     translationCacheKey,localMode:false,deepseekBusy:false,deepseekAutoSubmit:null,
     messageToVideo:async()=>({time:12.5,adShowing:false}),
     toast(){},renderAll(){},scheduleOverlay(){},renderTranslationPanel(){},
     currentVideoContext:()=>({}),normalizeVideoContext:value=>value,normalizeTranslationInvocation:value=>value,
     saveRecord:async(key,value)=>{records[key]=structuredClone(value);},readRecords:async()=>records});
-  vm.runInContext("let captionEditSession=null;\n" + ["cueCacheKey","captionEditingLocked","openCaptionEditor","openNewCaptionEditor","restoreCaptionEditorSource","saveCaptionEditor","persistTranslations","restoreTranslations","loadTranslationRecord"].map(fn).join("\n"), env);
+  vm.runInContext("let captionEditSession=null;\n" + ["cueCacheKey","captionEditingLocked","openCaptionEditor","openNewCaptionEditor","restoreCaptionEditorSource","cueEditorFields","mergedSplitBackupFor","saveCaptionEditor","persistTranslations","restoreTranslations","loadTranslationRecord"].map(fn).join("\n"), env);
   state.cacheKey=env.cueCacheKey();
   return {env,state,$,records};
 }

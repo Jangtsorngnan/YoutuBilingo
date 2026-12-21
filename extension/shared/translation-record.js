@@ -1,7 +1,7 @@
 // Old projects are flattened on read; new saves contain only the current record.
 export function restoreTranslation(saved) {
   const current=saved?.versions?.find(item=>item.id===saved.activeVersionId)??saved?.versions?.[0]??saved??{};
-  const fields=['batchSelection','batchRequests','translationOriginals','videoContext','lastInvocation','updatedAt'];
+  const fields=['batchSelection','batchRequests','translationOriginals','mergedSplitBackups','videoContext','lastInvocation','updatedAt'];
   return structuredClone({id:current.id??'default',name:current.name??'当前译文',
     translations:current.translations??{},translationRanges:current.translationRanges??{},notes:current.notes??{},translationReferences:current.translationReferences??'',corrections:current.corrections??{},failed:current.failed??[],
     ...Object.fromEntries(fields.filter(key=>current[key]!==undefined).map(key=>[key,current[key]]))});
@@ -12,7 +12,7 @@ export function clearTranslationPart(saved,part){
   const {versions,activeVersionId,...record}=saved;
   const next={...record,...restoreTranslation(saved),updatedAt:Date.now()};
   if(part==='notes')next.notes={};
-  else if(part==='translations')Object.assign(next,{translations:{},translationRanges:{},translationOriginals:{},failed:[],batchRequests:{}});
+  else if(part==='translations')Object.assign(next,{translations:{},translationRanges:{},translationOriginals:{},mergedSplitBackups:{},failed:[],batchRequests:{}});
   else throw new Error('未知清理内容');
   return next;
 }

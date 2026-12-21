@@ -18,6 +18,7 @@ import { YOUTUBE_PANEL_EXPERIENCE_KEY, readYoutubePanelExperience, writeYoutubeP
 import { inspectYouTubePage } from "./shared/youtube-page.js";
 import { cleanSubtitleDisplay, cleanTranslationDisplay, subtitleHasDisplayContent, subtitleTranslationText, subtitleTranslationIds, sourceCuesForPrompt } from "./shared/subtitle-cleanup.js";
 import { restoreTranslation, saveTranslation, expandTranslationRanges, updateTranslationRanges, remapTranslationLayout } from "./shared/translation-record.js";
+import { prepareMergedSubtitleImport, validMergedSplitBackups } from "./shared/merged-subtitle-import.js";
 import { captureTranslationOrigins, translationOriginCounts } from "./shared/translation-origin.js";
 import {
   buildPlainText, buildSrt, buildVtt, buildJson3, formatClock,
@@ -76,6 +77,7 @@ const state = {
   subtitleOffset: 0,
   translations: {},
   translationRanges: {},
+  mergedSplitBackups: {},
   notes: {},
   translationReferences: "",
   translationRecord: restoreTranslation(null),
@@ -250,6 +252,7 @@ function resetVideoCuesAndTranslations() {
  state.wordTimingCount = 0;
  state.translations = {};
  state.translationRanges = {};
+ state.mergedSplitBackups = {};
  state.notes = {};
  state.corrections = {};
  state.savedCount = 0;
@@ -489,10 +492,11 @@ async function persistTranslations() {
   const activeVersion = state.translationRecord;
   state.translationOriginals = captureTranslationOrigins(activeVersion?.translations, translations, state.translationOriginals);
   const corrections = { ...state.corrections };
+  state.mergedSplitBackups=validMergedSplitBackups(state.mergedSplitBackups,state.cues,translations,state.translationRanges);
   const batchSelection = state.manualPlanKey
     ? { planKey: state.manualPlanKey, indices: selectedManualBatchIndices(), currentIndex: state.manualBatchIndex }
     : state.restoredBatchSelection;
-  const saved = { ...saveTranslation(state.translationRecord, { translations, translationRanges: state.translationRanges, translationOriginals: { ...state.translationOriginals }, corrections, notes: { ...state.notes }, translationReferences: state.translationReferences, failed: [...state.failed],
+  const saved = { ...saveTranslation(state.translationRecord, { translations, translationRanges: state.translationRanges, ...(Object.keys(state.mergedSplitBackups).length||activeVersion?.mergedSplitBackups?{mergedSplitBackups:state.mergedSplitBackups}:{}), translationOriginals: { ...state.translationOriginals }, corrections, notes: { ...state.notes }, translationReferences: state.translationReferences, failed: [...state.failed],
     batchSelection, batchRequests: state.batchRequests, videoContext: currentVideoContext(), lastInvocation: normalizeTranslationInvocation(state.lastInvocation) }),
     addedCues: structuredClone(state.addedCues || []), timingEdits: { ...state.timingEdits }, sourceKey: state.sourceSnapshotKey, title: state.title, videoId: state.videoId,
     url: currentVideoContext().videoUrl, targetLanguage: state.settings.targetLanguage };
@@ -522,6 +526,7 @@ function loadTranslationRecord() {
   const active = state.translationRecord;
   state.translations = { ...active.translations };
   state.translationRanges = { ...active.translationRanges };
+  state.mergedSplitBackups = { ...active.mergedSplitBackups };
   state.translationOriginals = { ...active.translationOriginals };
   state.notes = { ...active.notes };
   state.translationReferences = String(active.translationReferences || "");
@@ -621,6 +626,7 @@ async function applyCueMode(savedSubtitle = null, {keepWebTask = false} = {}) {
   state.selectedIds.clear();
   state.translations = {};
   state.translationRanges = {};
+ state.mergedSplitBackups = {};
   state.notes = {};
   state.corrections = {};
   state.timingEdits = {};
@@ -1157,6 +1163,7 @@ function openCaptionEditor(id) {
   captionEditSession = { id, cacheKey: state.cacheKey, versionId: state.translationRecord.id, baseCues: state.baseCues,
     hadTranslation: Object.hasOwn(state.translations, id) };
   $("cue-edit-restore").hidden = false;
+  $("cue-edit-restore-merged").hidden = !mergedSplitBackupFor(id);
   $("cue-editor-title").textContent = `编辑第 ${id} 条字幕`;
   $("cue-edit-original").value = state.corrections[id] ?? cue.text;
   $("cue-edit-translation").value = state.translations[id] ?? "";
@@ -1165,6 +1172,7 @@ function openCaptionEditor(id) {
   $("cue-edit-end").value = formatEditorTime(timing.end);
   $("cue-edit-error").textContent = "";
   $("cue-edit-save").disabled = false;
+  captionEditSession.fields = cueEditorFields();
   $("cue-edit-dialog").showModal();
 }
 
@@ -1185,6 +1193,7 @@ async function openNewCaptionEditor() {
     captionEditSession = {id:cue.id, cue, adding:true, cacheKey, baseCues, versionId:state.translationRecord.id, hadTranslation:false};
     $("cue-editor-title").textContent = "在播放位置添加字幕";
     $("cue-edit-restore").hidden = true;
+    $("cue-edit-restore-merged").hidden = true;
     for (const id of ["cue-edit-original", "cue-edit-translation", "cue-edit-note"]) $(id).value = "";
     $("cue-edit-start").value = formatEditorTime(start);
     $("cue-edit-end").value = formatEditorTime(end);
@@ -1203,6 +1212,46 @@ function restoreCaptionEditorSource() {
   $("cue-edit-original").value = cue.text;
   $("cue-edit-start").value = formatEditorTime(cue.start);
   $("cue-edit-end").value = formatEditorTime(cue.end);
+}
+
+function cueEditorFields(){
+  return ["original","translation","note","start","end"].map(key=>$("cue-edit-"+key).value);
+}
+
+function mergedSplitBackupFor(id){
+  if(localMode||state.site!=="youtube")return null;
+  const valid=validMergedSplitBackups(state.mergedSplitBackups,state.cues,state.translations,state.translationRanges);
+  return Object.values(valid).find(group=>group.ids.includes(id))||null;
+}
+
+async function restoreCaptionEditorMerge(){
+  const session=captionEditSession;
+  if(!session||captionEditingLocked()||session.cacheKey!==state.cacheKey||session.versionId!==state.translationRecord.id||session.baseCues!==state.baseCues)return;
+  const group=mergedSplitBackupFor(session.id);
+  if(!group)return;
+  if(cueEditorFields().some((value,i)=>value!==session.fields?.[i])){
+    $("cue-edit-error").textContent="请先保存或取消编辑，再恢复整段译文。";
+    return;
+  }
+  const [head,...tail]=group.ids, last=tail.at(-1);
+  const previous={translations:state.translations,translationRanges:state.translationRanges,mergedSplitBackups:state.mergedSplitBackups};
+  state.translations={...state.translations,[head]:group.text,...Object.fromEntries(tail.map(id=>[id,""]))};
+  state.translationRanges={...state.translationRanges,[head]:last};
+  state.mergedSplitBackups={...state.mergedSplitBackups};
+  delete state.mergedSplitBackups[head];
+  const button=$("cue-edit-restore-merged");
+  button.disabled=true;
+  try {
+    await persistTranslations();
+    if(captionEditSession!==session||session.cacheKey!==state.cacheKey)return;
+    $("cue-edit-dialog").close();
+    renderAll();scheduleOverlay();
+    toast("已恢复整段译文，原字幕时间轴不变");
+  } catch(error){
+    if(session.cacheKey!==state.cacheKey)return;
+    Object.assign(state,previous);
+    $("cue-edit-error").textContent=error.message||String(error);
+  } finally {button.disabled=false;}
 }
 
 async function saveCaptionEditor() {
@@ -1943,6 +1992,7 @@ async function readAndSaveDeepseekReply(revision = deepseekRevision) {
   parsed.references = references;
   parsed.unrecognizedReferences = unrecognizedReferences;
   if (parsed.marker.toLowerCase() !== result.job.marker.toLowerCase()) throw new Error("网页回复的批次标识不匹配，未保存。");
+  if(state.site==="youtube"&&!localMode&&(parsed.translationRanges?.size||parsed.mergedBlankIds?.size))prepareMergedSubtitleImport(parsed,state.cues,state.translations,state.translationRanges);
   // Preserve items already completed by another service while this reply was pending.
   for (const id of parsed.mapped.keys()) if (!result.job.replaceExisting && Object.hasOwn(state.translations, id)) {
     parsed.mapped.delete(id);
@@ -1959,6 +2009,8 @@ async function readAndSaveDeepseekReply(revision = deepseekRevision) {
     if (parsed.mapped.size || parsed.corrections.size || parsed.notes.size || parsed.references.length || parsed.unrecognizedReferences.length || parsed.unmatchedRepairs?.length) await applyManualBatch(parsed);
     $("manual-response").value = result.text;
     $("manual-details").open = true;
+    if(missing.some(pos=>parsed.protectedMergedIds?.has(state.cues[pos]?.id)))
+      throw new Error("合并译文与已有逐条译文冲突，原译文和回复已保留，请手动核对");
     const missingSet=new Set(missing);
     const numbers=parsed.batch.flatMap((position,i)=>missingSet.has(position)?[i+1]:[]);
     const problem=`已保存对齐的 ${parsed.mapped.size} 条，仍缺 ${numbers.length} 条（本批编号：${numbers.join("、")}）`;
@@ -2294,6 +2346,7 @@ async function applyManualBatch(parsed) {
   const intent=state.workflowReplyIntent;
   const intended=Boolean(intent?.markers.includes(result.marker?.toLowerCase()) && (result.requestPositions || result.batch).every(pos=>intent.ids.includes(state.cues[pos].id)));
   selectWorkflowTasks(result,intended?intent.fields:{translation:true,notes:true,wordFix:workflowTasks(state.settings).wordFix},state.cues,state.corrections);
+  if(state.site==="youtube"&&!localMode&&(result.translationRanges?.size||result.mergedBlankIds?.size))prepareMergedSubtitleImport(result,state.cues,state.translations,state.translationRanges);
   if(result.areas?.has('润色')&&!result.mapped.size&&!result.corrections.size&&!result.notes.size&&!references.length&&!unrecognized.length&&!result.unmatchedRepairs?.length){
     state.polishNotice='无需修改，已有译文保留';$('manual-response').value='';renderPolishPanel();toast(state.polishNotice);return;
   }
@@ -2314,6 +2367,7 @@ async function applyManualBatch(parsed) {
   for (const [id, value] of result.mapped) state.translations[id] = value;
   applyImportedCorrections(result.corrections);
   state.translationRanges=updateTranslationRanges(state.translationRanges,state.cues,result.mapped.keys(),result.translationRanges,state.translations);
+  if(result.splitBackups)state.mergedSplitBackups={...state.mergedSplitBackups,...result.splitBackups};
   state.notes = noteUpdate.notes;
   const referenceConflicts = translationReferenceConflicts(state.translationReferences, references).length;
   state.translationReferences = mergeTranslationReferences(state.translationReferences, references, unrecognized);
@@ -2324,14 +2378,14 @@ async function applyManualBatch(parsed) {
   const advanced = !polishOnly && !processingSegmentation() && result.mapped.size > 0 && !remaining.length && previousBatchIndex === batchIndex && advanceManualBatch(batchIndex);
   state.lastImport = importSummary;
   $("manual-prompt").value = "";
-  if(!result.unmatchedRepairs?.length&&!unrecognized.length)$("manual-response").value = "";
-  if(unrecognized.length)$("manual-details").open=true;
+  if(!result.unmatchedRepairs?.length&&!unrecognized.length&&!result.protectedMergedIds?.size)$("manual-response").value = "";
+  if(unrecognized.length||result.protectedMergedIds?.size)$("manual-details").open=true;
   state.manualNotice=advanced?'本批翻译已导入，已选中下一批':remaining.length?`第 ${batchIndex+1} 批尚有未译条目`:`第 ${batchIndex+1} 批已导入，保留当前批次`;
   if(advanced || state.webChatProvider==='chatgpt')$('prepare-status').textContent=state.manualNotice;
   renderAll();
 
   scheduleOverlay();
-  toast(`已保存：${[changeSummary, result.corrections.size ? `原文修正 ${result.corrections.size} 条` : "", references.length ? `翻译参考 ${references.length} 条` : "", referenceConflicts ? `${referenceConflicts} 条译法不一致，已一并保留，请核对` : "",unrecognized.length?`${unrecognized.length} 条翻译参考未识别，原文已保留`:""].filter(Boolean).join("；")}${result.unmatchedRepairs?.length ? `；${result.unmatchedRepairs.length} 项修复未找到原文，回复已保留` : ""}`);
+  toast(`已保存：${[changeSummary, result.protectedMergedIds?.size ? "有合并译文与已有已译条目冲突，原译文已保留" : "", result.corrections.size ? `原文修正 ${result.corrections.size} 条` : "", references.length ? `翻译参考 ${references.length} 条` : "", referenceConflicts ? `${referenceConflicts} 条译法不一致，已一并保留，请核对` : "",unrecognized.length?`${unrecognized.length} 条翻译参考未识别，原文已保留`:""].filter(Boolean).join("；")}${result.unmatchedRepairs?.length ? `；${result.unmatchedRepairs.length} 项修复未找到原文，回复已保留` : ""}`);
 
 }
 
@@ -2624,6 +2678,7 @@ async function applyPreparedLayout(plan){
 async function applyTranslationProgress(progress){
   state.translations=progress.translations;state.translationRanges=progress.translationRanges;state.corrections=progress.corrections;
   if(progress.notes)state.notes=progress.notes;
+  if(progress.splitBackups)state.mergedSplitBackups={...state.mergedSplitBackups,...progress.splitBackups};
   state.translationReferences=progress.translationReferences;state.failed=progress.failed;
   updateTranslationProgress(progress.completed,progress.total,progress.lastError);
   await persistTranslations();renderList();renderExportPreview();scheduleOverlay();
@@ -3181,6 +3236,7 @@ async function startTranslation(retryFailed = false, overwriteExisting = false, 
       existingTranslationRanges:state.translationRanges,
       existingCorrections: state.corrections,
       existingNotes:state.notes,
+      mergeSubtitleImport:state.site==="youtube"&&!localMode,
       targetIds: ids,
       settings: requestSettings,
       sourceLanguage: state.sourceLanguage,
@@ -3291,10 +3347,16 @@ async function applyImport() {
     let mapped = new Map();
     let corrections = new Map();
     let notes = new Map();
-    let importKind = "译文", unmatchedRepairs = [];
+    let importKind = "译文", unmatchedRepairs = [], incomingRanges=new Map(), splitBackups;
     const selectImportedFields=parsed=>{
       const oldCorrections=new Map(parsed.corrections);
       selectWorkflowTasks(parsed,{translation:true,notes:true,wordFix:true},state.cues,state.corrections);
+      if(state.site==="youtube"&&!localMode&&(parsed.translationRanges?.size||parsed.mergedBlankIds?.size)){
+        prepareMergedSubtitleImport(parsed,state.cues,state.translations,state.translationRanges);
+        incomingRanges=parsed.translationRanges;splitBackups=parsed.splitBackups;
+        if(parsed.protectedMergedIds?.size&&!parsed.mapped.size&&!parsed.corrections.size&&!parsed.notes.size)
+          throw new Error("合并译文与已有逐条译文冲突，原译文和回复已保留，请手动核对");
+      }
       return {...parsed,corrections:new Map([...oldCorrections,...parsed.corrections])};
     };
     if (text.trim() === "无备注" && !importedReferences.length && !unrecognizedReferences.length) { $("import-dialog").close(); return toast("没有新增备注，已有内容保留"); }
@@ -3318,7 +3380,7 @@ async function applyImport() {
       // A reply can contain only translation references.
     } else {
       const numbered = parseNumberedTranslation(text, state.cues.length);
-      if (/(?:^|\n)\s*(?:[#*`_ \t]*【?)?(?:译文|原文|润色|修复|原文修复|修错词|备注|文化备注)(?:】|\*\*|__)?\s*[:：]/u.test(text)) {
+      if ((state.site==="youtube"&&!localMode&&/(?:^|\n)\s*\[\d+(?:\s*[-–—~～−至]\s*\d+)?\]/u.test(text)) || /(?:^|\n)\s*(?:[#*`_ \t]*【?)?(?:译文|原文|润色|修复|原文修复|修错词|备注|文化备注)(?:】|\*\*|__)?\s*[:：]/u.test(text)) {
         const parsed=selectImportedFields(parseTranslationResponse(state.cues,state.cues.map((_,index)=>index),text));
         mapped=parsed.mapped;corrections=parsed.corrections;notes=parsed.notes;unmatchedRepairs=parsed.unmatchedRepairs||[];
       } else if (numbered.size) {
@@ -3345,7 +3407,8 @@ async function applyImport() {
     state.translationReferences=mergeTranslationReferences(state.translationReferences,importedReferences,unrecognizedReferences);
     const importSummary = { key: state.cacheKey, versionId: state.translationRecord.id, summary: changeSummary };
     for (const [id, value] of mapped) state.translations[id] = value;
-    state.translationRanges=updateTranslationRanges(state.translationRanges,state.cues,mapped.keys(),new Map(),state.translations);
+    state.translationRanges=updateTranslationRanges(state.translationRanges,state.cues,mapped.keys(),incomingRanges,state.translations);
+    if(splitBackups)state.mergedSplitBackups={...state.mergedSplitBackups,...splitBackups};
     applyImportedCorrections(corrections);
     state.failed = state.failed.filter((id) => !mapped.has(id));
     $("manual-prompt").value = "";
@@ -3603,6 +3666,7 @@ function bindEvents() {
   $("add-caption").addEventListener("click", openNewCaptionEditor);
   $("cue-edit-save").addEventListener("click", saveCaptionEditor);
   $("cue-edit-restore").addEventListener("click", restoreCaptionEditorSource);
+  $("cue-edit-restore-merged").addEventListener("click", restoreCaptionEditorMerge);
   $("cue-edit-dialog").addEventListener("close", () => { captionEditSession = null; });
   $("memory-copy-site").addEventListener("change", event => {
     $("memory-copy").disabled = !event.target.value || event.target.value === preferenceSite();

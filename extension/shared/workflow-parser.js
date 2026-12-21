@@ -1,6 +1,12 @@
 import { cleanText, parseNumberedTranslation } from "./captions.js";
 import { splitNoteField, validateNoteNumbers, normalizeManualReply } from "./subtitle-notes.js";
 
+export function normalizeArticleTranslation(text) {
+  return text.replace(/https?:\/\/\S+|www\.\S+|\b(?:[A-Za-z]\.){2,}|\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|etc)\.|[。.]/giu,
+    (match, offset, full) => match.length > 1 || match === "." && /\d/u.test(full[offset - 1] || "") && /\d/u.test(full[offset + 1] || "") ? match : " ")
+    .replace(/[ \t]{2,}/gu, " ").trim();
+}
+
 function repairMatchesSourceScript(source, repaired) {
   const eastAsian = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
   if (eastAsian.test(source)) return eastAsian.test(repaired);
@@ -70,7 +76,7 @@ export function parseArticleTranslation(cues, positions, output) {
   if(headers.length&&firstNumber>=0&&!headers.some(header=>header[1]==='译文'||header[1]==='润色'||header[1]==='原文'))
     sections.unshift({name:'译文',text:preamble.slice(firstNumber).trim()});
   if(!headers.length&&firstNumber>=0)sections[0].text=body.slice(firstNumber).trim();
-  const mapped = new Map(), translationRanges = new Map(), corrections = new Map(), repairEntries = new Map(), unmatchedRepairs = [], notes = new Map(), rejectedCorrections = [], originalIds = new Set();
+  const mapped = new Map(), translationRanges = new Map(), rawMergedTranslations = new Map(), implicitMergeLimits = new Map(), mergedBlankIds = new Set(), corrections = new Map(), repairEntries = new Map(), unmatchedRepairs = [], notes = new Map(), rejectedCorrections = [], originalIds = new Set();
   const areas = new Set();
   const grouped=new Map();
   const emptyNote=section=>section.name==='备注'&&/^(?:|无|暂无|无备注|本批无备注|本批无文化备注|无文化备注|无特别备注|没有备注|none|no notes|nil|null|（无）|\(无\))[。.!！]?$/iu.test(section.text.trim());
@@ -116,8 +122,9 @@ export function parseArticleTranslation(cues, positions, output) {
         throw new Error("合并译文的编号在原字幕中不连续，未导入");
       const cue = cues[positions[number - 1]];
       if(section.name === "原文") originalIds.add(cue.id);
-      let text = section.text.slice(marker.index + marker[0].length, markers[index + 1]?.index ?? section.text.length)
-        .replace(/\s*\r?\n\s*/gu, " ").replace(/(?:\s*(?:---|___|\*\*\*|——|───)\s*)+$/gu, "").trim();
+      const raw = section.text.slice(marker.index + marker[0].length, markers[index + 1]?.index ?? section.text.length)
+        .replace(/(?:\s*(?:---|___|\*\*\*|——|───)\s*)+$/gu, "").trim();
+      let text = raw.replace(/\s*\r?\n\s*/gu, " ");
       if(section.name==='备注'&&!text){
         let last=index;
         while(last+1<markers.length&&Number(markers[last+1][1])>Number(markers[last][2]??markers[last][1])&&
@@ -126,12 +133,9 @@ export function parseArticleTranslation(cues, positions, output) {
       }
       if (section.name === "译文" || section.name === "润色") {
         const empty = !text;
-        // Preserve decimals, links and common English abbreviations.
-        text = text.replace(/https?:\/\/\S+|www\.\S+|\b(?:[A-Za-z]\.){2,}|\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|etc)\.|[。.]/giu,
-          (match, offset, full) => match.length > 1 || match === "." && /[0-9]/u.test(full[offset - 1] || "") && /[0-9]/u.test(full[offset + 1] || "") ? match : " ")
-          .replace(/[ \t]{2,}/gu, " ").trim();
+        text = normalizeArticleTranslation(text);
         for(let n=number;n<=lastNumber;n++)mapped.set(cues[positions[n-1]].id,n===number?text:"");
-        translationEntries.push({number,lastNumber,empty});
+        translationEntries.push({number,lastNumber,empty,raw,index});
       } else if (section.name === "备注") {
         if(text) {
           const reference=text.match(/^\[(\d+)\]$/u);
@@ -152,8 +156,11 @@ export function parseArticleTranslation(cues, positions, output) {
       }
     }
     // Later entries replace earlier ones, including overlapping merged ranges.
-    const latest = new Map();
-    for (const entry of translationEntries) for (let n=entry.number;n<=entry.lastNumber;n++) latest.set(n,entry);
+    const latest = new Map(), overlaps = new Set();
+    for (const entry of translationEntries) for (let n=entry.number;n<=entry.lastNumber;n++) {
+      if(latest.has(n))overlaps.add(n);
+      latest.set(n,entry);
+    }
     let owner, previous;
     for(const [number,entry] of [...latest].sort((a,b)=>a[0]-b[0])){
       const id=cues[positions[number-1]].id;
@@ -162,10 +169,32 @@ export function parseArticleTranslation(cues, positions, output) {
       if(!empty)owner=mapped.get(id)?id:undefined;
       else if(!adjacent || (number!==entry.number && previous.entry!==entry))owner=undefined;
       if(empty&&owner!==undefined)translationRanges.set(owner,id);
+      if(empty&&(number!==entry.number||owner!==undefined))mergedBlankIds.add(id);
       previous={number,entry};
     }
+    if(section.name==="译文"&&!areas.has("润色")){
+      const numbersById=new Map(positions.map((pos,index)=>[cues[pos].id,index+1]));
+      for(const [head,end] of translationRanges){
+        const first=numbersById.get(head),last=numbersById.get(end),entry=latest.get(first);
+        if(!entry||!last||entry.empty)continue;
+        const members=Array.from({length:last-first+1},(_,i)=>latest.get(first+i));
+        if(members.some((item,i)=>!item||overlaps.has(first+i)))continue;
+        const explicit=entry.lastNumber===last&&members.every(item=>item===entry);
+        if(explicit&&last-first<=5){rawMergedTranslations.set(head,entry.raw);continue;}
+        if(entry.lastNumber!==first||!members.slice(1).every(item=>item.empty&&item.number===item.lastNumber))continue;
+        let through=first;
+        for(let i=1;i<members.length;i++){
+          const previous=markers[members[i-1].index], following=markers[members[i].index];
+          const separating=section.text.slice(previous.index+previous[0].length,following.index);
+          if(members[i].index!==members[i-1].index+1||!/^([^\r\n]*)\r?\n[ \t]*$/u.test(separating))break;
+          through++;
+        }
+        if(through<last)implicitMergeLimits.set(head,cues[positions[through-1]].id);
+        if(through>first&&through-first<=5)rawMergedTranslations.set(head,entry.raw);
+      }
+    }
   }
-  return {mapped,translationRanges,corrections,repairEntries,unmatchedRepairs,notes,rejectedCorrections,originalIds,areas,article:true,
+  return {mapped,translationRanges,rawMergedTranslations,implicitMergeLimits,mergedBlankIds,corrections,repairEntries,unmatchedRepairs,notes,rejectedCorrections,originalIds,areas,article:true,
     missingPositions:positions.filter(position => !mapped.has(cues[position].id))};
 }
 

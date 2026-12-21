@@ -1,0 +1,165 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+import { buildSrt, buildVtt } from "../shared/captions.js";
+import { buildAss } from "../shared/ass-export.js";
+import { manualBatchMarker, parseManualResponses } from "../shared/manual-batches.js";
+import { prepareMergedSubtitleImport, splitMergedTranslation, validMergedSplitBackups } from "../shared/merged-subtitle-import.js";
+import { normalizeSettings } from "../shared/settings.js";
+import { restoreTranslation, saveTranslation, clearTranslationPart } from "../shared/translation-record.js";
+import { parseTranslationResponse, translateCues } from "../shared/translator.js";
+
+const cues=[101,205,306,420,591,681].map((id,i)=>({id,start:2*i,end:2*i+2,text:"source has several words"}));
+const all=cues.map((_,i)=>i), pos=[0,1], raw="我们先走了，然后再联系。";
+const expected=["我们先走了，","然后再联系"];
+const merged = (text, positions=pos, existing={}, ranges={}) => prepareMergedSubtitleImport(parseTranslationResponse(cues,positions,text),cues,existing,ranges);
+
+test("only explicit ranges and consecutive bare numbers get split, while a missing number stays missing",()=>{
+  for(const body of ["译文：\n[1-2] "+raw,"译文：\n[1] "+raw+"\n[2]",
+    '[1,2,"'+raw+'"]','[1,1,"'+raw+'"]\n[2,2,""]']){
+    const r=merged(body);
+    assert.deepEqual([...r.mapped.values()],expected,body);
+    assert.equal(r.translationRanges.size,0);
+    assert.equal(r.splitBackups[101].text,raw);
+  }
+  const missing=merged("[1] "+raw);
+  assert.deepEqual(missing.missingPositions,[1]);
+  assert.equal(missing.mapped.has(205),false);
+  assert.equal(missing.splitBackups,undefined);
+  for(const body of ["[2]\n[1] "+raw,"[1] "+raw+" [2]","[1] "+raw+"\n\n[2]"]){
+    const bad=merged(body);
+    assert.equal(bad.splitBackups,undefined);
+    assert.equal(bad.translationRanges.size,0);
+    assert.equal(bad.mapped.has(205),false);
+    assert.deepEqual(bad.missingPositions,[1]);
+  }
+  const prefix=merged("[1] "+raw+"\n[2]\n\n[3]",[0,1,2]);
+  assert.deepEqual([...prefix.mapped.values()],expected);
+  assert.deepEqual(prefix.missingPositions,[2]);
+});
+
+test("natural punctuation handles short clauses, multiple commas and simultaneous 3 to 6 cue cuts",()=>{
+  assert.deepEqual(splitMergedTranslation("我先走，回头见。",cues.slice(0,2)),["我先走，","回头见"]);
+  assert.deepEqual(splitMergedTranslation("我先走,回头见。",cues.slice(0,2)),["我先走,","回头见"]);
+  assert.deepEqual(splitMergedTranslation("先检查门窗，关掉电灯，再走到楼下，记得带上钥匙。",cues.slice(0,2)),["先检查门窗，关掉电灯，","再走到楼下，记得带上钥匙"]);
+  const fragments=["我们先去上课","然后打开电脑","她已经到了","我现在去找","大家稍等一下","晚一点再见"];
+  for(let n=3;n<=6;n++){
+    const r=merged("[1-"+n+"] "+fragments.slice(0,n).join("。")+"。",all.slice(0,n));
+    assert.deepEqual([...r.mapped.values()],fragments.slice(0,n));
+  }
+  const weighted=[{text:"First",start:0,end:1},{text:"Second has many more words",start:1,end:4}];
+  assert.deepEqual(splitMergedTranslation("先走了，到了记得给我打电话，再把东西带回来。",weighted),["先走了，","到了记得给我打电话，再把东西带回来"]);
+});
+
+test("ambiguous text and runs with no safe cut preserve legacy range without fabricating a cut",()=>{
+  for(const raw of ["这句话没有任何自然断点所以不要硬拆开","苹果，香蕉，葡萄，橙子","数值为 3.14 大约如此","她说「先等一下，别急着走」然后安静下来","网址是 https://www.example.com/test，今天就在这里看", "甲乙丙丁，戊己庚辛，壬癸子丑"]){
+    // An external sentence comma after a URL is not inside its URL; other examples must fall back.
+    if(raw.includes("https:"))continue;
+    const r=merged("[1-2] "+raw);
+    assert.deepEqual([...r.translationRanges],[[101,205]],raw);
+    assert.equal(r.splitBackups,undefined,raw);
+  }
+  const r=merged("[1-2] 今天是 3.14。明天我们再见。");
+  assert.deepEqual([...r.mapped.values()],["今天是 3.14","明天我们再见"]);
+});
+
+test("independent saved and later explicit translations prevail, overlapping merge syntax never auto splits",()=>{
+  const conflict=merged("[1-2] "+raw,pos,{205:"已保存的第二条"});
+  assert.equal(conflict.mapped.size,0);
+  assert.equal(conflict.translationRanges.size,0);
+  assert.deepEqual([...conflict.protectedMergedIds],[101,205]);
+  const opposite=merged("[1-2] "+raw,pos,{101:"已保存的第一条"});
+  assert.equal(opposite.mapped.size,0);
+  const existingSpan=merged("[1-2] "+raw,pos,{101:"旧的整段译文",205:""},{101:205});
+  assert.deepEqual([...existingSpan.mapped.values()],expected);
+  const later=merged("[1-2] "+raw+"\n[2] 第二条另有新译文。");
+  assert.equal(later.mapped.get(205),"第二条另有新译文");
+  assert.equal(later.splitBackups,undefined);
+  const overlap=merged("[1-2] 第一句。第二句。\n[2-3] 第二句。第三句。",[0,1,2]);
+  assert.equal(overlap.translationRanges.get(205),306);
+  assert.equal(overlap.splitBackups,undefined);
+  const intersect=merged("[1-2] "+raw,pos,{205:"已合在后段"},{205:306});
+  assert.equal(intersect.mapped.size,0);
+  assert.equal(merged("润色：\n[1-2] "+raw).splitBackups,undefined);
+});
+
+test("manual/web parsed batch and API use the same backfill, and site default does not change",async()=>{
+  const key="video:manual", part=[pos];
+  const marker=manualBatchMarker(key,cues,part[0],0,1);
+  const body="[1] "+raw+"\n[2]";
+  const manual=prepareMergedSubtitleImport(parseManualResponses('{"batch":"'+marker+'"}\n'+body,key,cues,part),cues);
+  const settings=normalizeSettings({targetLanguage:"简体中文",batchSize:20});
+  let calls=0, progress;
+  const api=await translateCues({cues:cues.slice(0,2),settings,mergeSubtitleImport:true,
+    request:async()=>{calls++;return body;},onUpdate:async value=>{progress=value;}});
+  assert.equal(calls,1);
+  assert.deepEqual(api.translations,Object.fromEntries(manual.mapped));
+  assert.deepEqual(api.translationRanges,{});
+  assert.equal(progress.splitBackups[101].text,raw);
+  const unchanged=await translateCues({cues:cues.slice(0,2),settings,request:async()=>body});
+  assert.equal(unchanged.translations[205],"");
+  assert.equal(String(unchanged.translationRanges[101]),"205");
+  calls=0;
+  const conflict=await translateCues({cues:cues.slice(0,2),existing:{205:"已有逐条译文"},settings,mergeSubtitleImport:true,
+    request:async()=>{calls++;return body;}});
+  assert.equal(calls,1);
+  assert.deepEqual(conflict.translations,{205:"已有逐条译文"});
+  assert.deepEqual(conflict.failed,[101]);
+});
+
+test("canonical backfill survives export and a durable exact backup invalidates after edits",()=>{
+  const r=merged("[1-2] "+raw), group=cues.slice(0,2), translations=Object.fromEntries(r.mapped);
+  const saved=saveTranslation(restoreTranslation(),{translations,mergedSplitBackups:r.splitBackups});
+  const backup=restoreTranslation(saved).mergedSplitBackups;
+  assert.deepEqual(validMergedSplitBackups(backup,group,translations),r.splitBackups);
+  assert.deepEqual(validMergedSplitBackups(backup,group,{...translations,205:"后来编辑"}),{});
+  assert.deepEqual(validMergedSplitBackups(backup,[group[1],group[0]],translations),{});
+  assert.deepEqual(clearTranslationPart(saved,"translations").mergedSplitBackups,{});
+  const env={window:{}};
+  for(const filename of ["learning-mode.js","overlay-renderer.js"])
+    vm.runInNewContext(readFileSync(new URL("../"+filename,import.meta.url),"utf8"),env);
+  const helpers={learning:env.window.__vcLearningMode,renderer:env.window.__vcOverlayRenderer};
+  const srt=buildSrt(group,translations,"translation"),
+    vtt=buildVtt(group,translations,"translation"),ass=buildAss({cues:group,translations,language:"translation",measureText:text=>text.length*8,...helpers});
+  for(const output of [srt,vtt,ass]){
+    for(const text of expected)assert.equal(output.split(text).length-1,1,output);
+    assert.ok(output.indexOf(expected[0])<output.indexOf(expected[1]));
+  }
+});
+
+test("cue editor recovery uses exact merged text and leaves timing, source fixes, notes and other cues alone",async()=>{
+  const source=readFileSync(new URL("../sidepanel.js",import.meta.url),"utf8");
+  const first=source.indexOf("async function restoreCaptionEditorMerge("),last=source.indexOf("async function saveCaptionEditor(",first);
+  const r=merged("[1-2] "+raw), savedTranslations={...Object.fromEntries(r.mapped),306:"第三条"};
+  const state={translations:savedTranslations,translationRanges:{},mergedSplitBackups:r.splitBackups,
+    notes:{101:"备注"},corrections:{205:"更正"},cues,cacheKey:"video",translationRecord:{id:"version"},baseCues:cues};
+  const session={id:205,cacheKey:"video",versionId:"version",baseCues:cues,fields:["keep"]};
+  const env=vm.createContext({state,captionEditSession:session,captionEditingLocked:()=>false,
+    mergedSplitBackupFor:()=>r.splitBackups[101],cueEditorFields:()=>["keep"], $:()=>({close(){}}), persistTranslations:async()=>{},
+    renderAll(){},scheduleOverlay(){},toast(){}});
+  vm.runInContext(source.slice(first,last),env);
+  await env.restoreCaptionEditorMerge();
+  assert.deepEqual({...state.translations},{101:raw,205:"",306:"第三条"});
+  assert.deepEqual({...state.translationRanges},{101:205});
+  assert.deepEqual({...state.mergedSplitBackups},{});
+  assert.deepEqual(state.notes,{101:"备注"});
+  assert.deepEqual(state.corrections,{205:"更正"});
+  assert.equal(state.cues,cues);
+});
+
+
+test("standalone bundle exposes the legacy parser and its article normalizer without module resolution",()=>{
+  const bundle=readFileSync(new URL("../player-bundle.js",import.meta.url),"utf8");
+  const start=bundle.indexOf("function normalizeArticleTranslation(");
+  assert.ok(start>0);
+  const exposed=bundle.indexOf("window.__vcWorkflowParser=",start);
+  assert.ok(exposed>start);
+  const finish=bundle.indexOf("})();",exposed)+5;
+  const env={window:{}};
+  vm.runInNewContext(bundle.slice(0,finish),env);
+  const parsed=env.window.__vcWorkflowParser.parseTranslationResponse(cues,pos,"[1-2] "+raw);
+  assert.equal(parsed.mapped.get(101),"我们先走了，然后再联系");
+  assert.equal(parsed.mapped.get(205),"");
+  assert.equal(parsed.translationRanges.get(101),205);
+});

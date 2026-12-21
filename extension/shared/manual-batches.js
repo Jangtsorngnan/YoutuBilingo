@@ -97,7 +97,7 @@ export function parseManualResponse(output, cacheKey, cues, batches, registry = 
   const parsed = parseTranslationResponse(cues, identified.batch, polishIds&&/^(?:无|无修改|无需修改|none|no changes)[。.!！]?$/iu.test(body)?`润色：${body}`:output);
   if (!parsed.article && !parsed.mapped.size && !parsed.corrections.size && !parsed.notes.size && body && !["无备注", "无修复或备注"].includes(body))
     throw new Error("没有识别到编号译文、原文修复或备注；请保留编号后再导入");
-  return { ...identified, ...parsed, requestPositions: identified.batch,
+  return { ...identified, ...parsed, ...(polishIds?{polishReply:true}:{}), requestPositions: identified.batch,
     polishPositions: polishIds ? identified.batch.filter(position => polishIds.includes(cues[position].id)) : identified.batch,
     batchIndices: [identified.batchIndex] };
 }
@@ -132,12 +132,27 @@ export function parseManualResponses(output, cacheKey, cues, batches, registry =
   let ranges = {};
   for (const result of results) ranges = updateTranslationRanges(ranges,cues,result.mapped.keys(),result.translationRanges);
   const cueIds = new Map(cues.map(cue=>[String(cue.id),cue.id]));
+  const counts=new Map(), positions=new Map(cues.map((cue,i)=>[String(cue.id),i]));
+  for(const result of results)for(const id of result.mapped.keys())counts.set(id,(counts.get(id)||0)+1);
+  const rawMergedTranslations=new Map(), implicitMergeLimits=new Map();
+  for(const result of results)for(const [head,text] of result.rawMergedTranslations||[]){
+    const end=result.translationRanges.get(head),first=positions.get(String(head)),last=positions.get(String(end));
+    if(!result.polishReply&&String(ranges[head])===String(end)&&cues.slice(first,last+1).every(({id})=>counts.get(id)===1))
+      rawMergedTranslations.set(head,text);
+  }
+  for(const result of results)for(const [head,limit] of result.implicitMergeLimits||[]){
+    const end=result.translationRanges.get(head),first=positions.get(String(head)),last=positions.get(String(end));
+    if(!result.polishReply&&String(ranges[head])===String(end)&&cues.slice(first,last+1).every(({id})=>counts.get(id)===1))
+      implicitMergeLimits.set(head,limit);
+  }
   return { ...(populated.at(-1) || results.at(-1)), batchCount: new Set(populated.map(result=>result.marker.toLowerCase())).size, replanned: results.some(result => result.replanned),
     requestPositions: [...new Set(results.flatMap(result => result.requestPositions))],
     polishPositions: [...new Set(results.flatMap(result => result.polishPositions))],
     batchIndices: results.map(result => result.batchIndex),
     mapped: new Map(results.flatMap(result => [...result.mapped])),
     translationRanges: new Map(Object.entries(ranges).map(([id,last])=>[cueIds.get(id) ?? id,last])),
+    rawMergedTranslations,implicitMergeLimits,
+    mergedBlankIds:new Set(results.flatMap(result=>[...(result.mergedBlankIds||[])])),
     corrections: new Map(results.flatMap(result => [...result.corrections])),
     unmatchedRepairs: results.flatMap(result=>result.unmatchedRepairs||[]),
     repairEntries: results.reduce((entries,result)=>{

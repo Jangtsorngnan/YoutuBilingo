@@ -6,6 +6,7 @@ import { requestCompletion as requestTranslation } from "./api-request.js";
 export { requestCompletion as requestTranslation } from "./api-request.js";
 import { resolveApiTranslationSettings } from "./api-profiles.js";
 import { subtitleTranslationText, subtitleTranslationIds, sourceCuesForPrompt } from "./subtitle-cleanup.js";
+import { prepareMergedSubtitleImport } from "./merged-subtitle-import.js";
 import { updateTranslationRanges } from "./translation-record.js";
 
 
@@ -40,6 +41,7 @@ export async function translateCues({
   existingTranslationRanges = {},
   existingCorrections = {},
   existingNotes = {},
+  mergeSubtitleImport = false,
   targetIds,
   settings,
   sourceLanguage,
@@ -55,7 +57,7 @@ export async function translateCues({
   const translations = { ...existing };
   let translationRanges = { ...existingTranslationRanges };
   const corrections = { ...existingCorrections };
-  const notes = {...existingNotes};
+  const notes = {...existingNotes}, splitBackups = {};
   settings = resolveApiTranslationSettings(settings);
   let translationReferences = String(settings.translationReferences || "");
   const referenceConflicts = new Set();
@@ -77,7 +79,7 @@ export async function translateCues({
     if (signal?.aborted) throw signal.reason ?? new DOMException("已取消", "AbortError");
     const batch = { batchNumber, batchTotal: batches.length, depth, count: segment.length };
     await onBatchStart(batch);
-    let missing = segment;
+    let missing = segment, protectedMissing = [];
     let output = "";
     let replyReceived=false;
     let batchError = "";
@@ -101,16 +103,26 @@ export async function translateCues({
       referencesChanged = mergedReferences !== translationReferences;
       translationReferences = mergedReferences;
       selectWorkflowTasks(parsed,tasks,cues,corrections);
-      missing=workflowMissing(parsed,cues,segment,tasks);
+      if(mergeSubtitleImport&&tasks.translation)prepareMergedSubtitleImport(parsed,cues,translations,translationRanges);
+      missing=workflowMissing(parsed,cues,segment,tasks).filter(pos=>!parsed.protectedMergedIds?.has(cues[pos].id)||!String(translations[cues[pos].id]??"").trim());
+      protectedMissing=missing.filter(pos=>parsed.protectedMergedIds?.has(cues[pos].id));
       acceptedCount=segment.length-missing.length;
       const gaps=new Set(missing);
+      if(protectedMissing.length){
+        for(const pos of protectedMissing)failed.add(cues[pos].id);
+        missing=missing.filter(pos=>!parsed.protectedMergedIds.has(cues[pos].id));
+      }
+      for(const [head,group] of Object.entries(splitBackups)){
+        if(group.ids.some(id=>parsed.mapped.has(id)))delete splitBackups[head];
+      }
+      Object.assign(splitBackups,parsed.splitBackups);
       for(const pos of segment)if(!gaps.has(pos)){processed.add(cues[pos].id);failed.delete(cues[pos].id);}
       for(const [id,value] of parsed.mapped)translations[id]=value;
       for(const [id,value] of parsed.corrections)if(value===null)delete corrections[id];else corrections[id]=value;
       unmatchedRepairs.push(...(parsed.unmatchedRepairs||[]));
       translationRanges = updateTranslationRanges(translationRanges,cues,parsed.mapped.keys(),parsed.translationRanges,translations);
       for(const [id,value] of parsed.notes) notes[id]=value;
-      if (missing.length) lastError = `有 ${missing.length} 条处理内容缺失或编号不符`;
+      if (missing.length||protectedMissing.length) lastError = protectedMissing.length ? "合并译文与已有字幕冲突，已保留原译文" : `有 ${missing.length} 条处理内容缺失或编号不符`;
     } catch (error) {
       batchError = error.message || String(error);
       output=error.partialContent||output;
@@ -125,7 +137,7 @@ export async function translateCues({
       lastError = error.message || String(error);
       await onBatchEnd({ ...batch, output, missingCount: missing.length, missingIds: missing.map(position => cues[position].id), error: lastError,status:error.status,errorType:replyReceived?'reply':'request' });
       for (const position of positions) if (!processed.has(cues[position].id)) failed.add(cues[position].id);
-      await onUpdate({ translations: { ...translations }, translationRanges:{...translationRanges}, corrections: { ...corrections }, notes:{...notes}, translationReferences, failed: [...failed],
+      await onUpdate({ translations: { ...translations }, translationRanges:{...translationRanges}, ...(mergeSubtitleImport?{splitBackups:{...splitBackups}}:{}), corrections: { ...corrections }, notes:{...notes}, translationReferences, failed: [...failed],
         completed: processed.size, total: positions.length, lastError });
       throw error;
     }
@@ -133,9 +145,9 @@ export async function translateCues({
     try { if (acceptedCount || referencesChanged) {
       completed = processed.size + failed.size;
       if (!missing.length && completed === positions.length && !failed.size) lastError = "";
-      await onUpdate({ translations: { ...translations }, translationRanges:{...translationRanges}, corrections: { ...corrections }, notes:{...notes}, translationReferences, failed: [...failed], completed, total: positions.length, lastError });
+      await onUpdate({ translations: { ...translations }, translationRanges:{...translationRanges}, ...(mergeSubtitleImport?{splitBackups:{...splitBackups}}:{}), corrections: { ...corrections }, notes:{...notes}, translationReferences, failed: [...failed], completed, total: positions.length, lastError });
     } } catch (error) { saveError = error.message || String(error); throw error; }
-    finally { await onBatchEnd({ ...batch, output, missingCount: missing.length, missingIds: missing.map(position => cues[position].id), error: batchError, saveError }); }
+    finally { await onBatchEnd({ ...batch, output, missingCount: missing.length+protectedMissing.length, missingIds: [...missing,...protectedMissing].map(position => cues[position].id), error: batchError, saveError }); }
     if (missing.length && depth < 2) {
       if (depth === 0 && missing.length <= 20) {
         await handleSegment(missing, batchNumber, depth + 1);
@@ -149,7 +161,7 @@ export async function translateCues({
     missing.forEach((position) => failed.add(cues[position].id));
     completed = processed.size + failed.size;
     if (!failed.size && completed === positions.length) lastError = "";
-    if (missing.length || !acceptedCount) await onUpdate({ translations: { ...translations }, translationRanges:{...translationRanges}, corrections: { ...corrections }, notes:{...notes}, translationReferences, failed: [...failed], completed, total: positions.length, lastError });
+    if (missing.length || protectedMissing.length || !acceptedCount) await onUpdate({ translations: { ...translations }, translationRanges:{...translationRanges}, ...(mergeSubtitleImport?{splitBackups:{...splitBackups}}:{}), corrections: { ...corrections }, notes:{...notes}, translationReferences, failed: [...failed], completed, total: positions.length, lastError });
   }
 
   for (const [index, batch] of batches.entries()) await handleSegment(batch, index + 1);
