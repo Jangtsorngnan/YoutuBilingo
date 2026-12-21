@@ -111,3 +111,10 @@ body.youtube-compact[data-youtube-batch="false"] [data-youtube-tools="batch"]:no
 body.youtube-compact[data-youtube-workflow="false"] [data-youtube-tools="workflow"],
 body.youtube-compact[data-youtube-subtitle="false"] [data-youtube-tools="subtitle"],
 body.youtube-compact[data-youtube-web="false"][data-youtube-workflow="false"] [data-youtube-tools="services"]{display:none!important}
+
+/* Keep the original 7px checkbox-to-text gap; split it around a 1px rail. */
+.caption-group-rail{align-self:stretch;flex:0 0 1px;margin-inline:-4px;position:relative;pointer-events:none}
+.caption-group-rail::before{content:"";position:absolute;inset:-5px 0 -6px;background:#78a4d0}
+.caption-group-rail[data-start="true"]::before{inset-block-start:3px;border-start-start-radius:1px;border-start-end-radius:1px}
+.caption-group-rail[data-end="true"]::before{inset-block-end:3px;border-end-start-radius:1px;border-end-end-radius:1px}
+.caption-row.active .caption-group-rail::before{left:-1px;right:1px;background:#b4ddff}

@@ -173,3 +173,42 @@ export function validMergedSplitBackups(backups,cues,translations,ranges={}) {
       g.ids.every((id,i)=>cues[start+i]&&String(cues[start+i].id)===String(id)&&translations[id]===g.pieces[i]&&ranges[id]===undefined&&JSON.stringify(g.source?.[i])===JSON.stringify([cues[start+i].text,cues[start+i].start,cues[start+i].end]));
   }));
 }
+
+// Rail segments are presentation only. Both optimized splits and retained ranges
+// already have a persisted grouping; filtered-out rows must not join two segments.
+export function captionMergeRails(cues,visible,translations,ranges={},backups={}) {
+  const rails=new Map();
+  const retained=Object.entries(ranges), split=Object.entries(validMergedSplitBackups(backups,cues,translations,ranges));
+  if(!visible.length||(!retained.length&&!split.length))return rails;
+  const positions=new Map(cues.map((cue,index)=>[String(cue.id),index]));
+  const intervals=[];
+  const add=(head,end,isSplit)=>{
+    const first=positions.get(head),last=positions.get(String(end));
+    if(first!==undefined&&last!==undefined&&first<last)intervals.push({first,last,isSplit});
+  };
+  for(const [head,end] of retained)if(String(translations[head]??"").trim())add(head,end,false);
+  for(const [head,group] of split)add(head,group.ids.at(-1),true);
+  intervals.sort((a,b)=>a.first-b.first);
+  const groups=[];
+  for(let i=0;i<intervals.length;){
+    const group=intervals[i];
+    let end=group.last,next=i+1;
+    while(next<intervals.length&&intervals[next].first<=end)end=Math.max(end,intervals[next++].last);
+    // Never draw ambiguous overlapping groups found in imported or older data.
+    if(next===i+1&&(group.isSplit||!cues.slice(group.first+1,group.last+1).some(cue=>String(translations[cue.id]??"").trim())))groups.push(group);
+    i=next;
+  }
+  const visiblePositions=visible.map(cue=>cue.isNote?undefined:positions.get(String(cue.id)));
+  let g=0;
+  for(let i=0;i<visible.length&&g<groups.length;i++){
+    const position=visiblePositions[i];
+    if(position===undefined)continue;
+    while(g<groups.length&&groups[g].last<position)g++;
+    const group=groups[g];
+    if(!group||position<group.first)continue;
+    const before=position>group.first&&visiblePositions[i-1]===position-1;
+    const after=position<group.last&&visiblePositions[i+1]===position+1;
+    if(before||after)rails.set(visible[i].id,{start:!before,end:!after});
+  }
+  return rails;
+}

@@ -5,7 +5,7 @@ import vm from "node:vm";
 import { buildSrt, buildVtt } from "../shared/captions.js";
 import { buildAss } from "../shared/ass-export.js";
 import { manualBatchMarker, parseManualResponses } from "../shared/manual-batches.js";
-import { prepareMergedSubtitleImport, splitMergedTranslation, validMergedSplitBackups } from "../shared/merged-subtitle-import.js";
+import { captionMergeRails, prepareMergedSubtitleImport, splitMergedTranslation, validMergedSplitBackups } from "../shared/merged-subtitle-import.js";
 import { normalizeSettings } from "../shared/settings.js";
 import { restoreTranslation, saveTranslation, clearTranslationPart } from "../shared/translation-record.js";
 import { parseTranslationResponse, translateCues } from "../shared/translator.js";
@@ -263,4 +263,53 @@ test("short JSON continuations can be restored or kept merged on import",async()
   const api=await translateCues({cues:cues.slice(0,2),settings,mergeSubtitleImport:true,
     optimizeImport:false,request:async()=>body});
   assert.equal(api.translationRanges[101],205);
+});
+
+test("caption group rails use saved split backups and retained ranges without joining neighbors",()=>{
+  const first=merged("[1] 甲，乙。\n[2]",[0,1]);
+  assert.ok(first.splitBackups);
+  const translations={...Object.fromEntries(first.mapped),306:"丙丁",420:"",591:"单独",681:"单独"};
+  const translationRanges={306:420};
+  const saved=saveTranslation(restoreTranslation(),{translations,translationRanges,mergedSplitBackups:first.splitBackups});
+  const loaded=restoreTranslation(JSON.parse(JSON.stringify(saved)));
+  const edges=(visible,values=loaded.translations)=>[...captionMergeRails(cues,visible,values,loaded.translationRanges,loaded.mergedSplitBackups)];
+  const start={start:true,end:false},end={start:false,end:true};
+  assert.deepEqual(edges(cues),[[101,start],[205,end],[306,start],[420,end]]);
+  assert.deepEqual(edges(cues.filter(cue=>cue.id!==205)),[[306,start],[420,end]],"filtered orphan does not stick to its neighbor");
+  assert.deepEqual(edges(cues,{...loaded.translations,205:"改过"}),[[306,start],[420,end]],"editing a split invalidates that group only");
+  assert.deepEqual(edges(cues,{...loaded.translations,420:"单独改过"}),[[101,start],[205,end]],"stale retained range does not mark separately translated text");
+});
+
+test("caption group rails stop at filtered rows and ignore overlapping persisted ranges",()=>{
+  const points=cues.map((cue,i)=>({...cue,id:i+1}));
+  assert.deepEqual([...captionMergeRails(points,points,{1:"一组",3:"二组"},{1:4,3:6})],[]);
+  const translations={1:"一组"},ranges={1:6};
+  const edges=[...captionMergeRails(points,points.filter(cue=>cue.id!==3),translations,ranges)];
+  assert.deepEqual(edges,[[1,{start:true,end:false}],[2,{start:false,end:true}],
+    [4,{start:true,end:false}],[5,{start:false,end:false}],[6,{start:false,end:true}]]);
+});
+
+test("YouTube list rerenders when saved group metadata arrives without changing text",()=>{
+  const source=readFileSync(new URL("../sidepanel.js",import.meta.url),"utf8");
+  const rows=cues.slice(0,2), imported=merged("[1] 甲，乙。\n[2]");
+  const element=()=>({children:[],style:{},dataset:{},append(...items){this.children.push(...items);},appendChild(item){this.append(item);},
+    addEventListener(){},setAttribute(){},replaceChildren(){this.children=[];}});
+  const list=element(),elements=new Map([["caption-list",list]]);
+  const state={site:"youtube",view:"original",layout:"list",videoId:"demo",cues:rows,settings:{style:{}},
+    notes:{},translations:Object.fromEntries(imported.mapped),translationRanges:{},mergedSplitBackups:{},
+    corrections:{},failed:[],selectedIds:new Set(),currentCueId:rows[0].id};
+  const env={state,localMode:false,captionMergeRails,$:id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id);},
+    filteredCues:()=>rows,formatClock:()=>"00:01",translationContinuation:()=>null,cleanTranslationDisplay:value=>value||"",
+    syncLearningOptions(){},updateSelectionCopyButton(){},applyListStyle(){},scrollToActiveCue(){},
+    document:{createElement:element,createDocumentFragment:element}};
+  vm.runInNewContext(source.match(/function renderList\([^]*?(?=\nfunction renderArticle)/u)[0],env);
+  const rails=()=>list.children[0].children.map(row=>row.children.find(child=>child.className==="caption-group-rail"));
+  env.renderList();assert.ok(rails().every(rail=>!rail));
+  state.mergedSplitBackups=imported.splitBackups;
+  env.renderList();assert.equal(rails()[0].dataset.start,"true");assert.equal(rails()[1].dataset.end,"true");
+  assert.match(list.children[0].children[0].className,/active/u);
+  state.view="translation";
+  env.renderList();assert.ok(rails().every(Boolean));
+  state.site="bilibili";
+  env.renderList();assert.ok(rails().every(rail=>!rail));
 });

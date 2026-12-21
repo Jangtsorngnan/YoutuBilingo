@@ -18,7 +18,7 @@ import { YOUTUBE_PANEL_EXPERIENCE_KEY, readYoutubePanelExperience, writeYoutubeP
 import { inspectYouTubePage } from "./shared/youtube-page.js";
 import { cleanSubtitleDisplay, cleanTranslationDisplay, subtitleHasDisplayContent, subtitleTranslationText, subtitleTranslationIds, sourceCuesForPrompt } from "./shared/subtitle-cleanup.js";
 import { restoreTranslation, saveTranslation, expandTranslationRanges, updateTranslationRanges, remapTranslationLayout } from "./shared/translation-record.js";
-import { prepareMergedSubtitleImport, validMergedSplitBackups } from "./shared/merged-subtitle-import.js";
+import { captionMergeRails, prepareMergedSubtitleImport, validMergedSplitBackups } from "./shared/merged-subtitle-import.js";
 import { captureTranslationOrigins, translationOriginCounts } from "./shared/translation-origin.js";
 import {
   buildPlainText, buildSrt, buildVtt, buildJson3, coalesceMergedTranslationCues, formatClock,
@@ -1416,11 +1416,17 @@ function renderList() {
   $("layout-toggle").textContent = (state.view === "learning" || state.settings.style.ktvEnabled) ? "逐词列表" : state.layout === "list" ? "全文视图" : "列表视图";
   $("list-count").textContent = `${visible.length} / ${state.cues.length} 条字幕${noteLabel}${state.selectedIds.size ? ` · 已选 ${state.selectedIds.size}` : ""}`;
   const failedIds = new Set(state.failed);
+  const groupRails = state.site === "youtube"
+    && (Object.keys(state.translationRanges || {}).length || Object.keys(state.mergedSplitBackups || {}).length)
+    && !localMode
+    && (state.layout !== "article" || state.view === "learning" || state.settings.style.ktvEnabled)
+    ? captionMergeRails(state.cues, visible, state.translations, state.translationRanges, state.mergedSplitBackups)
+    : null;
   // Storage echoes and unrelated settings must not recreate rows or reset scrolling.
   const renderKey = JSON.stringify([state.videoId, state.view, state.layout, state.settings.style.ktvEnabled, state.cues.length, noteCount,state.translationRanges,
     visible.map(cue => [cue.id, cue.start, cue.end, cue.text, state.corrections[cue.id], state.notes?.[cue.id],
       cleanTranslationDisplay(state.translations[cue.id], state.settings),
-      Object.hasOwn(state.translations, cue.id), failedIds.has(cue.id), state.selectedIds.has(cue.id)])]);
+      Object.hasOwn(state.translations, cue.id), failedIds.has(cue.id), state.selectedIds.has(cue.id), groupRails?.get(cue.id)])]);
   if (list.__vcRenderKey === renderKey) {
     applyListStyle();
     if (state.view === "learning" || state.settings.style.ktvEnabled) updateLearningList();
@@ -1500,7 +1506,17 @@ function renderList() {
       if (state.view === "learning") translation.style.visibility = "hidden";
       if (translation.textContent) main.appendChild(translation);
     }
-    row.append(checkbox, main);
+    row.appendChild(checkbox);
+    const group = groupRails?.get(cue.id);
+    if (group) {
+      const rail = document.createElement("span");
+      rail.className = "caption-group-rail";
+      rail.setAttribute("aria-hidden", "true");
+      if (group.start) rail.dataset.start = "true";
+      if (group.end) rail.dataset.end = "true";
+      row.appendChild(rail);
+    }
+    row.appendChild(main);
     if (state.notes?.[cue.id]) {
       const note = document.createElement("details");
       note.addEventListener("click", event => event.stopPropagation());
