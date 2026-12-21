@@ -5,7 +5,7 @@
 <h1 align="center">YoutuBilingo</h1>
 
 <p align="center">
-  在 YouTube 和哔哩哔哩看双语字幕，搭配 Word Hint 随手查词。
+  打开 YouTube 视频就能读字幕。自己翻，或交给 AI，边看边对照双语。
 </p>
 
 <p align="center">
@@ -27,9 +27,11 @@
 
 ### <img src="docs/extension-heading.svg" width="22" height="22" alt="">&nbsp; YoutuBilingo · 双语字幕
 
-- **字幕**　选择视频字幕轨，或导入 SRT、VTT、JSON3 文件。
-- **处理**　选好批次，直接翻译或先修复再翻译。支持网页 AI、API，也可手动复制提示词并导入回复。
-- **导出**　对照视频校对译文，调整双语顺序、字体和位置。要保留样式，选 ASS 格式。
+装好扩展，打开 YouTube 视频，侧栏会自动读取可用字幕。没有字幕的视频，可以导入 SRT、VTT 或 JSON3。
+
+- **翻译**　在「处理」里手动编辑，或复制提示词、粘贴译文。也可以接入网页 AI 或自己的 API，把字幕交给 AI 分批翻译。
+- **对照**　边看边校对，随时调整双语顺序、字体和位置。
+- **导出**　保存字幕；想保留显示样式就选 ASS。
 
 ### <img src="docs/word-hint-heading.svg" width="22" height="22" alt="">&nbsp; Word Hint · 划词查词
 
