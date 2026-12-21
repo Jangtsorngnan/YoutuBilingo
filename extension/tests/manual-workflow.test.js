@@ -48,7 +48,7 @@ function harness({ realDeepseek = false, renderOnSave = false } = {}) {
     googleLanguage, planGoogleChunks, cleanSubtitleDisplay, cleanTranslationDisplay, subtitleHasDisplayContent, subtitleTranslationIds, sourceCuesForPrompt, correctedWordSpans, crypto: webcrypto, googleRevision: 0,
     pendingManualPositions: remainingManualPositions,
     $: (id) => {
-      if (!elements.has(id)) elements.set(id, { value: "", open: false, replaceChildren() {}, add() {}, focus() { this.focused = true; } });
+      if (!elements.has(id)) elements.set(id, { value: "", open: false, replaceChildren() {}, add() {}, append(child) { child.parentNode = this; }, focus() { this.focused = true; } });
       return elements.get(id);
     },
     renderBatchSizeControls() {}, renderBatchScope() {}, renderManualPanel() {}, renderPolishPanel() {}, renderTranslationPanel() {}, renderAll() {}, scheduleOverlay() {}, toast() {}, rememberBatchSelection() {},
@@ -1307,6 +1307,12 @@ test("reported sparse second-batch remarks import once and repeated paste report
   vm.runInContext(panelFunction("renderTranslationPanel"),h.context);h.context.renderTranslationPanel();
   assert.equal(h.elements.get("save-status").textContent,"已保存到本机");assert.equal(h.elements.get("project-notes").textContent,"备注 3");
   assert.equal(h.elements.get("import-status").textContent,"本次导入 · 备注：未变 3");
+  assert.equal(h.elements.get("import-status").parentNode,h.elements.get("project-import-slot"));
+  h.state.site = "youtube";h.context.renderTranslationPanel();
+  assert.equal(h.elements.get("import-status").parentNode,h.elements.get("processing-import-slot"));
+  assert.equal(h.elements.get("project-aux").parentNode,h.elements.get("processing-aux-slot"));
+  h.state.site = "bilibili";h.context.renderTranslationPanel();
+  assert.equal(h.elements.get("import-status").parentNode,h.elements.get("project-import-slot"));
 });
 
 
@@ -1370,4 +1376,26 @@ test("complete manual translation advances while notes-only import keeps its bat
  notes.state.workflowReplyIntent={fields:{repair:true,translation:false,notes:true},markers:[marker.toLowerCase()],ids:[1,2]};
  notes.context.$("manual-response").value=`${marker}\n原文：[1]line 1[2]line 2\n备注：[1][term] 解释`;
  await notes.context.applyManualBatch();assert.equal(notes.state.manualBatchIndex,0);assert.equal(notes.state.notes[1],"[term] 解释");
+});
+
+test("an earlier omission in a multi-batch paste remains visible and prevents false advancement", async () => {
+  const h = harness();
+  h.state.translations = {};
+  h.context.ensureManualPlan();
+  h.state.manualBatchIndex = 1;
+  const [a, b] = h.state.manualBatches.map((batch, i) =>
+    manualBatchMarker(h.context.manualCacheKey(), h.state.cues, batch, i, h.state.manualBatches.length));
+  h.context.$("manual-response").value = `${a}\n译文：\n[1]先买两张车票。\n${b}\n译文：\n[1]门马上要关了。\n[2]谢谢大家。`;
+  await h.context.applyManualBatch();
+  assert.equal(h.state.manualBatchIndex, 1);
+  assert.match(h.state.manualNotice, /还缺 1 条译文/u);
+  assert.equal(h.state.translations[1], "先买两张车票");
+  assert.equal(Object.hasOwn(h.state.translations, 2), false);
+  assert.equal(h.state.translations[4], "谢谢大家");
+  assert.equal(h.saves(), 1);
+  h.context.$("manual-response").value = `${a}\n译文：\n[2]看一下出发时间。\n${b}\n译文：\n[1]门马上要关了。\n[2]谢谢大家。`;
+  await h.context.applyManualBatch();
+  assert.equal(h.state.translations[2], "看一下出发时间");
+  assert.equal(h.state.manualBatchIndex, 2);
+  assert.equal(h.saves(), 2);
 });

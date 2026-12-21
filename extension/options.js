@@ -1,3 +1,4 @@
+import { initializeYoutubeCaptionSettings } from "./shared/youtube-caption-options.js";
 import {makeWordPlan,wordPlanPrompt} from './shared/ai-segmentation.js';
 import {thinkingOptions} from './shared/api-thinking.js';
 import { TASK_RULES, workflowOutputRule, buildWorkflowPrompt } from "./shared/workflow.js";
@@ -386,5 +387,8 @@ async function initializeYoutubePanelSettings() {
 }
 initializeYoutubePanelSettings().catch(() => {
   $("youtube-panel-settings-status").textContent = "未能读取 YouTube 面板设置，请刷新重试。";
+});
+initializeYoutubeCaptionSettings().catch(() => {
+  $("youtube-caption-settings-status").textContent = "未能读取字幕设置，请刷新重试。";
 });
 init().catch((error) => status(error.message, true));

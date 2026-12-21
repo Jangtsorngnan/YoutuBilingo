@@ -145,11 +145,22 @@ export function parseManualResponses(output, cacheKey, cues, batches, registry =
     if(!result.polishReply&&String(ranges[head])===String(end)&&cues.slice(first,last+1).every(({id})=>counts.get(id)===1))
       implicitMergeLimits.set(head,limit);
   }
-  return { ...(populated.at(-1) || results.at(-1)), batchCount: new Set(populated.map(result=>result.marker.toLowerCase())).size, replanned: results.some(result => result.replanned),
+  const mapped = new Map(results.flatMap(result => [...result.mapped]));
+  const primary = populated.at(-1) || results.at(-1);
+  // A mixed reply may explicitly contain notes-only sections; a bare marker,
+  // unlike "no notes", promises no specific workflow and is incomplete here.
+  const isTranslation = result => !result.polishReply && (result.areas?.has("译文") || result.mapped.size > 0 && !result.areas?.has("润色"));
+  const coverage = results.some(isTranslation)
+    ? results.filter((result, i) => isTranslation(result) || !allSections[i].includes("\n"))
+    : [primary];
+  const translationPositions = [...new Set(coverage.flatMap(result => result.requestPositions))];
+  const missingPositions = [...new Set(coverage.flatMap(result => result.missingPositions))]
+    .filter(position => !mapped.has(cues[position].id)).sort((a, b) => a - b);
+  return { ...primary, batchCount: new Set(populated.map(result=>result.marker.toLowerCase())).size, replanned: results.some(result => result.replanned),
     requestPositions: [...new Set(results.flatMap(result => result.requestPositions))],
     polishPositions: [...new Set(results.flatMap(result => result.polishPositions))],
     batchIndices: results.map(result => result.batchIndex),
-    mapped: new Map(results.flatMap(result => [...result.mapped])),
+    mapped, missingPositions, translationPositions,
     translationRanges: new Map(Object.entries(ranges).map(([id,last])=>[cueIds.get(id) ?? id,last])),
     rawMergedTranslations,implicitMergeLimits,
     mergedBlankIds:new Set(results.flatMap(result=>[...(result.mergedBlankIds||[])])),

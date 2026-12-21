@@ -83,3 +83,21 @@ test("copied batches still align to their original IDs after a custom cue is ins
   assert.deepEqual([...parsed.mapped],[[1,"第一"],[2,"第二"]]);
   assert.equal(parsed.mapped.has(3),false);
 });
+
+test("multi-batch coverage includes earlier omissions and recognizes later supplements", () => {
+  const cues = Array.from({ length: 7 }, (_, i) => ({ id: 30 + i * 11, text: `Original cue ${i}` }));
+  const batches = [[0, 1, 2], [3, 4], [5, 6]];
+  const [a, b, c] = batches.map((batch, i) => manualBatchMarker("travel", cues, batch, i, batches.length));
+  const opening = `${a}\n译文：\n[1]先买两张车票。\n[3]然后去站台。\n`;
+  const closing = `${c}\n译文：\n[1]门马上要关了。\n[2]谢谢大家。`;
+  const markerOnly = parseManualResponses(opening + b + "\n" + closing, "travel", cues, batches);
+  assert.deepEqual(markerOnly.missingPositions, [1, 3, 4]);
+  assert.equal(markerOnly.batchCount, 2);
+  assert.deepEqual(markerOnly.batchIndices, [0, 1, 2]);
+  assert.equal(markerOnly.mapped.has(cues[1].id), false);
+  const supplemented = parseManualResponses(opening + `${b}\n译文：\n[1]列车晚点。\n[2]我们等一会。\n` +
+    closing + `\n${a}\n译文：\n[2]看一下出发时间。`, "travel", cues, batches);
+  assert.deepEqual(supplemented.missingPositions, []);
+  assert.equal(supplemented.mapped.get(cues[1].id), "看一下出发时间");
+  assert.equal(supplemented.mapped.size, 7);
+});

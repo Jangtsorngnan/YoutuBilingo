@@ -85,6 +85,12 @@ export function normalizeSettings(input = {}) {
   return settings;
 }
 
+export const YOUTUBE_CAPTION_BEHAVIOR_FIELDS = [
+  "overlayEnabled", "englishSegmentationEnabled", "autoSkipAds", "clearSpeakerMarkers",
+  "hideBracketNotes", "maskCensored", "clearTranslationPeriods"
+];
+export const YOUTUBE_CAPTION_BEHAVIOR_STYLE_FIELDS = ["ktvEnabled", "learningEnabled", "learningVariant", "learningRevealFromEnd"];
+
 export const MEMORY_SITES = ["youtube", "bilibili", "kick", "local"];
 export const MEMORY_FIELDS = ["style", "displayMode", "activeApiProfileId", "overlayEnabled", "bilibiliOverlayEnabled", "englishSegmentationEnabled", "autoSkipAds", "clearSpeakerMarkers", "hideBracketNotes", "maskCensored", "clearTranslationPeriods", "cutLongWords", "cutBatchWords", "cutLocalEnabled", "cutPauseEnabled", "cutGrammarEnabled", "cutProvider", "processingTasks"];
 let memoryWrites = Promise.resolve();
@@ -101,7 +107,12 @@ async function seedMemories() {
   }
   if(Object.keys(missing).length) await chrome.storage.local.set(missing);
 }
-function queueMemory(action) { const work=memoryWrites.then(action);memoryWrites=work.catch(()=>{});return work; }
+function queueMemory(action) {
+  const work = memoryWrites.then(() => globalThis.navigator?.locks
+    ? navigator.locks.request("youtubilingo-usage-settings", action) : action());
+  memoryWrites = work.catch(() => {});
+  return work;
+}
 export async function loadSettings(site) {
   if(!MEMORY_SITES.includes(site)) { await queueMemory(initializePromptSettings.bind(null,chrome.storage.local)); return normalizeSettings((await chrome.storage.local.get("settings")).settings || {}); }
   await queueMemory(seedMemories);
@@ -130,7 +141,7 @@ export async function patchUsageSettings(changes, site) {
     const data = await chrome.storage.local.get(["settings", `settings:${site}`]);
     const current = normalizeSettings({ ...data.settings, ...data[`settings:${site}`] });
     if (patch.activeApiProfileId && !current.apiProfiles.some(profile => profile.id === patch.activeApiProfileId)) throw new Error("API 配置已删除，请重新选择");
-    const updated = normalizeSettings({ ...current, ...patch });
+    const updated = normalizeSettings({ ...current, ...patch, style: { ...current.style, ...patch.style } });
     await chrome.storage.local.set({ [`settings:${site}`]: memorySnapshot(updated) });
   });
   return loadSettings(site);

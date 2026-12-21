@@ -93,6 +93,7 @@ function optionsHarness() {
   let saved = twoProfiles();
   const context = vm.createContext({thinkingOptions,SHARED_RULES,TASK_RULES,TRANSLATION_REFERENCE_RULE,workflowOutputRule,buildWorkflowPrompt,makeWordPlan,wordPlanPrompt,chrome:{storage:{local:{get:async()=>({})}}}, normalizeSettings, containsGeneratedBatch, selectApiProfile, updateApiProfile, addApiProfile, removeApiProfile,
     renderHistory: async () => {}, renderTermLibrary: async () => {}, initializeHistoryControls() {}, resolveApiTranslationSettings,  apiEndpoint() {}, ensureApiHostPermission: async () => true,
+    initializeYoutubeCaptionSettings: async () => {},
     requestTranslation: async () => "连接成功", renderApiDiagnostics: async () => {}, Option: class { constructor(text, value) { this.text = text; this.value = value; } },
     loadSettings: async () => normalizeSettings(saved),
     loadPanelPreferences:async()=>({repairTranslationOrder:'batch'}),savePanelPreferences:async()=>{},

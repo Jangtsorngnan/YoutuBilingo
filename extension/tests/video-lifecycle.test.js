@@ -37,7 +37,7 @@ test("switching websites restores each site's overlay and tab, with Bilibili off
     currentVideoTab:async()=>tab,videoContextFromUrl:url=>url.includes('bilibili')?{site:'bilibili',videoId:'bili:demo:p1'}:{site:'youtube',videoId:'new'},
     loadSettings:async site=>settings[site],loadPanelPreferences:async site=>preferences[site],
     stopDeepseekAutoRead(){},restorePanelControls(){},fillStyleControls(){},fillMemoryControls(){},restoreWebChatPreference:async()=>{},
-    normalizeSubtitleOffset:()=>0,renderSubtitleOffset(){},resetVideoCuesAndTranslations(){state.cues=[];},resetApiPreview(){},
+    normalizeSubtitleOffset:()=>0,renderSubtitleOffset(){},renderCaptionPreference(){},resetVideoCuesAndTranslations(){state.cues=[];},resetApiPreview(){},
     scheduleOverlay(){scheduled.push([state.site,state.overlayEnabled]);},renderAll(){},renderSavedSubtitles(){},renderTrackSelect(){},setTrackHint(){},
     activateTab:name=>{state.activeTab=name;},document:{querySelectorAll:()=>[]},
     subtitleLibrary:{list:async()=>({entries:[],activeId:null})},subtitleContext:()=>({site:state.site,videoId:state.videoId}),inspectBilibiliPage(){},inspectYouTubePage(){},
@@ -137,7 +137,7 @@ for(const explicit of [false,true]) test(`late official English captions ${expli
   const automatic={id:'en-asr',languageCode:'en',kind:'asr'},official={id:'en-manual',languageCode:'en-US'};
   const state={videoId:'demo',tabId:1,site:'youtube',tracks:[automatic],trackId:automatic.id,captionPreference:{languageCode:'en',kind:'asr'},trackSelectionExplicit:explicit,cues:[{id:1,text:'Existing'}]};
   const selected=[];
-  const env={state,withSavedTracks:tracks=>tracks,chooseYouTubeTrack,inspectYouTubePage(){},executeOnPage:async()=>({videoId:'demo',tracks:[{id:'ar',languageCode:'ar'},automatic,official]}),renderTrackSelect(){},selectTrack:async id=>selected.push(id),selectedTrack:()=>state.tracks.find(t=>t.id===state.trackId)};
+  const env={state,withSavedTracks:tracks=>tracks,chooseYouTubeTrack,inspectYouTubePage(){},executeOnPage:async()=>({videoId:'demo',tracks:[{id:'ar',languageCode:'ar'},automatic,official]}),renderTrackSelect(){},selectTrack:async id=>{selected.push(id);state.trackId=id;return true;},selectedTrack:()=>state.tracks.find(t=>t.id===state.trackId)};
   vm.runInNewContext(source.match(/async function syncCaptionTracks\([^]*?(?=\nfunction findActiveCue)/u)[0],env);
   await env.syncCaptionTracks();await env.syncCaptionTracks();
   assert.equal(state.trackId,explicit?automatic.id:official.id);

@@ -72,3 +72,53 @@ test('refresh restores a saved version even when page inspection fails before ex
   assert.deepEqual(h.state.cues.map(c=>c.text),['First sentence.','Next sentence.']);
   assert.equal(h.fetches(),1);assert.equal(h.state.loading,false);
 });
+
+test('YouTube source summary identifies automatic, manual and file input without percentages', () => {
+  const env={};
+  vm.runInNewContext(fn('youtubeSourceSummary'),env);
+  assert.equal(env.youtubeSourceSummary({id:'en',name:'English (auto-generated)',kind:'asr'},300),'English · 自动 · 已导入 300 条');
+  assert.equal(env.youtubeSourceSummary({id:'ja',languageCode:'ja',kind:'manual'},2),'ja · 人工 · 已导入 2 条');
+  assert.equal(env.youtubeSourceSummary({id:'it',name:'Italian',kind:'unknown'},8),'Italian · 已导入 8 条');
+  assert.equal(env.youtubeSourceSummary({id:'local',name:'导入字幕'},8),'导入字幕 · 已导入 8 条');
+});
+
+test('track rediscovery cannot change the active selector before a replacement can be read', async () => {
+  const h=panel();await h.env.selectTrack('en');
+  const kept=h.state.cues;
+  const replacement={id:'ja',languageCode:'ja',kind:'manual',baseUrl:'https://replacement.invalid'};
+  h.state.tabId=1;h.state.savedSubtitleId=null;h.state.trackSelectionExplicit=false;
+  h.state.captionPreference={languageCode:'ja'};
+  Object.assign(h.env,{
+    chooseYouTubeTrack:(tracks,_,previous)=>tracks.find(t=>t.id===previous)||replacement,
+    withSavedTracks:tracks=>tracks,inspectYouTubePage(){},
+    executeOnPage:async()=>({videoId:'demo',tracks:[...h.state.tracks,replacement],title:'Saved video'}),
+    $:()=>({}),fetchCaptionTrack:async()=>{throw new Error('empty response');}
+  });
+  vm.runInNewContext(fn('syncCaptionTracks'),h.env);
+  await h.env.syncCaptionTracks();
+  assert.equal(h.state.trackId,'en');
+  assert.equal(h.state.cues,kept);
+  assert.match(h.hint(),/^读取失败：empty response；当前字幕已保留$/);
+});
+
+test('a failed or obsolete track menu request does not rewrite the next-video language preference', async () => {
+  const requests=new Map(),writes=[];
+  const state={site:'youtube',trackId:'en',loadVersion:0,captionPreference:{languageCode:'en'},
+    tracks:[{id:'fr',languageCode:'fr'},{id:'ja',languageCode:'ja'},{id:'de',languageCode:'de'}]};
+  const env={state,renderCaptionPreference(){},renderTrackSelect(){},
+    chrome:{storage:{local:{set:async patch=>{writes.push(patch.youtubeCaptionPreference.languageCode);}}}},
+    selectTrack(id){
+      const rev=++state.loadVersion;
+      return new Promise(resolve=>requests.set(id, success=>{
+        if(success&&state.loadVersion===rev)state.trackId=id;
+        resolve(success);
+      }));
+    }};
+  vm.runInNewContext(fn('selectTrackFromMenu'),env);
+  const failed=env.selectTrackFromMenu('de');requests.get('de')(false);await failed;
+  const slow=env.selectTrackFromMenu('fr');
+  const fast=env.selectTrackFromMenu('ja');requests.get('ja')(true);await fast;
+  requests.get('fr')(true);await slow;
+  assert.equal(state.captionPreference.languageCode,'ja');
+  assert.deepEqual(writes,['ja']);
+});

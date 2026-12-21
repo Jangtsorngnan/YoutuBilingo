@@ -105,6 +105,18 @@ test("YouTube feature switches alter visibility without dispatching or changing 
   assert.deepEqual(effects, []);
 });
 
+test("YouTube startup clears a pre-site idle label without hiding real status", () => {
+  const {env, state, node} = harness();
+  const status = node("prepare-status");
+  state.site = null;status.textContent = "尚未开始";env.renderYoutubePanelExperience();
+  assert.equal(status.textContent, "尚未开始");
+  state.site = "youtube";env.renderYoutubePanelExperience();
+  assert.equal(status.textContent, "");
+  assert.match(css, /#prepare-status\):empty\{display:none\}/u);
+  status.textContent = "本批仍缺 3 条";env.renderYoutubePanelExperience();
+  assert.equal(status.textContent, "本批仍缺 3 条");
+});
+
 test("compact copy and stop reuse existing flows; reply entry remains in the main panel", async () => {
   const {env, state, node, effects} = harness();
   env.initializeYoutubePanelExperience();

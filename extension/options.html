@@ -11,12 +11,42 @@
     <header><span class="eyebrow">YoutuBilingo · 双语字幕</span><h1>设置</h1><p>服务与规则共用，字幕工程单独保存。所有数据保存在本机。</p></header>
     <div class="row wrap settings-actions"><button id="save" class="primary" type="button">保存设置</button><span id="status" role="status"></span></div>
     <nav class="settings-tabs" role="tablist" aria-label="设置分类">
+      <button type="button" role="tab" data-settings-tab="captions" aria-selected="false">字幕</button>
       <button type="button" role="tab" data-settings-tab="services" aria-selected="true">服务</button>
       <button type="button" role="tab" data-settings-tab="processing" aria-selected="false">处理</button>
       <button type="button" role="tab" data-settings-tab="rules" aria-selected="false">提示词</button>
       <button type="button" role="tab" data-settings-tab="projects" aria-selected="false">工程</button>
       <button type="button" role="tab" data-settings-tab="compatibility" aria-selected="false">格式兼容</button>
     </nav>
+    <div id="settings-captions" role="tabpanel" hidden>
+      <section class="card">
+        <h2>YouTube 字幕设置</h2>
+        <fieldset id="youtube-caption-settings" class="youtube-panel-settings" disabled>
+          <legend class="hint">仅影响 YouTube，更改后自动保存。字体、配色和位置仍在面板的「样式」中调节。</legend>
+          <div class="grid youtube-panel-visibility">
+            <label class="check-row"><input id="youtube-caption-follow" type="checkbox"> 自动跟随播放</label>
+            <label class="check-row"><input id="youtube-caption-overlay" type="checkbox"> 视频悬浮字幕</label>
+            <label class="check-row"><input id="youtube-caption-segmentation" type="checkbox"> 字幕断句优化</label>
+            <label class="check-row"><input id="youtube-caption-auto-skip" type="checkbox"> 自动跳过 YouTube 广告</label>
+            <label class="check-row"><input id="youtube-caption-speaker" type="checkbox"> 清除 &gt;&gt; 换人标记</label>
+            <label class="check-row"><input id="youtube-caption-annotations" type="checkbox"> 去除 [Music]、[掌声] 等注释</label>
+            <label class="check-row"><input id="youtube-caption-censored" type="checkbox"> 消音标记替换成 ***</label>
+            <label class="check-row"><input id="youtube-caption-periods" type="checkbox"> 清除译文句号／分号</label>
+            <label class="check-row"><input id="youtube-caption-ktv" type="checkbox"> KTV 高亮</label>
+            <label class="check-row"><input id="youtube-caption-learning" type="checkbox"> 学习模式</label>
+          </div>
+          <div id="youtube-caption-learning-options" class="grid" hidden>
+            <label>译文显示方式<select id="youtube-caption-learning-variant"><option value="preview">先显示，再隐藏</option><option value="delayed">延后显示</option></select></label>
+            <label id="youtube-caption-reveal-row" hidden>从倒数第几个词显示<input id="youtube-caption-learning-reveal" type="number" min="1" max="20" step="1"></label>
+          </div>
+          <div class="row between wrap">
+            <span id="youtube-caption-language">字幕语言偏好：尚未选择</span>
+            <button id="youtube-caption-clear-language" class="text" type="button">清除记忆</button>
+          </div>
+        </fieldset>
+        <p id="youtube-caption-settings-status" class="hint" role="status"></p>
+      </section>
+    </div>
     <div id="settings-compatibility" role="tabpanel" hidden>
       <section class="card">
         <h2>旧回复可以直接导入</h2>

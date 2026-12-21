@@ -37,6 +37,28 @@ test("new source resets old API progress, error, preview and timers", () => {
   assert.equal(controls.get("translate-error").hidden, true);
   assert.equal(env.state.apiRuns.length, 0);
   assert.equal(env.apiTimer, null);
+  env.state.site = "youtube";env.resetApiPreview();
+  assert.equal(controls.get("prepare-status").textContent, "");
+  assert.equal(env.state.apiRunNotice, "尚未开始");
+});
+
+test("YouTube progress shows counts and pause but keeps the meter and errors", () => {
+  const controls = new Map(), state = { site: "youtube", paused: true };
+  const env = vm.createContext({state, $: id => {
+    if (!controls.has(id)) controls.set(id, {});
+    return controls.get(id);
+  }});
+  vm.runInContext(fn("updateTranslationProgress"), env);
+  env.updateTranslationProgress(1, 3, "连接失败");
+  assert.equal(controls.get("prepare-status").textContent, "已处理 1／3 · 已暂停");
+  assert.equal(controls.get("translate-progress").value, 33);
+  assert.equal(controls.get("translate-progress").hidden, false);
+  assert.equal(controls.get("translate-error").textContent, "连接失败");
+  assert.equal(controls.get("translate-error").hidden, false);
+  state.site = "bilibili";state.paused = false;
+  env.updateTranslationProgress(1, 2);
+  assert.equal(controls.get("prepare-status").textContent, "1 / 2 条已处理 · 50%");
+  assert.equal(controls.get("translate-error").hidden, true);
 });
 
 async function runApi({ overwrite = false, stale = false, permission = true, selectedIds = [1, 2, 3] } = {}) {

@@ -87,12 +87,24 @@ body.youtube-compact .caption-source-card{display:grid;grid-template-columns:aut
 body.youtube-compact .caption-source-card #track-select{width:100%;margin:0;padding-block:3px}
 body.youtube-compact .caption-source-card>:is(.row,details){grid-column:1/-1}
 body.youtube-compact .caption-source-card #track-hint{min-width:0}
+body.youtube-compact .caption-source-card #track-hint.track-overview{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.youtube-compact :is(#caption-settings,#learning-control){display:none!important}
+#youtube-playback{flex:none;margin:1px 0 3px;padding:0 2px}
+#youtube-playback-progress{flex:1;min-width:0;height:5px;margin:0}
+#youtube-playback-clock{font-variant-numeric:tabular-nums;white-space:nowrap}
+#youtube-video-tools{flex:none;margin:1px 0 3px;padding-top:2px}
+#youtube-video-tools .sync-row{margin-top:3px}
 body.youtube-compact .caption-view-card{margin:0;padding-block:2px!important}
 body.youtube-compact .search-row{margin-top:3px}
 body.youtube-compact .list-toolbar{padding-block:2px}
 body.youtube-compact #tab-translate .section-card{padding:5px 7px}
 body.youtube-compact #tab-translate p{margin-block:3px}
-body.youtube-compact #tab-translate .translation-project .project-stats{margin-block:3px}
+body.youtube-compact #tab-translate .translation-project .project-stats{margin-block:3px;gap:3px 12px}
+body.youtube-compact :is(#project-pending,#project-native,#project-corrections,#translate-target){display:none}
+body.youtube-compact #project-aux .project-meta:has(.saved-status){display:none}
+body.youtube-compact :is(#youtube-panel-status,#prepare-status):empty{display:none}
+body.youtube-compact #project-aux .project-tools{margin-block-start:4px}
+body.youtube-compact #project-aux .project-context{margin-block-start:2px}
 body.youtube-compact #tab-translate :is(#prepare-send,#prepare-stop,#manual-copy){display:none}
 body.youtube-compact[data-youtube-web="false"] [data-youtube-tools="web"],
 body.youtube-compact[data-youtube-batch="false"] [data-youtube-tools="batch"],

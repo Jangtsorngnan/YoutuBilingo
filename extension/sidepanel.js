@@ -22,9 +22,9 @@ import { prepareMergedSubtitleImport, validMergedSplitBackups } from "./shared/m
 import { captureTranslationOrigins, translationOriginCounts } from "./shared/translation-origin.js";
 import {
   buildPlainText, buildSrt, buildVtt, buildJson3, coalesceMergedTranslationCues, formatClock,
-  parseNumberedTranslation, parsePlainText, parseTimedText, parseJson3
+  parseNumberedTranslation, parsePlainText, parseTimedText, parseJson3, alignPartialTimedTranslations
 } from "./shared/captions.js";
-import { DEFAULT_STYLE, loadSettings, saveSettings, patchUsageSettings, setTranslationBatchSize } from "./shared/settings.js";
+import { DEFAULT_STYLE, loadSettings, saveSettings, patchUsageSettings, setTranslationBatchSize, YOUTUBE_CAPTION_BEHAVIOR_FIELDS, YOUTUBE_CAPTION_BEHAVIOR_STYLE_FIELDS } from "./shared/settings.js";
 import { buildPrompt, buildMultiBatchPrompt, parseBatchTranslation, parseTranslationResponse, planTranslationBatches, translateCues, requestTranslation } from "./shared/translator.js";
 import {makeWordPlan,localWordPlan,wordPlanPrompt,wordBatchStatus,wordPlanProgress,restoreWordProgress,importWordReply,failWordBatch,completeWordPlan} from './shared/ai-segmentation.js';
 import { copyText } from "./shared/clipboard.js";
@@ -343,9 +343,22 @@ async function fetchBilibiliTrack(track) {
 
 function setTrackHint(text, detail = "", ready = false) {
   state.captionSummaryReady = ready;
-  $("track-hint").textContent = text;
+  state.captionSummaryDetail = detail;
+  const hint = $("track-hint");
+  if (hint.textContent !== text) hint.textContent = text;
+  hint.classList.toggle("track-overview", ready);
+  hint.title = ready ? text : "";
   $("track-detail").textContent = detail;
   $("track-details").hidden = !detail;
+}
+
+function youtubeSourceSummary(track, importedCount) {
+  const count = `已导入 ${importedCount} 条`;
+  if (!track || track.id === "local") return `导入字幕 · ${count}`;
+  const originalKind = track.kind === "asr" ? "自动" : track.kind === "manual" ? "人工" : "";
+  const language = (track.name || track.languageCode || "未知语言")
+    .replace(/\s*[（(](?:自动生成|auto-generated)[）)]\s*$/iu, "");
+  return [language, originalKind, count].filter(Boolean).join(" · ");
 }
 
 function renderSubtitleOffset() {
@@ -357,8 +370,10 @@ function renderSubtitleOffset() {
 
 async function adjustSubtitleOffset(delta, reset = false) {
   if (!state.videoId) return;
+  const { videoId, tabId, site } = state;
   state.subtitleOffset = normalizeSubtitleOffset(reset ? 0 : state.subtitleOffset + delta);
-  await chrome.storage.local.set({ [`subtitleOffset:${state.videoId}`]: state.subtitleOffset });
+  await chrome.storage.local.set({ [`subtitleOffset:${videoId}`]: state.subtitleOffset });
+  if (state.videoId !== videoId || state.tabId !== tabId || state.site !== site) return;
   state.cues = shiftCueTimes(applyCueTimingEdits(workingCaptionCues(state.baseCues, state.addedCues), state.timingEdits), state.subtitleOffset);
   state.timedCues = state.cues.filter((cue) => Number.isFinite(cue.start))
     .sort((a, b) => a.start - b.start);
@@ -447,6 +462,15 @@ function renderSegmentationControl() {
 
 
 function renderCaptionPreference() {
+  const youtube = state.site === "youtube";
+  const tools = $("youtube-video-tools"), sync = $("subtitle-sync-row"), diagnostics = $("ad-skip-diagnostic-row");
+  tools.hidden = !youtube;
+  if (youtube && sync.parentElement !== tools) tools.append(sync, diagnostics);
+  else if (!youtube && sync.parentElement === tools) {
+    $("caption-settings").insertBefore(sync, $("clear-speaker-markers").parentElement);
+    $("auto-skip-row").append(diagnostics);
+    tools.open = false;
+  }
   $("caption-preference-row").hidden = state.site === "bilibili" || state.site === "kick";
   $("auto-skip-row").hidden = state.site !== "youtube";
   const preference = state.captionPreference;
@@ -648,8 +672,8 @@ async function applyCueMode(savedSubtitle = null, {keepWebTask = false} = {}) {
   const label = track?.kind === "asr" ? `${state.site === "kick" ? "Kick" : state.site === "bilibili" ? "B 站" : "YouTube"}自动生成` : track?.name ?? "已导入字幕";
   const manualLayout=state.sourceId.includes('|ai');
   const mode=manualLayout?' · 手动切分':smart?` · 字幕断句优化（原始 ${state.rawCues.length} 条）`:'';
-  const timing = track && state.captionFormat && state.site === "youtube";
-  const quality = state.sourceQualityWarning ? " · 源字幕疑似含重复，建议核对" : "";
+  const timing = track && track.id !== "local" && state.captionFormat && state.site === "youtube";
+  const quality = track?.id !== "local" && state.sourceQualityWarning ? " · 源字幕疑似含重复，建议核对" : "";
   const sourceWords = state.rawCues.reduce((count, cue) => count + (cue.text.match(/\S+/gu)?.length ?? 0), 0);
   const sentenceMarks = state.rawCues.reduce((count, cue) =>
     count + (cue.text.match(/[.!?。？！](?=\s|$)/gu)?.length ?? 0), 0);
@@ -658,10 +682,13 @@ async function applyCueMode(savedSubtitle = null, {keepWebTask = false} = {}) {
   const cleanedCount = state.rawCues.filter(cue => cleanSubtitleDisplay(cue.text, state.settings).trim()).length;
   const boundaryCount = smart ? sentenceBoundaryViolations(state.baseCues).length : 0;
   const boundaryWarning = boundaryCount ? ` · 检测到 ${boundaryCount} 处句末未断开${savedSubtitle ? "，此为保存布局，请在字幕版本中删除后重新读取" : "，请导出断句诊断"}` : "";
-  const sourceMode = manualLayout?"已保存手动切分":`${track?.id === "local" ? "导入字幕" : track?.kind === "asr" ? "自动生成字幕" : "官方／人工字幕"} · ${smart ? "断句优化已开启" : "断句优化已关闭"}`;
+  const sourceMode = manualLayout?"已保存手动切分":`${track?.id === "local" ? "导入字幕" : track?.kind === "asr" ? "自动生成字幕" : state.site !== "youtube" || track?.kind === "manual" ? "官方／人工字幕" : "字幕轨"} · ${smart ? "断句优化已开启" : "断句优化已关闭"}`;
   const counts = `${sourceMode} · 原始 ${state.rawCues.length} 条${cleanedCount !== state.rawCues.length ? ` · 去注释后 ${cleanedCount} 条` : ""}${smart||manualLayout ? ` → ${state.cues.length} 条` : ""}${!manualLayout && smart && savedSubtitle?.snapshot.analysis !== SEGMENTATION_ENGINE && savedSubtitle ? " · 已保留旧版断句，可在「处理」中应用本地切分" : ""}`;
   const timingDetail = timing ? ` ${state.captionFormat.toUpperCase()}：${state.rawCues.length} 条原始片段中，${state.wordTimingCount} 条带分段时间信息，其余仅有片段起止时间；不代表漏字幕。` : "";
-  setTrackHint(counts, `${label}${mode}。${timingDetail}${quality}${sparsePunctuation}${boundaryWarning}${savedSubtitle ? ` · 保存布局：${savedSubtitle.snapshot.analysis || "未记录引擎"}` : ""}`, true);
+  const sourceDetail = `${label}${mode}。${timingDetail}${quality}${sparsePunctuation}${boundaryWarning}${savedSubtitle ? ` · 保存布局：${savedSubtitle.snapshot.analysis || "未记录引擎"}` : ""}`;
+  const compactSource = state.site === "youtube";
+  setTrackHint(compactSource ? youtubeSourceSummary(track, state.rawCues.length) : counts,
+    compactSource ? `${counts}。 ${sourceDetail}` : sourceDetail, true);
   renderSegmentationControl();
   const snapshot = savedSubtitle ? {key:savedSubtitle.sourceKey,value:savedSubtitle.snapshot} : makeSourceSnapshot({ videoId: state.videoId, sourceId: state.sourceId,
     rawCues: state.rawCues, cues: state.baseCues, title: state.title, site: state.site });
@@ -691,7 +718,8 @@ async function selectTrack(trackId) {
   }
   const track = state.tracks.find(item => item.id === trackId);
   if (!track) return;
-  setTrackHint("正在读取字幕…");
+  const retainedDetail = state.site === "youtube" && state.cues.length ? state.captionSummaryDetail || "" : "";
+  setTrackHint("正在读取字幕…", retainedDetail);
   try {
     const smart=state.settings.englishSegmentationEnabled;
     const saved = await subtitleLibrary.load(context,track,smart,async()=>{
@@ -712,14 +740,34 @@ async function selectTrack(trackId) {
     state.sourceQualityWarning=saved.entry.qualityWarning;
     state.wordTimingCount=state.rawCues.filter(c=>Array.isArray(c.wordSpans)).length;
     if(saved.snapshot.title)state.title=saved.snapshot.title;
-    await applyCueMode(saved);
+    const applied = await applyCueMode(saved);
+    if (applied === false || version !== state.loadVersion || context.videoId !== state.videoId || context.site !== state.site) return false;
     renderTrackSelect();
+    return true;
   } catch(error) {
     if(version!==state.loadVersion)return;
     state.trackId=previousTrackId;
-    setTrackHint(`${error.message || error}${state.cues.length?'；当前字幕已保留':''}`);
+    const retained = state.cues.length > 0;
+    const failed = `${error.message || error}${retained ? "；当前字幕已保留" : ""}`;
+    setTrackHint(context.site === "youtube" ? `读取失败：${failed}` : failed,
+      context.site === "youtube" && retained ? retainedDetail : "");
     renderTrackSelect();renderAll();
   }
+}
+
+async function selectTrackFromMenu(trackId) {
+  state.trackSelectionExplicit = true;
+  const track = state.site === "youtube" && state.tracks.find(item => item.id === trackId);
+  const loading = selectTrack(trackId);
+  const version = state.loadVersion;
+  const selected = await loading;
+  if (version !== state.loadVersion) return;
+  if (selected && track?.languageCode && state.site === "youtube" && state.trackId === trackId) {
+    state.captionPreference = { languageCode: track.languageCode };
+    renderCaptionPreference();
+    await chrome.storage.local.set({ youtubeCaptionPreference: state.captionPreference });
+  }
+  if (version === state.loadVersion) renderTrackSelect();
 }
 
 let kickReplay;
@@ -840,6 +888,8 @@ async function loadCurrentVideo(force = false) {
     state.tabId = null;
     state.site = null;
     state.videoId = null;
+    $("youtube-playback").hidden = true;
+    renderCaptionPreference();
     state.savedSubtitles={entries:[],activeId:null};state.savedSubtitleId=null;
     state.cues = [];
         state.subtitleOffset = 0;
@@ -852,6 +902,7 @@ async function loadCurrentVideo(force = false) {
   if(siteChanged) {stopDeepseekAutoRead();deepseekRevision++;deepseekAutoSubmit=null;googleRevision++;state.googleRunning=false;}
   const videoChanged = state.tabId !== tab.id || state.videoId !== videoId || siteChanged;
   if (videoChanged) {
+    $("youtube-playback").hidden = true;
     ++state.loadVersion;
     state.savedSubtitles={entries:[],activeId:null};state.savedSubtitleId=null;
     state.trackSelectionExplicit = false;
@@ -874,6 +925,7 @@ async function loadCurrentVideo(force = false) {
     
   }
   state.videoId = videoId;
+  if (siteChanged) renderCaptionPreference();
   state.title = tab.title || (state.site === "kick" ? "Kick 视频" : state.site === "bilibili" ? "B 站视频" : "YouTube 视频");
   if (videoChanged) {
     const savedOffset = await chrome.storage.local.get(`subtitleOffset:${videoId}`);
@@ -959,7 +1011,7 @@ async function syncCaptionTracks() {
   let info;
   try { info = await executeOnPage(inspectYouTubePage); }
   catch { return; }
-  if (!info || info.videoId !== state.videoId) return;
+  if (!info || info.videoId !== state.videoId || state.loading || state.site !== "youtube") return;
   if (info.title && info.title !== state.title) {
     state.title = info.title;
     $("video-title").textContent = info.title;
@@ -978,9 +1030,8 @@ async function syncCaptionTracks() {
     }
     const selected = chooseYouTubeTrack(available, state.captionPreference,
       state.savedSubtitleId || state.trackSelectionExplicit || !state.captionPreference ? state.trackId : null);
-    state.trackId = selected.id;
-    renderTrackSelect();
     if (selected.id !== previousTrackId || !state.cues.length) await selectTrack(selected.id);
+    else renderTrackSelect();
     return;
   }
   const refreshed = info.tracks.find(track => track.id === state.trackId);
@@ -1003,8 +1054,22 @@ function scrollToActiveCue() {
   centerSubtitleRow(list, row);
 }
 
+function renderYoutubePlaybackProgress(video) {
+  const line = $("youtube-playback"), progress = $("youtube-playback-progress"), clock = $("youtube-playback-clock");
+  const current = Math.max(0, Math.floor(video.time));
+  const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+  const time = duration ? Math.min(current, duration) : current;
+  const text = duration ? `${formatClock(time)} / ${formatClock(duration)}` : formatClock(time);
+  if (duration && progress.max !== duration) progress.max = duration;
+  if (duration && progress.value !== time) progress.value = time;
+  if (progress.hidden !== !duration) progress.hidden = !duration;
+  if (clock.textContent !== text) clock.textContent = text;
+  if (line.hidden) line.hidden = false;
+}
+
 async function syncVideoTime() {
-  if (videoSyncBusy || !state.videoId || (!state.cues.length && state.activeTab !== "style" && !(state.site === "youtube" && $("caption-settings").open))) return;
+  const needsYoutubePlayback = state.site === "youtube" && state.activeTab === "captions";
+  if (videoSyncBusy || !state.videoId || (!state.cues.length && state.activeTab !== "style" && !needsYoutubePlayback)) return;
   videoSyncBusy = true;
   try {
     const { site, tabId, videoId, trackId, loadVersion, timedCues } = state;
@@ -1032,6 +1097,7 @@ async function syncVideoTime() {
       if (state.activeTab === "style") renderStyleSample();
     }
     if (state.site === "youtube" && (!Number.isFinite(video.time) || video.seeking)) return;
+    if (state.site === "youtube" && state.activeTab === "captions" && Object.hasOwn(video, "duration")) renderYoutubePlaybackProgress(video);
     state.learningTime = video.time;
     state.learningRate = video.playbackRate || 1;
     if (state.activeTab === "captions" && (state.view === "learning" || state.settings.style.ktvEnabled)) updateLearningList();
@@ -1338,7 +1404,7 @@ function renderList() {
   const visible = filteredCues();
   const noteCount = state.cues.filter(cue => state.notes?.[cue.id]).length;
   const noteLabel = noteCount ? ` · ${noteCount} 条备注` : "";
-  if (state.captionSummaryReady) {
+  if (state.captionSummaryReady && state.site !== "youtube") {
     const cleaned = state.rawCues.filter(cue => cleanSubtitleDisplay(cue.text, state.settings).trim()).length;
     $("track-hint").textContent = `原始 ${state.rawCues.length} 条${cleaned !== state.rawCues.length ? ` · 去注释后 ${cleaned} 条` : ""}${state.baseCues !== state.rawCues ? ` → 断句 ${state.cues.length} 条` : ""}`;
   }
@@ -1545,6 +1611,12 @@ function renderTranslationPanel() {
   const settings = state.settings;
   if (!settings) return;
   renderTranslationContext();
+  // Keep the summary card quiet on YouTube without removing controls or changing other sites.
+  const processing = state.site === "youtube";
+  const statusSlot = $(processing ? "processing-import-slot" : "project-import-slot");
+  if ($("import-status").parentNode !== statusSlot) statusSlot.append($("import-status"));
+  const auxSlot = $(processing ? "processing-aux-slot" : "project-aux-slot");
+  if ($("project-aux").parentNode !== auxSlot) auxSlot.append($("project-aux"));
   $("note-copy").disabled = !state.cacheKey || captionEditingLocked();
   const apiSelect = $("api-profile-select");
   apiSelect.disabled = state.running || state.apiProfileChanging;
@@ -2386,7 +2458,9 @@ async function applyManualBatch(parsed) {
   const referenceConflicts = translationReferenceConflicts(state.translationReferences, references).length;
   state.translationReferences = mergeTranslationReferences(state.translationReferences, references, unrecognized);
   state.failed = state.failed.filter((id) => !result.mapped.has(id));
-  const remaining = remainingManualPositions(importedBatch);
+  const multiBatch = new Set(result.batchIndices || []).size > 1;
+  const combinedPositions = workflowTasks(state.settings).translation ? result.translationPositions : result.requestPositions;
+  const remaining = remainingManualPositions(multiBatch ? combinedPositions || importedBatch : importedBatch);
   const polishOnly = result.areas?.has('润色') && !result.areas?.has('译文');
   await persistTranslations();
   const advanced = !polishOnly && !processingSegmentation() && result.mapped.size > 0 && !remaining.length && previousBatchIndex === batchIndex && advanceManualBatch(batchIndex);
@@ -2394,7 +2468,9 @@ async function applyManualBatch(parsed) {
   $("manual-prompt").value = "";
   if(!result.unmatchedRepairs?.length&&!unrecognized.length&&!result.protectedMergedIds?.size)$("manual-response").value = "";
   if(unrecognized.length||result.protectedMergedIds?.size)$("manual-details").open=true;
-  state.manualNotice=advanced?'本批翻译已导入，已选中下一批':remaining.length?`第 ${batchIndex+1} 批尚有未译条目`:`第 ${batchIndex+1} 批已导入，保留当前批次`;
+  state.manualNotice = advanced ? '本批翻译已导入，已选中下一批'
+    : multiBatch ? (remaining.length ? `本次导入涉及的批次还缺 ${remaining.length} 条译文` : '本次导入涉及的批次已完成')
+    : remaining.length ? `第 ${batchIndex+1} 批尚有未译条目` : `第 ${batchIndex+1} 批已导入，保留当前批次`;
   if(advanced || state.webChatProvider==='chatgpt')$('prepare-status').textContent=state.manualNotice;
   renderAll();
 
@@ -2913,6 +2989,12 @@ async function persistSettings() {
   state.settingsSaving = (state.settingsSaving || 0) + 1;
   try {
     const { activeApiProfileId, autoSkipAds, ...changes } = state.settings;
+    if (site === "youtube" && state.youtubePanelExperience) {
+      // Settings owns subtitle behavior. A style-panel save must not restore stale values.
+      for (const key of YOUTUBE_CAPTION_BEHAVIOR_FIELDS) delete changes[key];
+      changes.style = { ...changes.style };
+      for (const key of YOUTUBE_CAPTION_BEHAVIOR_STYLE_FIELDS) delete changes.style[key];
+    }
     const saved = await patchUsageSettings(changes, site);
     const currentSite = state.site || (typeof localMode !== "undefined" && localMode ? "local" : "youtube");
     if (state.settingsSaveRevision === revision && site === currentSite) state.settings = (typeof localMode !== "undefined" && localMode) ? {...saved,targetLanguage:state.videoContext?.targetLanguage || saved.targetLanguage} : saved;
@@ -3076,7 +3158,10 @@ function updateTranslationProgress(completed, total, lastError = "") {
   $("translate-progress").hidden = false; $("prepare-status").hidden = false;
   const percent = total ? Math.round(completed / total * 100) : 100;
   $("translate-progress").value = percent;
-  $("prepare-status").textContent = `${completed} / ${total} 条已处理 · ${percent}%${state.paused ? " · 已暂停" : ""}`;
+  const pause = state.paused ? " · 已暂停" : "";
+  $("prepare-status").textContent = state.site === "youtube"
+    ? `已处理 ${completed}／${total}${pause}`
+    : `${completed} / ${total} 条已处理 · ${percent}%${pause}`;
   $("translate-error").hidden = !lastError;
   $("translate-error").textContent = lastError;
 }
@@ -3143,7 +3228,7 @@ function resetApiPreview(keepWebTask = false) {
   clearInterval(apiTimer);
   apiTimer = null;
   $("translate-progress").value = 0;
-  $("prepare-status").textContent = "尚未开始";
+  $("prepare-status").textContent = state.site === "youtube" ? "" : "尚未开始";
   $("translate-progress").hidden = true; $("prepare-status").hidden = true;
   $("translate-error").hidden = true;
   $("translate-error").textContent = "";
@@ -3379,7 +3464,7 @@ async function applyImport() {
     let mapped = new Map();
     let corrections = new Map();
     let notes = new Map();
-    let importKind = "译文", unmatchedRepairs = [], incomingRanges=new Map(), splitBackups;
+    let importKind = "译文", unmatchedRepairs = [], incomingRanges=new Map(), splitBackups, unmatchedTimed = 0;
     const selectImportedFields=parsed=>{
       const oldCorrections=new Map(parsed.corrections);
       selectWorkflowTasks(parsed,{translation:true,notes:true,wordFix:true},state.cues,state.corrections);
@@ -3403,10 +3488,7 @@ async function applyImport() {
       if (timed.length === state.cues.length) {
         timed.forEach((cue, index) => mapped.set(state.cues[index].id, cue.text));
       } else {
-        for (const translated of timed) {
-          const original = state.cues.find((cue) => cue.start !== null && Math.abs(cue.start - translated.start) < 0.5);
-          if (original) mapped.set(original.id, translated.text);
-        }
+        ({ mapped, unmatched: unmatchedTimed } = alignPartialTimedTranslations(state.cues, timed));
       }
     } else if (!text.trim() || text.trim() === "无备注") {
       // A reply can contain only translation references.
@@ -3429,6 +3511,7 @@ async function applyImport() {
     if(unmatchedRepairs.length||unrecognizedReferences.length){$("manual-response").value=originalText;$("manual-details").open=true;}
     if (!mapped.size && !corrections.size && !notes.size && !importedReferences.length && !unrecognizedReferences.length) {
       if(unmatchedRepairs.length)throw new Error(`${unmatchedRepairs.length} 项修复未找到原文，回复已保留`);
+      if(unmatchedTimed)throw new Error(`${unmatchedTimed} 条译文未能按时间唯一对齐，请核对时间轴`);
       throw new Error("回复与当前字幕无法对齐");
     }
     const noteUpdate = updateSubtitleNotes(state.notes, notes);
@@ -3449,7 +3532,7 @@ async function applyImport() {
     state.lastImport = importSummary;
     renderAll();
     scheduleOverlay();
-    toast(`已对齐并保存：${[changeSummary,corrections.size?`原文修正 ${corrections.size} 条`:"",importedReferences.length?`翻译参考 ${importedReferences.length} 条`:"",referenceConflicts?`${referenceConflicts} 条译法不一致，已一并保留，请核对`:"",unrecognizedReferences.length?`${unrecognizedReferences.length} 条翻译参考未识别，原文已保留`:"",unmatchedRepairs.length?`${unmatchedRepairs.length} 项修复未找到原文，回复已保留`:""].filter(Boolean).join("；")}`);
+    toast(`已对齐并保存：${[changeSummary,unmatchedTimed?`${unmatchedTimed} 条译文未能按时间唯一对齐，未导入`:"",corrections.size?`原文修正 ${corrections.size} 条`:"",importedReferences.length?`翻译参考 ${importedReferences.length} 条`:"",referenceConflicts?`${referenceConflicts} 条译法不一致，已一并保留，请核对`:"",unrecognizedReferences.length?`${unrecognizedReferences.length} 条翻译参考未识别，原文已保留`:"",unmatchedRepairs.length?`${unmatchedRepairs.length} 项修复未找到原文，回复已保留`:""].filter(Boolean).join("；")}`);
   }
   $("import-dialog").close();
 }
@@ -3521,7 +3604,7 @@ function updateYoutubeQuickStatus() {
   const apiProgress = !batch.hidden && batch.textContent;
   const progress = !error.hidden && error.textContent || (state.panelPreferences.translationMethod === "api" ? apiProgress || nativeProgress : nativeProgress) || "";
   const summary = state.activeTab === "translate"
-    ? (state.cues.length ? $("track-hint").textContent : "")
+    ? ""
     : [!$("import-status").hidden && $("import-status").textContent, progress].filter(Boolean).join(" · ");
   const status = $("youtube-panel-status");
   if (status.textContent !== summary) status.textContent = summary;
@@ -3536,6 +3619,9 @@ function renderYoutubePanelExperience() {
     return;
   }
   const experience = state.youtubePanelExperience;
+  // A reset can run before the first video establishes the YouTube site.
+  const status = $("prepare-status");
+  if (status.textContent === "尚未开始") status.textContent = "";
   for (const [key, value] of [
     ["youtubeWeb", experience.showWebAuto], ["youtubeBatch", experience.showBatchTools],
     ["youtubeWorkflow", experience.showWorkflowTools], ["youtubeSubtitle", experience.showSubtitleTools]
@@ -3782,17 +3868,7 @@ function bindEvents() {
   $("sync-earlier").addEventListener("click", () => adjustSubtitleOffset(-0.2).catch((error) => toast(error.message)));
   $("sync-later").addEventListener("click", () => adjustSubtitleOffset(0.2).catch((error) => toast(error.message)));
   $("sync-reset").addEventListener("click", () => adjustSubtitleOffset(0, true).catch((error) => toast(error.message)));
-  $("track-select").addEventListener("change", async (event) => {
-    state.trackSelectionExplicit = true;
-    const track = state.tracks.find(item => item.id === event.target.value);
-    if (state.site === "youtube" && track) {
-      state.captionPreference = { languageCode: track.languageCode };
-      renderCaptionPreference();
-      await chrome.storage.local.set({ youtubeCaptionPreference: state.captionPreference });
-    }
-    await selectTrack(event.target.value);
-    renderTrackSelect();
-  });
+  $("track-select").addEventListener("change", event => selectTrackFromMenu(event.target.value).catch(error => toast(error.message || String(error))));
   $("caption-preference-reset").addEventListener("click", async () => {
     state.captionPreference = null;
     renderCaptionPreference();
@@ -4109,8 +4185,10 @@ function bindEvents() {
     });
   });
   $("reset-style").addEventListener("click", async () => {
-    state.settings.style = { ...DEFAULT_STYLE };
-    if (state.view === "learning") {
+    const youtubeTuning = youtubePanelActive()
+      ? Object.fromEntries(YOUTUBE_CAPTION_BEHAVIOR_STYLE_FIELDS.map(key => [key, state.settings.style[key]])) : {};
+    state.settings.style = { ...DEFAULT_STYLE, ...youtubeTuning };
+    if (state.view === "learning" && !youtubePanelActive()) {
       state.view = "bilingual";
       state.settings.displayMode = "bilingual";
     }
@@ -4121,10 +4199,11 @@ function bindEvents() {
   });
   chrome.storage.onChanged.addListener(async (changes, area) => {
     if (area === "local" && changes[`panelPreferences:${preferenceSite()}`] && !state.panelPreferencesSaving) {
-      const previousLayout = state.layout;
+      const previousLayout = state.layout, wasFollowing = state.autoScroll;
       state.panelPreferences = normalizePanelPreferences(changes[`panelPreferences:${preferenceSite()}`].newValue);
       restorePanelControls();
       if (previousLayout !== state.layout) renderList();
+      else if (!wasFollowing && state.autoScroll) scrollToActiveCue();
       if (state.youtubePanelExperience && state.site === "youtube") renderTranslationPanel();
       renderExportPreview();
     }

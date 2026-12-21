@@ -146,6 +146,43 @@ export function parseTimedText(input) {
   return normalizeCues(cues);
 }
 
+// Partial timed files have no positional fallback. Exact starts win before
+// fuzzy matches; a tie or two equally eligible rows must not overwrite a cue.
+export function alignPartialTimedTranslations(originals, translated) {
+  const epsilon = 1e-9;
+  const starts = new Map();
+  for (const cue of originals) if (Number.isFinite(cue.start)) {
+    const bucket = starts.get(cue.start) || [];
+    bucket.push(cue);
+    starts.set(cue.start, bucket);
+  }
+  const timeline = [...starts.keys()].sort((a, b) => a - b), candidates = new Map();
+  for (const row of translated) {
+    if (!Number.isFinite(row.start)) continue;
+    let low = 0, high = timeline.length;
+    while (low < high) {
+      const mid = (low + high) >>> 1;
+      if (timeline[mid] < row.start) low = mid + 1;
+      else high = mid;
+    }
+    const before = row.start - (timeline[low - 1] ?? -Infinity);
+    const after = (timeline[low] ?? Infinity) - row.start;
+    const distance = Math.min(before, after);
+    if (distance >= .5 || Math.abs(before - after) < epsilon) continue;
+    const bucket = starts.get(timeline[before < after ? low - 1 : low]);
+    if (bucket?.length !== 1) continue;
+    const id = bucket[0].id, match = candidates.get(id) || { exact: [], nearby: [] };
+    (distance < epsilon ? match.exact : match.nearby).push(row);
+    candidates.set(id, match);
+  }
+  const mapped = new Map();
+  for (const [id, { exact, nearby }] of candidates) {
+    const options = exact.length ? exact : nearby;
+    if (options.length === 1) mapped.set(id, options[0].text);
+  }
+  return { mapped, unmatched: translated.length - mapped.size };
+}
+
 export function parsePlainText(input) {
   const lines = String(input ?? "").replace(/\r\n?/g, "\n").split("\n");
   return normalizeCues(lines.map((text) => ({ start: null, end: null, text })));

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSrt, buildVtt, buildJson3, parseJson3, parseTimedText } from '../shared/captions.js';
+import { buildSrt, buildVtt, buildJson3, parseJson3, parseTimedText, alignPartialTimedTranslations } from '../shared/captions.js';
 import { shiftCueTimes } from '../shared/timing.js';
 
 const cues = [{
@@ -62,4 +62,25 @@ test('edited original falls back to cue timing instead of stale word timing', ()
   const json = JSON.parse(buildJson3(edited, {}, 'original'));
   assert.deepEqual(json.events[0].segs, [{ utf8:'Hello again' }]);
   assert.doesNotMatch(buildVtt(edited, {}, 'original'), /<00:00:02\.000>/);
+});
+
+test('partial timed translation prefers exact starts and never guesses duplicate or tied targets', () => {
+  const source = [0, .25, .5, 1.25, 2.5, 2.5, 4].map((start, id) => ({ id, start }));
+  const rows = [
+    { start: .25, text: '站台换到了北侧' },
+    { start: .5, text: '等下一班车' },
+    { start: .51, text: '不要覆盖精确匹配' },
+    { start: 1.4, text: '这是唯一的近邻' },
+    { start: .125, text: '刚好夹在中间' },
+    { start: 2.5, text: '多个源字幕同一时刻' },
+    { start: 6, text: '没有邻近原文' },
+  ];
+  for (const input of [rows, [...rows].reverse()]) {
+    const result=alignPartialTimedTranslations(source,input);
+    assert.deepEqual(Object.fromEntries(result.mapped),{1:'站台换到了北侧',2:'等下一班车',3:'这是唯一的近邻'});
+    assert.equal(result.unmatched,4);
+  }
+  const collided=alignPartialTimedTranslations(source,[{start:3.9,text:'较早的一条'},{start:4.1,text:'较晚的一条'}]);
+  assert.equal(collided.mapped.size,0);
+  assert.equal(collided.unmatched,2);
 });

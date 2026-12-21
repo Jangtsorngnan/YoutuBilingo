@@ -33,14 +33,16 @@ export async function loadPanelPreferences(site) {
 let pendingWrite = Promise.resolve();
 export function savePanelPreferences(changes, site) {
   const snapshot = structuredClone(changes);
-  const write = pendingWrite.then(async () => {
+  const update = async () => {
     const current = await loadPanelPreferences(site);
     const values = normalizePanelPreferences({ ...current, ...snapshot,
       activeTabs: { ...current.activeTabs, ...snapshot.activeTabs },processingPanels:{...current.processingPanels,...snapshot.processingPanels} });
     const key=["youtube","bilibili","kick","local"].includes(site)?`panelPreferences:${site}`:"panelPreferences";
     await chrome.storage.local.set({ [key]: values });
     return values;
-  });
+  };
+  const write = pendingWrite.then(() => globalThis.navigator?.locks
+    ? navigator.locks.request("youtubilingo-panel-preferences", update) : update());
   pendingWrite = write.catch(() => {});
   return write;
 }

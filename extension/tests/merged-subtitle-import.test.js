@@ -238,3 +238,17 @@ test("restore is invalid after saved cue timing or source content changes even w
   assert.deepEqual(validMergedSplitBackups(record.mergedSplitBackups,[group[0],{...group[1],start:2.02}],translations),{});
   assert.deepEqual(validMergedSplitBackups(record.mergedSplitBackups,[group[0],{...group[1],text:"different source"}],translations),{});
 });
+
+test("an empty line cannot belong to a later duplicate head or let a bare range count as translated",()=>{
+  const duplicate=merged("[1] 先核对票号。然后去站台。\n[2]\n[1] 我改了第一条。",[0,1,2]);
+  assert.deepEqual([...duplicate.mapped],[[101,"我改了第一条"]]);
+  assert.equal(duplicate.translationRanges.size,0);
+  assert.deepEqual(duplicate.missingPositions,[1,2]);
+  const range=merged("[1] 先核对票号。然后去站台。\n[2]\n[3-4]",[0,1,2,3]);
+  assert.deepEqual([...range.mapped],[[101,"先核对票号"],[205,"然后去站台"]]);
+  assert.equal(range.translationRanges.size,0);
+  assert.deepEqual(range.missingPositions,[2,3]);
+  const orphan=merged("[1-2]",[0,1,2]);
+  assert.equal(orphan.mapped.size,0);
+  assert.deepEqual(orphan.missingPositions,[0,1,2]);
+});

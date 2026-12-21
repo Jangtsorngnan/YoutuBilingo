@@ -170,7 +170,7 @@ export function parseArticleTranslation(cues, positions, output) {
       else if(!adjacent || (number!==entry.number && previous.entry!==entry))owner=undefined;
       if(empty&&owner!==undefined)translationRanges.set(owner,id);
       if(empty&&(number!==entry.number||owner!==undefined))mergedBlankIds.add(id);
-      if(entry.empty&&number===entry.number&&number===entry.lastNumber)standaloneBlankIds.add(id);
+      if(entry.empty)standaloneBlankIds.add(id);
       previous={number,entry};
     }
     if(section.name==="译文"&&!areas.has("润色")){
@@ -179,8 +179,10 @@ export function parseArticleTranslation(cues, positions, output) {
         const first=numbersById.get(head),last=numbersById.get(end),entry=latest.get(first);
         if(!entry||!last||entry.empty)continue;
         const members=Array.from({length:last-first+1},(_,i)=>latest.get(first+i));
-        if(members.some((item,i)=>!item||overlaps.has(first+i)))continue;
+        if(members.some(item=>!item))continue;
+        const overlapping=members.some((_,i)=>overlaps.has(first+i));
         if(entry.lastNumber>first){
+          if(overlapping)continue;
           const span=entry.lastNumber-first;
           if(span<members.length&&members.slice(0,span+1).every(item=>item===entry)){
             if(entry.lastNumber<last)implicitMergeLimits.set(head,cues[positions[entry.lastNumber-1]].id);
@@ -188,16 +190,16 @@ export function parseArticleTranslation(cues, positions, output) {
           }
           continue;
         }
-        if(!members.slice(1).every(item=>item.empty&&item.number===item.lastNumber))continue;
         let through=first;
         for(let i=1;i<members.length;i++){
           const previous=markers[members[i-1].index], following=markers[members[i].index];
           const separating=section.text.slice(previous.index+previous[0].length,following.index);
-          if(!members[i].bare||members[i].index!==members[i-1].index+1||!/^([^\r\n]*)\r?\n[ \t]*$/u.test(separating))break;
+          if(!members[i].empty||members[i].number!==members[i].lastNumber||!members[i].bare||
+            members[i].index!==members[i-1].index+1||!/^([^\r\n]*)\r?\n[ \t]*$/u.test(separating))break;
           through++;
         }
         if(through<last)implicitMergeLimits.set(head,cues[positions[through-1]].id);
-        if(through>first&&through-first<=5)rawMergedTranslations.set(head,entry.raw);
+        if(!overlapping&&through>first&&through-first<=5)rawMergedTranslations.set(head,entry.raw);
       }
     }
   }
