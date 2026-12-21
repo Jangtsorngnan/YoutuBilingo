@@ -16,6 +16,7 @@ function harness() {
   const node = id => {
     if (!nodes.has(id)) nodes.set(id, {
       hidden: false, disabled: false, open: false, textContent: "", value: "", events: new Map(),
+      setAttribute(name, value) { this[name] = value; },
       close() { this.open = false; },
       showModal() { this.open = true; },
       addEventListener(type, listener) { this.events.set(type, listener); },
@@ -41,7 +42,7 @@ function harness() {
     loadPanelPreferences() { return {translationMethod: env.savedPanelMode}; },
     processingSegmentation: () => false,
     copyManualBatch() { effects.push(["copied"]); },
-    writeYoutubePanelExperience(patch, {applyPreferredMode}) {
+    writeYoutubePanelExperience(patch, {applyPreferredMode} = {}) {
       effects.push(["saved", patch.preferredMode, applyPreferredMode]);
       if (applyPreferredMode) env.savedPanelMode = patch.preferredMode;
       return {...state.youtubePanelExperience, ...patch};
@@ -88,6 +89,9 @@ test("YouTube feature switches alter visibility without dispatching or changing 
   state.panelPreferences.translationMethod = "web";
   node("batch-scope-details").open = true;
   env.renderYoutubePanelExperience();
+  assert.equal(node("youtube-quick-actions").hidden, true);
+  state.activeTab = "translate";
+  env.renderYoutubePanelExperience();
   assert.equal(node("youtube-quick-actions").hidden, false);
   assert.equal(node("batch-scope-details").open, false);
   assert.equal(body["youtube-compact"], true);
@@ -105,6 +109,31 @@ test("YouTube feature switches alter visibility without dispatching or changing 
   assert.deepEqual(effects, []);
 });
 
+test("processing owns batch actions and mode changes keep the open selection and configured tools", async () => {
+  const {env, state, node, body, effects} = harness();
+  const panel = html.split('id="tab-translate"')[1].split("</section>")[0];
+  for (const id of ["youtube-mode", "youtube-quick-actions", "youtube-copy", "youtube-submit", "manual-batch-select", "batch-scope-details"]) {
+    assert.ok(panel.includes('id="' + id + '"'));
+    assert.equal(html.split('id="' + id + '"').length, 2);
+  }
+  assert.ok(html.includes('<div class="processing-batches">'));
+  assert.ok(css.includes('[data-youtube-tools="batch"]:not([open])'));
+  state.activeTab = "translate";
+  Object.assign(state.youtubePanelExperience, {showBatchTools: true, showWebAuto: true});
+  node("batch-scope-details").open = true;
+  env.initializeYoutubePanelExperience();
+  env.renderYoutubePanelExperience();
+  for (const [mode, visible] of [["advanced","true"], ["simple","false"], ["advanced","true"]]) {
+    await node("youtube-" + mode).events.get("click")();
+    assert.equal(node("youtube-" + mode)["aria-pressed"], "true");
+    assert.equal(body.dataset.youtubeBatch, visible);
+    assert.equal(body.dataset.youtubeWeb, visible);
+    assert.equal(body.dataset.youtubeWorkflow, "false");
+    assert.equal(node("batch-scope-details").open, true);
+  }
+  assert.ok(effects.every(([action]) => action === "saved"));
+});
+
 test("YouTube startup clears a pre-site idle label without hiding real status", () => {
   const {env, state, node} = harness();
   const status = node("prepare-status");
@@ -112,7 +141,7 @@ test("YouTube startup clears a pre-site idle label without hiding real status", 
   assert.equal(status.textContent, "尚未开始");
   state.site = "youtube";env.renderYoutubePanelExperience();
   assert.equal(status.textContent, "");
-  assert.match(css, /#prepare-status\):empty\{display:none\}/u);
+  assert.match(css, /#prepare-status:empty\{display:none\}/u);
   status.textContent = "本批仍缺 3 条";env.renderYoutubePanelExperience();
   assert.equal(status.textContent, "本批仍缺 3 条");
 });

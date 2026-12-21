@@ -1809,8 +1809,9 @@ function batchTimeLabel(first, last) {
 
 function renderBatchScope() {
   const select = $("manual-batch-select");
+  const pendingCounts = state.manualBatches.map(batch => remainingManualPositions(batch).length);
   const labels = state.manualBatches.map((batch, index) => {
-    const pending = remainingManualPositions(batch).length;
+    const pending = pendingCounts[index];
     return `第 ${index + 1}/${state.manualBatches.length} 批${batchTimeLabel(state.cues[batch[0]], state.cues[batch.at(-1)])} · ${state.cues[batch[0]].id}–${state.cues[batch.at(-1)].id} · 已译 ${batch.length - pending} · 待译 ${pending}`;
   });
   if (select.options.length !== labels.length) {
@@ -1847,7 +1848,7 @@ function renderBatchScope() {
     const row = list.children[index], check = row.firstElementChild, text = row.lastElementChild;
     row.classList.toggle("current", index === state.manualBatchIndex);
     check.checked = state.selectedBatchIndices.has(index); check.disabled = locked;
-    const translated = batch.length - remainingManualPositions(batch).length;
+    const translated = batch.length - pendingCounts[index];
     const modified = batch.filter(position => Object.hasOwn(state.translationOriginals, state.cues[position].id)).length;
     text.textContent = `第 ${index + 1} 批${batchTimeLabel(state.cues[batch[0]], state.cues[batch.at(-1)])} · ${state.cues[batch[0]].id}–${state.cues[batch.at(-1)].id} · 已译 ${translated}/${batch.length} · 改 ${modified}`;
   });
@@ -3597,34 +3598,25 @@ function youtubePanelActive() {
   return !localMode && state.site === "youtube" && Boolean(state.youtubePanelExperience);
 }
 
-function updateYoutubeQuickStatus() {
-  if (!youtubePanelActive()) return;
-  const error = $("translate-error"), batch = $("api-batch-summary");
-  const nativeProgress = $("prepare-status").textContent;
-  const apiProgress = !batch.hidden && batch.textContent;
-  const progress = !error.hidden && error.textContent || (state.panelPreferences.translationMethod === "api" ? apiProgress || nativeProgress : nativeProgress) || "";
-  const summary = state.activeTab === "translate"
-    ? ""
-    : [!$("import-status").hidden && $("import-status").textContent, progress].filter(Boolean).join(" · ");
-  const status = $("youtube-panel-status");
-  if (status.textContent !== summary) status.textContent = summary;
-}
-
 function renderYoutubePanelExperience() {
   const active = youtubePanelActive(), dialog = $("youtube-first-run"), bar = $("youtube-quick-actions");
   document.body.classList.toggle("youtube-compact", active);
-  bar.hidden = !active || !["captions", "translate"].includes(state.activeTab);
+  $("youtube-mode").hidden = !active;
+  bar.hidden = !active || state.activeTab !== "translate";
   if (!active) {
     if (dialog.open) dialog.close();
     return;
   }
   const experience = state.youtubePanelExperience;
+  const advanced = !experience.simpleMode;
+  $("youtube-advanced").setAttribute("aria-pressed", String(advanced));
+  $("youtube-simple").setAttribute("aria-pressed", String(!advanced));
   // A reset can run before the first video establishes the YouTube site.
   const status = $("prepare-status");
   if (status.textContent === "尚未开始") status.textContent = "";
   for (const [key, value] of [
-    ["youtubeWeb", experience.showWebAuto], ["youtubeBatch", experience.showBatchTools],
-    ["youtubeWorkflow", experience.showWorkflowTools], ["youtubeSubtitle", experience.showSubtitleTools]
+    ["youtubeWeb", advanced && experience.showWebAuto], ["youtubeBatch", advanced && experience.showBatchTools],
+    ["youtubeWorkflow", advanced && experience.showWorkflowTools], ["youtubeSubtitle", experience.showSubtitleTools]
   ]) {
     if (document.body.dataset[key] !== String(value)) document.body.dataset[key] = String(value);
   }
@@ -3635,7 +3627,6 @@ function renderYoutubePanelExperience() {
   $("youtube-stop").hidden = $("prepare-stop").disabled;
   if (!experience.preferredMode && !youtubeFirstRunBusy && !dialog.open) dialog.showModal();
   else if (experience.preferredMode && dialog.open) dialog.close();
-  updateYoutubeQuickStatus();
 }
 
 let youtubeFirstRunBusy = false;
@@ -3697,6 +3688,17 @@ async function submitYoutubeCurrentBatch() {
 }
 
 function initializeYoutubePanelExperience() {
+  for (const [id, simpleMode] of [["youtube-advanced", false], ["youtube-simple", true]]) {
+    $(id).addEventListener("click", async () => {
+      if (!youtubePanelActive()) return;
+      try {
+        state.youtubePanelExperience = await writeYoutubePanelExperience({simpleMode});
+        renderYoutubePanelExperience();
+      } catch {
+        toast("面板模式保存失败，请重试");
+      }
+    });
+  }
   $("youtube-copy").addEventListener("click", () => copyYoutubeCurrentBatch().catch(error => toast(error.message)));
   $("youtube-submit").addEventListener("click", () => submitYoutubeCurrentBatch().catch(error => toast(error.message)));
   $("youtube-stop").addEventListener("click", () => $("prepare-stop").click());
@@ -3707,10 +3709,6 @@ function initializeYoutubePanelExperience() {
     event.preventDefault();
     chooseYoutubePanelMode(null).catch(error => toast(error.message));
   });
-  const observer = new MutationObserver(updateYoutubeQuickStatus);
-  for (const id of ["track-hint", "import-status", "prepare-status", "translate-error", "api-batch-summary"]) {
-    observer.observe($(id), { childList: true, attributes: true, attributeFilter: ["hidden"] });
-  }
   chrome.storage.onChanged.addListener(async (changes, area) => {
     if (area !== "local" || !changes[YOUTUBE_PANEL_EXPERIENCE_KEY]) return;
     state.youtubePanelExperience = await readYoutubePanelExperience();

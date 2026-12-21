@@ -75,14 +75,14 @@ input[type="checkbox"]{width:1em;height:1em;margin:0 .25em 0 0;vertical-align:mi
 
 /* The compact experience belongs to YouTube only. */
 body.youtube-compact{min-width:0}
-#youtube-quick-actions{order:1;flex:none;padding:4px 8px 3px;background:#141d2e;border-bottom:1px solid #2a3549}
+#youtube-quick-actions:not([hidden]){display:contents}
+#youtube-mode:not([hidden]){display:flex;gap:2px;padding:2px;background:#0d1522;border-radius:8px}
+#youtube-mode button{padding:4px 8px;border:none;border-radius:6px;color:#a8bbd4;background:transparent;font-size:12px}
+#youtube-mode button[aria-pressed="true"]{background:#344963;color:white;font-weight:600}
 body.youtube-compact .topbar .panel-heading{flex:1 1 80px}
 body.youtube-compact .topbar{gap:4px;padding-block:2px}
 body.youtube-compact .topbar-actions{gap:1px}
 body.youtube-compact .caption-title-prefix{display:none}
-.youtube-quick-buttons{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-#youtube-panel-status{margin:3px 0 0;line-height:1.25;overflow-wrap:anywhere}
-#youtube-panel-status:empty{display:none}
 body.youtube-compact .caption-source-card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 5px}
 body.youtube-compact .caption-source-card #track-select{width:100%;margin:0;padding-block:3px}
 body.youtube-compact .caption-source-card>:is(.row,details){grid-column:1/-1}
@@ -102,12 +102,12 @@ body.youtube-compact #tab-translate p{margin-block:3px}
 body.youtube-compact #tab-translate .translation-project .project-stats{margin-block:3px;gap:3px 12px}
 body.youtube-compact :is(#project-pending,#project-native,#project-corrections,#translate-target){display:none}
 body.youtube-compact #project-aux .project-meta:has(.saved-status){display:none}
-body.youtube-compact :is(#youtube-panel-status,#prepare-status):empty{display:none}
+body.youtube-compact #prepare-status:empty{display:none}
 body.youtube-compact #project-aux .project-tools{margin-block-start:4px}
 body.youtube-compact #project-aux .project-context{margin-block-start:2px}
 body.youtube-compact #tab-translate :is(#prepare-send,#prepare-stop,#manual-copy){display:none}
 body.youtube-compact[data-youtube-web="false"] [data-youtube-tools="web"],
-body.youtube-compact[data-youtube-batch="false"] [data-youtube-tools="batch"],
+body.youtube-compact[data-youtube-batch="false"] [data-youtube-tools="batch"]:not([open]),
 body.youtube-compact[data-youtube-workflow="false"] [data-youtube-tools="workflow"],
 body.youtube-compact[data-youtube-subtitle="false"] [data-youtube-tools="subtitle"],
 body.youtube-compact[data-youtube-web="false"][data-youtube-workflow="false"] [data-youtube-tools="services"]{display:none!important}

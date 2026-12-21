@@ -5,7 +5,8 @@ export function youtubePanelExperienceDefaults() {
   return {
     preferredMode: null,
     showWebAuto: false,
-    showBatchTools: false,
+    simpleMode: false,
+    showBatchTools: true,
     showWorkflowTools: false,
     showSubtitleTools: false,
   };
@@ -17,7 +18,7 @@ function normalize(value) {
     const stored = value?.[key];
     return [key, key === "preferredMode"
       ? (stored === "manual" || stored === "api" ? stored : null)
-      : stored === true];
+      : typeof stored === "boolean" ? stored : defaults[key]];
   }));
 }
 

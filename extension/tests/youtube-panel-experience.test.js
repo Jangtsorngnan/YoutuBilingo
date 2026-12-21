@@ -28,13 +28,23 @@ test("YouTube defaults are compact and inspecting the options does not store or 
   const { writes } = fakeStorage(t);
   const defaults = youtubePanelExperienceDefaults();
   assert.deepEqual(defaults, {
-    preferredMode: null, showWebAuto: false, showBatchTools: false,
+    preferredMode: null, simpleMode: false, showWebAuto: false, showBatchTools: true,
     showWorkflowTools: false, showSubtitleTools: false,
   });
   assert.deepEqual(await readYoutubePanelExperience(), defaults);
   assert.deepEqual(writes, []);
   defaults.showWebAuto = true;
   assert.equal(youtubePanelExperienceDefaults().showWebAuto, false);
+});
+
+test("existing visibility choices win over defaults and survive both modes", async t => {
+  const saved = {showBatchTools:false, showWebAuto:true, showWorkflowTools:false, showSubtitleTools:true};
+  fakeStorage(t, { [key]: saved });
+  assert.equal((await readYoutubePanelExperience()).simpleMode, false);
+  for (const simpleMode of [true, false]) {
+    await writeYoutubePanelExperience({ simpleMode });
+    assert.deepEqual(await readYoutubePanelExperience(), {preferredMode:null, simpleMode, ...saved});
+  }
 });
 
 test("rapid changes merge into native storage and reopening preserves settings and API configs", async t => {
@@ -49,7 +59,7 @@ test("rapid changes merge into native storage and reopening preserves settings a
   await writeYoutubePanelExperience({ showWebAuto: false, showSubtitleTools: true });
   const reopened = await import("../shared/youtube-panel-experience.js?reopen");
   assert.deepEqual(await reopened.readYoutubePanelExperience(), {
-    preferredMode: "api", showWebAuto: false, showBatchTools: true,
+    preferredMode: "api", simpleMode: false, showWebAuto: false, showBatchTools: true,
     showWorkflowTools: true, showSubtitleTools: true,
   });
   assert.deepEqual(data.settings, settings);
