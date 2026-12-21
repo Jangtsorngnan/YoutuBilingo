@@ -7,7 +7,7 @@ import { buildAss } from "../shared/ass-export.js";
 import { manualBatchMarker, parseManualResponses } from "../shared/manual-batches.js";
 import { captionMergeRails, prepareMergedSubtitleImport, splitMergedTranslation, validMergedSplitBackups } from "../shared/merged-subtitle-import.js";
 import { normalizeSettings } from "../shared/settings.js";
-import { restoreTranslation, saveTranslation, clearTranslationPart } from "../shared/translation-record.js";
+import { restoreTranslation, saveTranslation, clearTranslationPart, updateTranslationRanges } from "../shared/translation-record.js";
 import { parseTranslationResponse, translateCues } from "../shared/translator.js";
 
 const cues=[101,205,306,420,591,681].map((id,i)=>({id,start:2*i,end:2*i+2,text:"source has several words"}));
@@ -64,13 +64,33 @@ test("ambiguous text and runs with no safe cut preserve legacy range without fab
   assert.deepEqual([...r.mapped.values()],["今天是 3.14","明天我们再见"]);
 });
 
-test("independent saved and later explicit translations prevail, overlapping merge syntax never auto splits",()=>{
-  const conflict=merged("[1-2] "+raw,pos,{205:"已保存的第二条"});
-  assert.equal(conflict.mapped.size,0);
-  assert.equal(conflict.translationRanges.size,0);
-  assert.deepEqual([...conflict.protectedMergedIds],[101,205]);
-  const opposite=merged("[1-2] "+raw,pos,{101:"已保存的第一条"});
-  assert.equal(opposite.mapped.size,0);
+test("complete new merges replace old individual translations and unconfirmed blanks do not",()=>{
+  const old={101:"旧的第一条",205:"旧的第二条",306:"组外不动"};
+  for(const body of ["[1-2] "+raw,"[1] "+raw+"\n[2]",JSON.stringify({item:[[1,raw],[2]]})]){
+    const split=merged(body,pos,old);
+    assert.deepEqual([...split.mapped.values()],expected);
+    assert.deepEqual(split.missingPositions,[]);
+    assert.equal(split.protectedMergedIds,undefined);
+    const whole=prepareMergedSubtitleImport(parseTranslationResponse(cues,pos,body),cues,old,{},false);
+    const applied={...old,...Object.fromEntries(whole.mapped)};
+    assert.deepEqual(applied,{101:raw.slice(0,-1),205:"",306:"组外不动"});
+    assert.deepEqual(updateTranslationRanges({},cues,whole.mapped.keys(),whole.translationRanges,applied),{101:205});
+    assert.deepEqual(whole.missingPositions,[]);
+  }
+  const complete=merged("[1] 新第一条\n[2] 新第二条",pos,old);
+  assert.deepEqual([...complete.mapped.values()],["新第一条","新第二条"]);
+  const stray=merged("[1] 新第一条\n\n[2]",pos,old);
+  assert.equal(stray.mapped.has(205),false);
+  assert.deepEqual(stray.missingPositions,[1]);
+  const missing=merged("[1] 新第一条",pos,old);
+  assert.equal(missing.mapped.has(205),false);
+  const pending=prepareMergedSubtitleImport(parseTranslationResponse(cues,pos,"[1] "+raw+"\n[2]"),cues,old,{},true,false);
+  assert.equal(pending.mapped.size,0);
+  assert.equal(pending.translationRanges.size,0);
+  assert.deepEqual([...pending.protectedMergedIds],[101,205]);
+});
+
+test("later explicit lines win; only an entire old grouped span can be replaced safely",()=>{
   const existingSpan=merged("[1-2] "+raw,pos,{101:"旧的整段译文",205:""},{101:205});
   assert.deepEqual([...existingSpan.mapped.values()],expected);
   const later=merged("[1-2] "+raw+"\n[2] 第二条另有新译文。");
@@ -81,6 +101,10 @@ test("independent saved and later explicit translations prevail, overlapping mer
   assert.equal(overlap.splitBackups,undefined);
   const intersect=merged("[1-2] "+raw,pos,{205:"已合在后段"},{205:306});
   assert.equal(intersect.mapped.size,0);
+  const rebuilt=merged("[1-3] 先把门锁好。再整理书桌。最后关灯出门。",[0,1,2],
+    {101:"已有整组",205:"",306:"第三条旧译文"},{101:205});
+  assert.deepEqual([...rebuilt.mapped.values()],["先把门锁好","再整理书桌","最后关灯出门"]);
+  assert.equal(rebuilt.protectedMergedIds,undefined);
   assert.equal(merged("润色：\n[1-2] "+raw).splitBackups,undefined);
 });
 
@@ -101,11 +125,11 @@ test("manual/web parsed batch and API use the same backfill, and site default do
   assert.equal(unchanged.translations[205],"");
   assert.equal(String(unchanged.translationRanges[101]),"205");
   calls=0;
-  const conflict=await translateCues({cues:cues.slice(0,2),existing:{205:"已有逐条译文"},settings,mergeSubtitleImport:true,
+  const replacement=await translateCues({cues:cues.slice(0,2),existing:{101:"已有第一条",205:"已有第二条"},settings,mergeSubtitleImport:true,
     request:async()=>{calls++;return body;}});
   assert.equal(calls,1);
-  assert.deepEqual(conflict.translations,{205:"已有逐条译文"});
-  assert.deepEqual(conflict.failed,[101]);
+  assert.deepEqual(replacement.translations,Object.fromEntries(manual.mapped));
+  assert.deepEqual(replacement.failed,[]);
 });
 
 test("canonical backfill survives export and a durable exact backup invalidates after edits",()=>{

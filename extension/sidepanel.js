@@ -2094,7 +2094,7 @@ async function readAndSaveDeepseekReply(revision = deepseekRevision) {
   parsed.references = references;
   parsed.unrecognizedReferences = unrecognizedReferences;
   if (parsed.marker.toLowerCase() !== result.job.marker.toLowerCase()) throw new Error("网页回复的批次标识不匹配，未保存。");
-  if(state.site==="youtube"&&!localMode&&(parsed.translationRanges?.size||parsed.mergedBlankIds?.size||parsed.standaloneBlankIds?.size))prepareMergedSubtitleImport(parsed,state.cues,state.translations,state.translationRanges,state.youtubePanelExperience?.optimizeImport);
+  if(state.site==="youtube"&&!localMode&&(parsed.translationRanges?.size||parsed.mergedBlankIds?.size||parsed.standaloneBlankIds?.size))prepareMergedSubtitleImport(parsed,state.cues,state.translations,state.translationRanges,state.youtubePanelExperience?.optimizeImport,Boolean(result.job.replaceExisting));
   // Preserve items already completed by another service while this reply was pending.
   for (const id of parsed.mapped.keys()) if (!result.job.replaceExisting && Object.hasOwn(state.translations, id)) {
     parsed.mapped.delete(id);
@@ -2112,7 +2112,7 @@ async function readAndSaveDeepseekReply(revision = deepseekRevision) {
     $("manual-response").value = result.text;
     $("manual-details").open = true;
     if(missing.some(pos=>parsed.protectedMergedIds?.has(state.cues[pos]?.id)))
-      throw new Error("合并译文与已有逐条译文冲突，原译文和回复已保留，请手动核对");
+      throw new Error("这次回复未覆盖完整的合并组，或旧译文已更新；原译文和回复已保留，请核对");
     const missingSet=new Set(missing);
     const numbers=parsed.batch.flatMap((position,i)=>missingSet.has(position)?[i+1]:[]);
     const problem=`已保存对齐的 ${parsed.mapped.size} 条，仍缺 ${numbers.length} 条（本批编号：${numbers.join("、")}）`;
@@ -2453,7 +2453,7 @@ async function applyManualBatch(parsed) {
     state.polishNotice='无需修改，已有译文保留';$('manual-response').value='';renderPolishPanel();toast(state.polishNotice);return;
   }
   if (result.mergePrepared&&(result.standaloneBlankIds?.size||result.protectedMergedIds?.size)&&!result.mapped.size&&!result.corrections.size&&!result.notes?.size&&!references.length&&!unrecognized.length&&!result.unmatchedRepairs?.length)
-    throw new Error(result.protectedMergedIds?.size?"合并译文与已有逐条译文冲突，原译文和回复已保留":"没有可回填的编号译文，请补齐缺译编号；原回复已保留");
+    throw new Error(result.protectedMergedIds?.size?"这次回复未覆盖完整的合并组，原译文和回复已保留":"没有可回填的编号译文，请补齐缺译编号；原回复已保留");
   if (!result.article && !result.mapped.size && !result.corrections.size && !result.notes?.size && !references.length && !unrecognized.length && !result.unmatchedRepairs?.length) return toast("没有新增译文或备注，已有内容保留");
   const { batch: importedBatch, batchIndex } = result;
   const previousBatchIndex = state.manualBatchIndex;
@@ -2493,7 +2493,7 @@ async function applyManualBatch(parsed) {
   renderAll();
 
   scheduleOverlay();
-  toast(`已保存：${[changeSummary, result.protectedMergedIds?.size ? "有合并译文与已有已译条目冲突，原译文已保留" : "", result.corrections.size ? `原文修正 ${result.corrections.size} 条` : "", references.length ? `翻译参考 ${references.length} 条` : "", referenceConflicts ? `${referenceConflicts} 条译法不一致，已一并保留，请核对` : "",unrecognized.length?`${unrecognized.length} 条翻译参考未识别，原文已保留`:""].filter(Boolean).join("；")}${result.unmatchedRepairs?.length ? `；${result.unmatchedRepairs.length} 项修复未找到原文，回复已保留` : ""}`);
+  toast(`已保存：${[changeSummary, result.protectedMergedIds?.size ? "有编号未覆盖完整的合并组，相关原译文已保留" : "", result.corrections.size ? `原文修正 ${result.corrections.size} 条` : "", references.length ? `翻译参考 ${references.length} 条` : "", referenceConflicts ? `${referenceConflicts} 条译法不一致，已一并保留，请核对` : "",unrecognized.length?`${unrecognized.length} 条翻译参考未识别，原文已保留`:""].filter(Boolean).join("；")}${result.unmatchedRepairs?.length ? `；${result.unmatchedRepairs.length} 项修复未找到原文，回复已保留` : ""}`);
 
 }
 
@@ -3491,7 +3491,7 @@ async function applyImport() {
         prepareMergedSubtitleImport(parsed,state.cues,state.translations,state.translationRanges,state.youtubePanelExperience?.optimizeImport);
         incomingRanges=parsed.translationRanges;splitBackups=parsed.splitBackups;
         if(parsed.protectedMergedIds?.size&&!parsed.mapped.size&&!parsed.corrections.size&&!parsed.notes.size)
-          throw new Error("合并译文与已有逐条译文冲突，原译文和回复已保留，请手动核对");
+          throw new Error("这次回复未覆盖完整的合并组，或旧译文已更新；原译文和回复已保留，请核对");
       }
       return {...parsed,corrections:new Map([...oldCorrections,...parsed.corrections])};
     };

@@ -87,32 +87,28 @@ export function splitMergedTranslation(raw,cues) {
   return pieces.every(piece=>units(piece)>0)?pieces:null;
 }
 
-// Prefix sums of covered cue counts let an incoming group test overlap in O(1).
-function rangeCoverage(positions, ranges) {
+// A new group may replace an entire saved group but should not cut it in half.
+// Each index represents the boundary before a source cue, not a cue's coverage.
+function savedRangeBoundaries(positions, ranges) {
   const entries=Object.entries(ranges);
   if(!entries.length)return null;
-  const sums=new Float64Array(positions.size+1);
+  const boundaries=new Int32Array(positions.size+1);
   for(const [head,end] of entries){
     const a=positions.get(head), b=positions.get(String(end));
-    if(a===undefined||b===undefined||b<a)continue;
-    sums[a]++;
-    sums[b+1]--;
+    if(a===undefined||b===undefined||b<=a)continue;
+    boundaries[a+1]++;
+    boundaries[b+1]--;
   }
-  let count=0, total=0;
-  for(let i=0;i<sums.length;i++){
-    count+=sums[i];
-    sums[i]=total;
-    total+=count;
-  }
-  return sums;
+  for(let i=1;i<boundaries.length;i++)boundaries[i]+=boundaries[i-1];
+  return boundaries;
 }
 
-export function prepareMergedSubtitleImport(result,cues,existing={},existingRanges={},optimizeImport=true) {
+export function prepareMergedSubtitleImport(result,cues,existing={},existingRanges={},optimizeImport=true,allowOverwrite=true) {
   if(result.mergePrepared)return result;
   result.mergePrepared=true;
   if(result.polishReply||!result.areas?.has("译文")||result.areas.has("润色"))return result;
   const positions=new Map(cues.map((cue,i)=>[String(cue.id),i]));
-  const coverage=result.translationRanges?.size ? rangeCoverage(positions,existingRanges) : null;
+  const boundaries=result.translationRanges?.size ? savedRangeBoundaries(positions,existingRanges) : null;
   const missing=new Set(result.missingPositions||[]), retainedContinuations=new Set();
   function removeWrite(id){
     result.mapped.delete(id);
@@ -129,10 +125,14 @@ export function prepareMergedSubtitleImport(result,cues,existing={},existingRang
       result.translationRanges.set(head,end);
     }
     const group=cues.slice(start,last+1), ids=group.map(cue=>cue.id);
-    const exactExisting=String(existingRanges[head])===String(end)&&ids.slice(1).every(id=>!String(existing[id]??"").trim());
-    const ownLength=String(existingRanges[head])===String(end)?ids.length:0;
-    const overlap=coverage && coverage[last+1]-coverage[start]>ownLength;
-    if(overlap||(!exactExisting&&ids.some(id=>String(existing[id]??"").trim()))){
+    if(!String(result.mapped.get(head)??"").trim()||ids.slice(1).some(id=>result.mapped.get(id)!=="")){
+      result.translationRanges.delete(head);
+      continue;
+    }
+    const cutsSavedGroup=Boolean(boundaries?.[start]||boundaries?.[last+1]);
+    // A normal asynchronous fill must still preserve translations completed
+    // while it was waiting. Explicit imports and retranslation replace them.
+    if(cutsSavedGroup||(!allowOverwrite&&ids.some(id=>Object.hasOwn(existing,id)))){
       for(const id of ids)removeWrite(id);
       result.translationRanges.delete(head);
       for(const id of ids)(result.protectedMergedIds??=new Set()).add(id);
@@ -151,9 +151,9 @@ export function prepareMergedSubtitleImport(result,cues,existing={},existingRang
   // Overlapping range syntax can leave a superseded continuation with no owner.
   // Such a blank may not erase a saved subtitle even when no surviving range claims it.
   for(const id of result.mergedBlankIds||[]){
-    if(result.mapped.get(id)!==""||!String(existing[id]??"").trim())continue;
+    if(retainedContinuations.has(id)||result.mapped.get(id)!=="")continue;
     removeWrite(id);
-    (result.protectedMergedIds??=new Set()).add(id);
+    if(String(existing[id]??"").trim())(result.protectedMergedIds??=new Set()).add(id);
   }
   for(const id of result.standaloneBlankIds||[]){
     if(retainedContinuations.has(id)||result.mapped.get(id)!=="")continue;
