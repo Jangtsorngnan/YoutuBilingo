@@ -38,6 +38,11 @@ YoutuBilingo 主要用于 **YouTube 和哔哩哔哩（B 站）** 的双语字幕
 | 双按 Alt | 翻译选中的内容 |
 | 双按 Ctrl | 朗读 |
 
+## 项目进度
+
+- [待办与待验证](TODO.md)
+- [已验收归档](DONE.md)
+
 ## 开发验证
 
 - 日常快检：`node scripts/verify.mjs --quick`。覆盖 YouTube 核心流程与 B 站默认入口。
