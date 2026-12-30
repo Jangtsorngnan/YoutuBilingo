@@ -7,7 +7,7 @@ EXT = ROOT / 'extension'
 VERSION = json.loads((EXT / 'manifest.json').read_text(encoding='utf-8-sig'))['version']
 OUT = ROOT / 'release'
 STAGE = OUT / f'YoutuBilingo-{VERSION}'
-FILES = '''manifest.json background.js bilibili-content.js kick-content.js kick-panel.js content.js launcher.js launcher.html launcher.css learning-mode.js overlay-renderer.js word-hint-client.js panel-layout.js options.js options.html options.css player.html player.css player-bundle.js sidepanel.js sidepanel.html sidepanel.css'''.split()
+FILES = '''manifest.json background.js bilibili-content.js kick-content.js kick-panel.js content.js launcher.js launcher.html launcher.css learning-mode.js overlay-renderer.js word-hint-client.js panel-layout.js options.js options.html options.css player.html player.css player-bundle.js sidepanel.js sidepanel.html sidepanel.css save-subtitle.html save-subtitle.js'''.split()
 
 icons = EXT / 'icons'
 for size in (16,32,48,128):

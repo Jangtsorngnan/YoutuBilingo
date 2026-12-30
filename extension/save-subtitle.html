@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>下载另存为 · YoutuBilingo</title>
+  <link rel="stylesheet" href="launcher.css">
+  <style>
+    body { width: auto; padding: 20px; }
+    h1 { margin: 0; font-size: 18px; }
+    #save-filename { overflow-wrap: anywhere; }
+    #save { width: auto; background: #1d2b40; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>下载另存为</h1>
+    <p id="save-filename">正在读取导出文件…</p>
+    <button id="save" type="button" disabled>选择位置</button>
+    <p id="save-status" role="status"></p>
+  </main>
+  <script type="module" src="save-subtitle.js"></script>
+</body>
+</html>

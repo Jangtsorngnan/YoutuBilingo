@@ -279,7 +279,7 @@
         <label for="export-language">内容</label>
         <select id="export-language"><option value="original" selected="">原文</option><option value="translation">译文</option><option value="bilingual">原文 + 译文</option></select>
         <label for="export-format">格式</label>
-        <select id="export-format"><option value="plain">纯文字 TXT</option><option value="srt">带时间轴 SRT</option><option value="ass">ASS（当前预览样式）</option><option value="vtt">WebVTT</option><option value="json3">JSON3（JSON）</option><option value="html">学习播放器 HTML（含 KTV／学习样式）</option></select>
+        <select id="export-format"><option value="plain">纯文字 TXT</option><option value="srt" selected>带时间轴 SRT</option><option value="ass">ASS（当前预览样式）</option><option value="vtt">WebVTT</option><option value="json3">JSON3（JSON）</option><option value="html">学习播放器 HTML（含 KTV／学习样式）</option></select>
         <p class="muted small">压制建议选 ASS，并开启「随视频画面缩放」。ASS 保留字体、双语排版、KTV 和学习时机（1×）。压制设备需有相同字体。HTML 包含双语字幕与当前样式，打开后选择本地视频。VTT / JSON3 导出当前切分的字幕。原文有可靠词时间时会保留；译文与双语使用当前片段时间。</p>
         <label class="check-label"><input id="export-include-notes" type="checkbox" checked="">包含备注</label>
         <label id="include-time-row" class="check-label"><input id="export-include-time" type="checkbox"> 纯文字包含时间标记</label>

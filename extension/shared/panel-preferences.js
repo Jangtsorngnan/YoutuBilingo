@@ -8,7 +8,7 @@ export function normalizePanelPreferences(input = {}) {
     processingPanels:{repair:input.processingPanels?.repair===true},
     polishOriginal:input.polishOriginal!==false,
     exportLanguage: ["original", "translation", "bilingual"].includes(input.exportLanguage) ? input.exportLanguage : "original",
-    exportFormat: ["plain", "srt", "vtt", "json3", "html", "ass"].includes(input.exportFormat) ? input.exportFormat : "plain",
+    exportFormat: ["plain", "srt", "vtt", "json3", "html", "ass"].includes(input.exportFormat) ? input.exportFormat : "srt",
     exportIncludeTime: input.exportIncludeTime === true,
     exportIncludeNotes: input.exportIncludeNotes !== false,
     selectionCopyOriginal: input.selectionCopyOriginal !== false,
