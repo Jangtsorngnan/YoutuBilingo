@@ -1401,6 +1401,7 @@ function filteredCues() {
 function renderList() {
   updateSelectionCopyButton();
   const list = $("caption-list");
+  if (state.activeTab && state.activeTab !== "captions") return;
   const visible = filteredCues();
   const noteCount = state.cues.filter(cue => state.notes?.[cue.id]).length;
   const noteLabel = noteCount ? ` · ${noteCount} 条备注` : "";
@@ -1423,10 +1424,17 @@ function renderList() {
     ? captionMergeRails(state.cues, visible, state.translations, state.translationRanges, state.mergedSplitBackups)
     : null;
   // Storage echoes and unrelated settings must not recreate rows or reset scrolling.
-  const renderKey = JSON.stringify([state.site, state.videoId, state.view, state.layout, state.settings.style.ktvEnabled, state.cues.length, noteCount,state.translationRanges,
-    visible.map(cue => [cue.id, cue.start, cue.end, cue.text, state.corrections[cue.id], state.notes?.[cue.id],
-      cleanTranslationDisplay(state.translations[cue.id], state.settings),
-      Object.hasOwn(state.translations, cue.id), failedIds.has(cue.id), state.selectedIds.has(cue.id), groupRails?.get(cue.id)])]);
+  const contextKey = JSON.stringify([state.site, state.videoId, state.trackId, state.view, state.layout, state.settings.style.ktvEnabled]);
+  const rowKeys = visible.map(cue => {
+    const continuation = state.view !== "original" && translationContinuation(cue.id);
+    return JSON.stringify([
+      cue.id, cue.start, cue.end, cue.text, state.corrections[cue.id], state.notes?.[cue.id],
+      cleanTranslationDisplay(state.translations[cue.id], state.settings), continuation,
+      Boolean(continuation && groupRails), Object.hasOwn(state.translations, cue.id),
+      failedIds.has(cue.id), groupRails?.get(cue.id)
+    ]);
+  });
+  const renderKey = JSON.stringify([contextKey, state.cues.length, noteCount, [...state.selectedIds], rowKeys]);
   if (list.__vcRenderKey === renderKey) {
     applyListStyle();
     if (state.view === "learning" || state.settings.style.ktvEnabled) updateLearningList();
@@ -1434,7 +1442,11 @@ function renderList() {
   }
   list.__vcPlayback = null;
   list.__vcRenderKey = renderKey;
-  list.replaceChildren();
+  const article = state.layout === "article" && state.view !== "learning" && !state.settings.style.ktvEnabled;
+  const previousRows = !article && visible.length && list.__vcContextKey === contextKey ? list.__vcRows : null;
+  list.__vcContextKey = contextKey;
+  list.__vcRows = null;
+  if (!previousRows) list.replaceChildren();
   if (!state.cues.length) {
     const empty = document.createElement("div");
     empty.className = "caption-empty";
@@ -1455,8 +1467,18 @@ function renderList() {
     return;
   }
   const fragment = document.createDocumentFragment();
+  const rows = new Map();
   let byOriginalId;
-  for (const cue of visible) {
+  for (const [index, cue] of visible.entries()) {
+    const key = rowKeys[index];
+    const previous = previousRows?.get(cue.id);
+    if (previous?.key === key) {
+      const selected = state.selectedIds.has(cue.id);
+      if (previous.checkbox.checked !== selected) previous.checkbox.checked = selected;
+      previous.row.classList.toggle("active", cue.id === state.currentCueId);
+      rows.set(cue.id, previous);
+      continue;
+    }
     const row = document.createElement("div");
     row.className = `caption-row${cue.id === state.currentCueId ? " active" : ""}`;
     row.dataset.id = String(cue.id);
@@ -1469,7 +1491,8 @@ function renderList() {
       if (checkbox.checked) state.selectedIds.add(cue.id);
       else state.selectedIds.delete(cue.id);
       updateSelectionCopyButton();
-      $("list-count").textContent = `${visible.length} / ${state.cues.length} 条字幕${noteLabel} · 已选 ${state.selectedIds.size}`;
+      const count = $("list-count");
+      count.textContent = count.textContent.replace(/ · 已选 \d+$/u, "") + (state.selectedIds.size ? ` · 已选 ${state.selectedIds.size}` : "");
       renderExportPreview();
     });
     const main = document.createElement("div");
@@ -1567,9 +1590,20 @@ function renderList() {
       actions.appendChild(restore);
     }
     row.appendChild(actions);
-    fragment.appendChild(row);
+    rows.set(cue.id, { key, row, checkbox });
+    if (!previousRows) fragment.appendChild(row);
   }
-  list.appendChild(fragment);
+  if (previousRows) {
+    for (const [id, { row }] of previousRows) {
+      if (rows.get(id)?.row !== row) row.remove();
+    }
+    let cursor = list.firstChild;
+    for (const { row } of rows.values()) {
+      if (row === cursor) cursor = cursor.nextSibling;
+      else list.insertBefore(row, cursor);
+    }
+  } else list.appendChild(fragment);
+  list.__vcRows = rows;
   applyListStyle();
   if (state.view === "learning" || state.settings.style.ktvEnabled) updateLearningList();
   scrollToActiveCue();
@@ -3563,7 +3597,7 @@ function activateTab(name) {
   if (state.youtubePanelExperience) renderYoutubePanelExperience();
   if (name === "style") renderStyleSample();
   if (name === "export") renderExportPreview();
-  if (name === "captions") { updateLearningList(); requestAnimationFrame(scrollToActiveCue); }
+  if (name === "captions") { renderList(); requestAnimationFrame(scrollToActiveCue); }
 }
 
 function renderTranslationMethod(){

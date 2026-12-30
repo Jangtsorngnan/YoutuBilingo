@@ -58,7 +58,7 @@ test("long corrected YouTube lists attach original tooltips with a single indexe
   const state = { site: "youtube", view: "original", layout: "list", videoId: "long-lecture", cues, corrections,
     translations: {}, notes: {}, failed: [], selectedIds: new Set(), settings: { style: { ktvEnabled: false } } };
   const context = { state, $: id => elements.get(id) || elements.set(id, makeElement()).get(id),
-    filteredCues: () => visible, formatClock: time => String(time), cleanTranslationDisplay: value => value || "",
+    filteredCues: () => visible, translationContinuation: () => false, formatClock: time => String(time), cleanTranslationDisplay: value => value || "",
     syncLearningOptions() {}, updateSelectionCopyButton() {}, applyListStyle() {}, scrollToActiveCue() {},
     document: { createElement: makeElement, createDocumentFragment: makeElement } };
   runInNewContext(source.match(/function renderList\([^]*?(?=\nfunction renderArticle)/u)[0], context);

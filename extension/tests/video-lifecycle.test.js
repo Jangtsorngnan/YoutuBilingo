@@ -113,23 +113,29 @@ test("unchanged list rendering preserves its DOM and scroll position during sett
 
 test("note additions, edits and removal refresh the time marker while identical notes preserve the list",()=>{
   let clears=0;
-  const element=()=>({children:[],style:{},dataset:{},append(...items){this.children.push(...items);},appendChild(item){this.append(item);},
+  const element=()=>({children:[],style:{},dataset:{},classList:{toggle(){}},
+    get firstChild(){return this.children[0]||null;},
+    get nextSibling(){return this.parent?.children[this.parent.children.indexOf(this)+1]||null;},
+    remove(){if(this.parent)this.parent.children.splice(this.parent.children.indexOf(this),1);},
+    insertBefore(item,before){item.remove();item.parent=this;this.children.splice(before?this.children.indexOf(before):this.children.length,0,item);},
+    append(...items){for(const item of items)this.insertBefore(item,null);},
+    appendChild(item){this.append(...(item.fragment?[...item.children]:[item]));},
     addEventListener(){},setAttribute(){},replaceChildren(){this.children=[];clears++;}});
   const list=element(),elements=new Map([["caption-list",list]]);
   const state={view:"original",layout:"list",videoId:"demo",cues:[{id:1,start:1,end:2,text:"Original"}],notes:{},translations:{},corrections:{},failed:[],selectedIds:new Set(),settings:{style:{ktvEnabled:false}}};
   const env={state,$:id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id);},filteredCues:()=>state.cues,
     formatClock:()=>"00:01",cleanTranslationDisplay:value=>value||"",syncLearningOptions(){},updateSelectionCopyButton(){},applyListStyle(){},scrollToActiveCue(){},
-    document:{createElement:element,createDocumentFragment:element}};
+    document:{createElement:element,createDocumentFragment:()=>({...element(),fragment:true})}};
   vm.runInNewContext(source.match(/function renderList\([^]*?(?=\nfunction renderArticle)/u)[0],env);
   const find=(node,cls)=>node.className===cls?node:node.children.map(child=>find(child,cls)).find(Boolean);
   env.renderList();assert.equal(find(list,"caption-time").textContent,"00:01");
   assert.deepEqual(find(list,"caption-actions").children.map(button=>button.textContent),["编辑","复制"]);
   state.notes[1]="备注一";env.renderList();assert.match(find(list,"caption-time").textContent,/ⓘ/u);
   assert.match(elements.get("list-count").textContent,/1 条备注/u);
-  assert.equal(find(list,"caption-time").title,"备注一");assert.equal(clears,2);
-  env.renderList();assert.equal(clears,2);
+  assert.equal(find(list,"caption-time").title,"备注一");assert.equal(clears,1);
+  env.renderList();assert.equal(clears,1);
   state.notes[1]="备注二";env.renderList();assert.equal(find(list,"caption-time").title,"备注二");
-  delete state.notes[1];env.renderList();assert.equal(find(list,"caption-time").textContent,"00:01");assert.equal(clears,4);
+  delete state.notes[1];env.renderList();assert.equal(find(list,"caption-time").textContent,"00:01");assert.equal(clears,1);
   assert.doesNotMatch(elements.get("list-count").textContent,/条备注/u);
 });
 

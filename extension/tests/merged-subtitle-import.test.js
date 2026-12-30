@@ -316,7 +316,13 @@ test("caption group rails stop at filtered rows and ignore overlapping persisted
 test("YouTube list rerenders when saved group metadata arrives without changing text",()=>{
   const source=readFileSync(new URL("../sidepanel.js",import.meta.url),"utf8");
   const rows=cues.slice(0,2), imported=merged("[1] 甲，乙。\n[2]");
-  const element=()=>({children:[],style:{},dataset:{},append(...items){this.children.push(...items);},appendChild(item){this.append(item);},
+  const element=()=>({children:[],style:{},dataset:{},classList:{toggle(){}},
+    get firstChild(){return this.children[0]||null;},
+    get nextSibling(){return this.parent?.children[this.parent.children.indexOf(this)+1]||null;},
+    remove(){if(this.parent)this.parent.children.splice(this.parent.children.indexOf(this),1);},
+    insertBefore(item,before){item.remove();item.parent=this;this.children.splice(before?this.children.indexOf(before):this.children.length,0,item);},
+    append(...items){for(const item of items)this.insertBefore(item,null);},
+    appendChild(item){this.append(...(item.fragment?[...item.children]:[item]));},
     addEventListener(){},setAttribute(){},replaceChildren(){this.children=[];}});
   const list=element(),elements=new Map([["caption-list",list]]);
   const state={site:"youtube",view:"original",layout:"list",videoId:"demo",cues:rows,settings:{style:{}},
@@ -326,14 +332,14 @@ test("YouTube list rerenders when saved group metadata arrives without changing 
     filteredCues:()=>rows,formatClock:()=>"00:01",
     translationContinuation:id=>Object.values(state.translationRanges).includes(id),cleanTranslationDisplay:value=>value||"",
     syncLearningOptions(){},updateSelectionCopyButton(){},applyListStyle(){},scrollToActiveCue(){},
-    document:{createElement:element,createDocumentFragment:element}};
+    document:{createElement:element,createDocumentFragment:()=>({...element(),fragment:true})}};
   vm.runInNewContext(source.match(/function renderList\([^]*?(?=\nfunction renderArticle)/u)[0],env);
-  const rails=()=>list.children[0].children.map(row=>row.children.find(child=>child.className==="caption-group-rail"));
+  const rails=()=>list.children.map(row=>row.children.find(child=>child.className==="caption-group-rail"));
   env.renderList();assert.ok(rails().every(rail=>!rail));
   state.mergedSplitBackups=imported.splitBackups;
   env.renderList();assert.equal(rails()[0].dataset.start,"true");assert.equal(rails()[1].dataset.end,"true");
-  assert.match(list.children[0].children[0].className,/active/u);
-  const textNodes=()=>list.children[0].children.map(row=>row.children.find(child=>child.className==="caption-main")
+  assert.match(list.children[0].className,/active/u);
+  const textNodes=()=>list.children.map(row=>row.children.find(child=>child.className==="caption-main")
     .children.find(child=>child.className?.startsWith("caption-translation")));
   state.view="translation";
   env.renderList();assert.ok(rails().every(Boolean));

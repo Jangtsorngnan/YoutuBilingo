@@ -1,6 +1,6 @@
 # YoutuBilingo · 双语字幕（YouTube / B 站 / 本地）
 
-当前版本：**0.12.5**。作者：**Next_atmosphere**。
+当前版本：**0.12.6**。作者：**Next_atmosphere**。
 
 ### YouTube 处理面板
 

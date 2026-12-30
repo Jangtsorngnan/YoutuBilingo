@@ -35,12 +35,21 @@ function wordTimeline(cue) {
       end:word.start+blockDuration*(offset+word.text.length+1)/total,estimated:Boolean(word.estimated)||first!==last};
   });
 }
+const revealCache = new WeakMap();
+const readingCache = new WeakMap();
+
 function revealTime(cue, settings = {}) {
-  const timeline = wordTimeline(cue);
   const value = Number(settings.learningRevealFromEnd ?? 1);
   const count = Number.isFinite(value) ? Math.max(1, Math.min(20, Math.round(value))) : 1;
-  const last = timeline[Math.max(0, timeline.length - count)];
-  return last ? (last.start + last.end) / 2 : cue.start;
+  const { text, start, end, wordSpans } = cue;
+  const revealCache = revealTime.cache ||= new WeakMap();
+  let cached = revealCache.get(cue);
+  if (!cached || cached.text !== text || cached.start !== start || cached.end !== end || cached.wordSpans !== wordSpans) {
+    cached = { text, start, end, wordSpans, timeline: wordTimeline(cue) };
+    revealCache.set(cue, cached);
+  }
+  const last = cached.timeline[Math.max(0, cached.timeline.length - count)];
+  return last ? (last.start + last.end) / 2 : start;
 }
 function paintWord(node, start, end, time, style = {}) {
   if (node.style.backgroundImage !== "none") node.style.backgroundImage = "none";
@@ -55,6 +64,17 @@ function paintWord(node, start, end, time, style = {}) {
   }
 }
 
+function cueReadingSeconds(cue, text, settings) {
+  const pace = settings.readingSecondsPerTenChars ?? settings.learningSecondsPerFiveWords;
+  const ratio = settings.readingLettersPerHan;
+  const readingCache = cueReadingSeconds.cache ||= new WeakMap();
+  const saved = readingCache.get(cue);
+  if (saved && saved.text === text && saved.pace === pace && saved.ratio === ratio) return saved.duration;
+  const duration = readingSeconds(text, settings);
+  readingCache.set(cue, { text, pace, ratio, duration });
+  return duration;
+}
+
 function visibleTranslation(cues, translations, time, playbackRate = 1, settings = {}) {
   const rate = Number.isFinite(playbackRate) && playbackRate > 0 ? playbackRate : 1;
   let low = 0, high = cues.length - 1, candidate = -1;
@@ -63,7 +83,8 @@ function visibleTranslation(cues, translations, time, playbackRate = 1, settings
   if (settings.learningVariant !== "delayed") {
     const cue = candidate >= 0 ? cues[candidate] : null;
     const text = cue ? translations[cue.id] : "";
-    const duration = readingSeconds(text, settings);
+    if (!text) return null;
+    const duration = cueReadingSeconds(cue, text, settings);
     let next = candidate + 1;
     while (next < cues.length && !String(cues[next].text ?? "").trim() && !translations[cues[next].id]) next++;
     const hide = cue ? Math.min(cue.end, cues[next]?.start ?? cue.end, cue.start + duration * rate) : 0;
@@ -74,14 +95,15 @@ function visibleTranslation(cues, translations, time, playbackRate = 1, settings
     if (!String(cue.text ?? "").trim() && !translations[cue.id]) continue;
     if (cue.end + 3 * rate <= time) break;
     const text = translations[cue.id];
+    if (!text || !Number.isFinite(cue.end)) continue;
     const reveal = revealTime(cue, settings);
-    if (!text || !Number.isFinite(cue.end) || time < reveal) continue;
-    const hide = reveal + readingSeconds(text, settings) * rate;
+    if (time < reveal) continue;
+    const hide = reveal + cueReadingSeconds(cue, text, settings) * rate;
     if (time < hide) return { cue, text, reveal, hide, estimated: !Array.isArray(cue.wordSpans) || !cue.wordSpans.length };
     // Never bring back an older translation after a newer one has expired.
     return null;
   }
   return null;
 }
-window.__vcLearningMode = { readingConfig, readingSeconds, readingDescription, wordTimeline, paintWord, revealTime, visibleTranslation };
+window.__vcLearningMode = { readingConfig, readingSeconds, readingDescription, wordTimeline, paintWord, revealTime, cueReadingSeconds, visibleTranslation };
 })();
