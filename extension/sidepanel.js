@@ -1,3 +1,4 @@
+import { downloadSubtitle } from "./shared/subtitle-download.js";
 import { buildWorkflowPrompt, workflowTasks, workflowMissing, selectWorkflowTasks } from "./shared/workflow.js";
 import { updateSubtitleNotes, normalizeManualReply, hasNoteReply, splitTranslationReferences, mergeTranslationReferences, translationReferenceConflicts } from "./shared/subtitle-notes.js";
 import { readRecords, writeRecords, removeRecord, onRecordRemoved, onRecordChanged } from "./shared/record-storage.js";
@@ -4155,7 +4156,7 @@ function bindEvents() {
     try { const content = exportContent(); if (!content) throw new Error("没有可复制的内容"); await copyToClipboard(content); toast("已复制到剪贴板" + exportNotice()); }
     catch (error) { toast(error.message || String(error)); }
   });
-  $("download-button").addEventListener("click", () => {
+  const downloadExport = async (saveAs) => {
     try {
       const content = exportContent();
       if (!selectedCues().length) throw new Error("没有可下载的字幕");
@@ -4165,15 +4166,11 @@ function bindEvents() {
       const bom = format === "plain" || format === "srt" ? "\uFEFF" : "";
       const mime = format === "html" ? "text/html;charset=utf-8" : format === "json3" ? "application/json;charset=utf-8" : "text/plain;charset=utf-8";
       const blob = new Blob([bom, content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = filename;
-      anchor.click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      toast("下载已开始" + exportNotice());
+      if (await downloadSubtitle(blob, filename, { saveAs })) toast("已提交导出" + exportNotice());
     } catch (error) { toast(error.message || String(error)); }
-  });
+  };
+  $("download-button").addEventListener("click", () => downloadExport(false));
+  $("download-as-button").addEventListener("click", () => downloadExport(true));
   $("caption-list-size").addEventListener("input", event => changeListFontSize(event.target.value, false).catch(error => toast(error.message)));
   $("caption-list-size").addEventListener("change", () => persistSettings().catch(error => toast(error.message)));
   $("list-font-smaller").addEventListener("click", () => changeListFontSize(state.settings.style.listSize - 1).catch(error => toast(error.message)));

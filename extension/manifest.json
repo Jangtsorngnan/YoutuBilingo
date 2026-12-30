@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YoutuBilingo · 双语字幕",
-  "version": "0.12.6",
+  "version": "0.12.7",
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
   },
@@ -42,6 +42,7 @@
     "https://gemini.google.com/*",
     "https://translate.google.com/*"
   ],
+  "optional_permissions": ["downloads"],
   "optional_host_permissions": [
     "https://*/*",
     "http://*/*"
