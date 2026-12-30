@@ -1,4 +1,4 @@
-import { downloadSubtitle } from "./shared/subtitle-download.js";
+import { bindSubtitleDirectory, downloadSubtitle } from "./shared/subtitle-download.js";
 import { buildWorkflowPrompt, workflowTasks, workflowMissing, selectWorkflowTasks } from "./shared/workflow.js";
 import { updateSubtitleNotes, normalizeManualReply, hasNoteReply, splitTranslationReferences, mergeTranslationReferences, translationReferenceConflicts } from "./shared/subtitle-notes.js";
 import { readRecords, writeRecords, removeRecord, onRecordRemoved, onRecordChanged } from "./shared/record-storage.js";
@@ -4156,7 +4156,7 @@ function bindEvents() {
     try { const content = exportContent(); if (!content) throw new Error("没有可复制的内容"); await copyToClipboard(content); toast("已复制到剪贴板" + exportNotice()); }
     catch (error) { toast(error.message || String(error)); }
   });
-  const downloadExport = async (saveAs) => {
+  const downloadExport = async (saveAs, useLast = false) => {
     try {
       const content = exportContent();
       if (!selectedCues().length) throw new Error("没有可下载的字幕");
@@ -4166,11 +4166,14 @@ function bindEvents() {
       const bom = format === "plain" || format === "srt" ? "\uFEFF" : "";
       const mime = format === "html" ? "text/html;charset=utf-8" : format === "json3" ? "application/json;charset=utf-8" : "text/plain;charset=utf-8";
       const blob = new Blob([bom, content], { type: mime });
-      if (await downloadSubtitle(blob, filename, { saveAs })) toast("已提交导出" + exportNotice());
+      const saved = await downloadSubtitle(blob, filename, { saveAs, useLast });
+      if (saved) toast((saveAs ? `已保存 ${saved}` : "下载已开始") + exportNotice());
     } catch (error) { toast(error.message || String(error)); }
   };
   $("download-button").addEventListener("click", () => downloadExport(false));
   $("download-as-button").addEventListener("click", () => downloadExport(true));
+  $("download-last-button").addEventListener("click", () => downloadExport(true, true));
+  bindSubtitleDirectory($("export-directory"), $("download-last-button"));
   $("caption-list-size").addEventListener("input", event => changeListFontSize(event.target.value, false).catch(error => toast(error.message)));
   $("caption-list-size").addEventListener("change", () => persistSettings().catch(error => toast(error.message)));
   $("list-font-smaller").addEventListener("click", () => changeListFontSize(state.settings.style.listSize - 1).catch(error => toast(error.message)));

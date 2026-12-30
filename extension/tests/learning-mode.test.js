@@ -154,11 +154,11 @@ test("learning timing and KTV remain independent across display modes", async ()
 test("learning mode changes preserve translation, import, version and playback control bindings", () => {
   const source = readFileSync(new URL("../sidepanel.js", import.meta.url), "utf8");
   const elements = new Map();
-  const env = { renderCuttingPanel() {}, openNewCaptionEditor() {}, copySelection() {}, changeWebChatProvider() {}, saveCaptionEditor() {}, restoreCaptionEditorSource() {}, restoreCaptionEditorMerge() {}, backupCurrentProject() {}, renderPolishPanel() {}, document: { querySelectorAll: () => [] },
+  const env = { bindSubtitleDirectory() {}, renderCuttingPanel() {}, openNewCaptionEditor() {}, copySelection() {}, changeWebChatProvider() {}, saveCaptionEditor() {}, restoreCaptionEditorSource() {}, restoreCaptionEditorMerge() {}, backupCurrentProject() {}, renderPolishPanel() {}, document: { querySelectorAll: () => [] },
     $: id => { if (!elements.has(id)) elements.set(id, { handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; } }); return elements.get(id); },
     chrome: { storage: { onChanged: { addListener() {} } } }, cancelTranslation() {}, renderList() {}, renderExportPreview() {} };
   runInNewContext(source.match(/function bindEvents\([^]*?(?=\nasync function init)/u)[0] + "\nbindEvents();", env);
-  for (const [id, type] of [["prepare-send", "click"], ["manual-copy", "click"], ["prepare-stop", "click"], ["prepare-auto", "click"], ["api-profile-select", "change"], ["overlay-enabled", "change"], ["english-segmentation", "change"], ["import-apply", "click"], ["download-button", "click"], ["ktv-enabled", "change"]]) assert.equal(typeof elements.get(id)?.handlers[type], "function", id);
+  for (const [id, type] of [["prepare-send", "click"], ["manual-copy", "click"], ["prepare-stop", "click"], ["prepare-auto", "click"], ["api-profile-select", "change"], ["overlay-enabled", "change"], ["english-segmentation", "change"], ["import-apply", "click"], ["download-button", "click"], ["download-last-button", "click"], ["ktv-enabled", "change"]]) assert.equal(typeof elements.get(id)?.handlers[type], "function", id);
 });
 
 

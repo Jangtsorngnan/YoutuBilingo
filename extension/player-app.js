@@ -381,7 +381,7 @@ $("paste-apply").onclick = guard(() => { const text = $("paste-text").value; ++i
   else { if (!project.cues.length) throw new Error("请先载入原文字幕"); if (!applyDraft()) return; const next=P.importTranslations(project,text);commit(next,importResultMessage(next)); }
   $("paste-dialog").close(); });
 $("project-save").onclick = guard(() => { if (applyDraft()) { download(P.serializeProject(project), "vcaption.json", "application/json"); status("工程已导出，包含原始字幕、编辑稿、译文与样式"); } });
-const exportSubtitles = guard(async (saveAs) => {
+const exportSubtitles = guard(async (saveAs, useLast = false) => {
   if (!applyDraft()) return; if (!project.cues.length) throw new Error("请先载入字幕");
   const frame = R.videoFrame($("stage"),video);
   const format = $("export-format").value, language = $("export-language").value; let text;
@@ -398,12 +398,16 @@ const exportSubtitles = guard(async (saveAs) => {
   const mime = format === "html" ? "text/html;charset=utf-8" : "text/plain;charset=utf-8";
   if (saveAs) {
     const filename = `${project.title.replace(/[<>:"/\\|?*]/gu, "_").slice(0, 80) || "字幕工程"}.${suffix}`;
-    if (!await window.__vcSubtitleDownload.downloadSubtitle(new Blob([text], { type: mime }), filename, { saveAs })) return;
+    const saved = await window.__vcSubtitleDownload.downloadSubtitle(new Blob([text], { type: mime }), filename, { saveAs, useLast });
+    if (saved) status(`已保存 ${saved}`);
+    return;
   } else download(text, suffix, mime);
   status(`已导出${format === "html" ? "学习播放器" : "字幕"}${format !== "plain" && timed.length < project.cues.length ? "；未设置时间的条目不进入标准时间轴字幕，保存工程可保留全部" : ""}`);
 });
 $("export").onclick = () => exportSubtitles(false);
 $("export-as").onclick = () => exportSubtitles(true);
+$("export-last").onclick = () => exportSubtitles(true, true);
+window.__vcSubtitleDownload.bindSubtitleDirectory($("export-directory"), $("export-last"));
 for (const id of ["export-language", "export-format", "export-include-notes"]) $(id).onchange = ()=>{
   remember();if(toolsReady) toolsFrame.contentWindow.postMessage({type:"LOCAL_USE_PREFERENCES",revision:toolsRevision,preferences:{exportFormat:$("export-format").value,exportLanguage:$("export-language").value,exportIncludeNotes:$("export-include-notes").checked}},location.origin);
 };
