@@ -5,7 +5,7 @@
 <h1 align="center">YoutuBilingo</h1>
 
 <p align="center">
-  打开 YouTube 视频就能读字幕。自己翻，或交给 AI，边看边对照双语。
+  看 YouTube 时直接读原字幕、对照双语、逐词跟读。字幕可编辑，也能下载留存。
 </p>
 
 <p align="center">
@@ -14,6 +14,12 @@
   &nbsp; · &nbsp; <a href="#使用">使用</a>
   &nbsp; · &nbsp; <a href="#平台支持">平台支持</a>
 </p>
+
+**YouTube · B 站 · Kick · 本地视频**
+
+可用的原字幕可以直接读、编辑和导出。想看双语时，粘贴已有译文，或接入网页 AI 和自己的 API 分批翻译。
+
+Open-source Chrome extension for bilingual video subtitles, word-by-word highlighting, and subtitle export.
 
 ## 安装
 
@@ -31,7 +37,7 @@
 
 - **翻译**　在「处理」里手动编辑，或复制提示词、粘贴译文。也可以接入网页 AI 或自己的 API，把字幕交给 AI 分批翻译。
 - **对照**　边看边校对，随时调整双语顺序、字体和位置。
-- **导出**　保存字幕；想保留显示样式就选 ASS。
+- **下载**　导出 SRT、VTT、ASS、TXT 等格式，或点「下载另存为」选择文件夹。想保留显示样式就选 ASS。
 
 ### <img src="docs/word-hint-heading.svg" width="22" height="22" alt="">&nbsp; Word Hint · 划词查词
 
