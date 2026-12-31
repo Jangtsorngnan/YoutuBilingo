@@ -123,3 +123,7 @@ body.youtube-compact[data-youtube-web="false"][data-youtube-workflow="false"] [d
 .caption-group-rail[data-start="true"]::before{inset-block-start:3px;border-start-start-radius:1px;border-start-end-radius:1px}
 .caption-group-rail[data-end="true"]::before{inset-block-end:3px;border-end-start-radius:1px;border-end-end-radius:1px}
 .caption-row.active .caption-group-rail::before{left:-1px;right:1px}
+.export-actions{align-items:flex-start;gap:6px 10px}
+.export-location{border-inline-start:1px solid #40516a;padding-inline-start:10px;min-width:0}
+.export-location #export-directory{margin:4px 0 0;overflow-wrap:anywhere}
+.export-actions button{white-space:nowrap}
